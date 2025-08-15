@@ -3,6 +3,10 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --primary: #1e40af;
+  --primary-dark: #1e3a8a;
+  --accent: #eab308;
+  --accent-dark: #ca8a04;
 }
 
 @theme inline {
@@ -12,11 +16,63 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Base styles */
+body {
+  @apply text-gray-800 bg-white;
+  font-family: var(--font-geist-sans);
+}
+
+/* Container */
+.container {
+  @apply w-full px-4 mx-auto;
+  max-width: 1280px;
+}
+
+/* Buttons */
+.btn {
+  @apply inline-block px-6 py-3 font-bold rounded-full transition duration-300 text-center;
+}
+
+.btn-primary {
+  @apply bg-yellow-500 hover:bg-yellow-600 text-blue-900;
+}
+
+.btn-outline {
+  @apply border-2 border-white hover:bg-white/10 text-white;
+}
+
+/* Typography */
+h1, h2, h3, h4, h5, h6 {
+  @apply font-bold leading-tight;
+}
+
+h1 {
+  @apply text-4xl md:text-5xl lg:text-6xl;
+}
+
+h2 {
+  @apply text-3xl md:text-4xl;
+}
+
+/* Animations */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
   }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fadeInUp {
+  animation: fadeInUp 0.6s ease-out forwards;
+}
+
+/* Utility Classes */
+.section-padding {
+  @apply py-16 md:py-24;
 }
 
 body {
