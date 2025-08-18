@@ -18,7 +18,7 @@ interface TeamMember {
 const teamMembers: TeamMember[] = [
     {
         avatar: "https://picsum.photos/id/1027/200/200",
-        name: "Amina Yusuf",
+        name: "Amina Ally",
         role: "Founder & CEO",
         bio: "Amina is a serial entrepreneur with a passion for leveraging technology to solve systemic challenges. Witnessing the untapped potential of innovators across Tanzania, she founded PAWIN to create the ecosystem she wished she had as a young founder. Her vision is to build a self-sustaining engine for African growth, powered by local talent and global collaboration.",
         socials: { linkedin: "#", x: "#", instagram: "#" }
