@@ -20,7 +20,7 @@ const Nexus: React.FC = () => {
     <section className="py-20 bg-slate-900">
       <div className="container mx-auto px-6 text-center">
         <Animated>
-          <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">The Nexus of Innovation</h2>
+          <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">"What if one idea, one platform, and one purpose could unlock the future of a generation?"</h2>
           <p className="text-lg text-slate-400 max-w-3xl mx-auto mb-12">
             PAWIN is where groundbreaking ideas meet strategic capital and community support. We are dedicated to empowering the next generation of creators and leaders in technology and innovation.
           </p>

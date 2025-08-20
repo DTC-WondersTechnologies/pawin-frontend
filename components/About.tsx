@@ -17,30 +17,72 @@ interface TeamMember {
 
 const teamMembers: TeamMember[] = [
     {
-        avatar: "https://picsum.photos/id/1027/200/200",
-        name: "Amina Ally",
+        avatar: "https://picsum.photos/id/1012/200/200",
+        name: "Christopher Sinkamba",
         role: "Founder & CEO",
-        bio: "Amina is a serial entrepreneur with a passion for leveraging technology to solve systemic challenges. Witnessing the untapped potential of innovators across Tanzania, she founded PAWIN to create the ecosystem she wished she had as a young founder. Her vision is to build a self-sustaining engine for African growth, powered by local talent and global collaboration.",
+        bio: "Christopher Sinkamba is a serial entrepreneur with a passion for leveraging technology to solve systemic challenges. Witnessing the untapped potential of innovators across Tanzania, she founded PAWIN to create the ecosystem she wished she had as a young founder. Her vision is to build a self-sustaining engine for African growth, powered by local talent and global collaboration.",
         socials: { linkedin: "#", x: "#", instagram: "#" }
     },
     {
-        avatar: "https://picsum.photos/id/1005/200/200",
-        name: "David Chen",
-        role: "Head of Investments",
+        avatar: "https://picsum.photos/id/1012/200/200",
+        name: "Johari Ally",
+        role: "Managing Director of Operations",
         bio: "With a decade of experience in venture capital in emerging markets, David brings a sharp eye for high-potential ventures. He believes that Africa represents the next great frontier for tech investment and is dedicated to identifying and nurturing companies that not only promise significant returns but also create lasting socio-economic value. At PAWIN, he structures deals that align founder and investor interests for long-term success.",
         socials: { linkedin: "#", x: "#", instagram: "#" }
     },
     { 
-        avatar: "https://picsum.photos/id/1011/200/200",
-        name: "Maria Garcia",
-        role: "Community Director",
+        avatar: "https://picsum.photos/id/1012/200/200",
+        name: "George George",
+        role: "Director of Business Strategy, Innovation & Consultancy",
         bio: "Maria is a natural connector of people and ideas. Her background in international development and community organizing makes her the perfect advocate for PAWIN's members. She is the architect of our mentorship programs, workshops, and collaborative events, tirelessly working to foster a supportive and vibrant environment where every innovator feels they belong and can thrive.",
         socials: { linkedin: "#", x: "#", instagram: "#" }
     },
     {
         avatar: "https://picsum.photos/id/1012/200/200",
-        name: "John Doe",
-        role: "Chief Technology Officer",
+        name: "Maria Said",
+        role: "Director of E-Commerce and Digital Ecosystems",
+        bio: "A full-stack engineer with a passion for building scalable and user-centric platforms, John is the technical mastermind behind PAWIN. He is committed to creating a seamless and secure digital experience for both innovators and investors. His work ensures that the platform is not just functional, but a powerful and reliable tool for a continent-wide innovation ecosystem.",
+        socials: { linkedin: "#", x: "#", instagram: "#" }
+    },
+    {
+        avatar: "https://picsum.photos/id/1012/200/200",
+        name: "Irene Kalumna",
+        role: "Director of Marketing, PR & International Relations",
+        bio: "A full-stack engineer with a passion for building scalable and user-centric platforms, John is the technical mastermind behind PAWIN. He is committed to creating a seamless and secure digital experience for both innovators and investors. His work ensures that the platform is not just functional, but a powerful and reliable tool for a continent-wide innovation ecosystem.",
+        socials: { linkedin: "#", x: "#", instagram: "#" }
+    },
+    {
+        avatar: "https://picsum.photos/id/1012/200/200",
+        name: "Ronaldo Kawawa & Jonas Bakari",
+        role: "Directors of Entrepreneurship Mentorship & Coaching",
+        bio: "A full-stack engineer with a passion for building scalable and user-centric platforms, John is the technical mastermind behind PAWIN. He is committed to creating a seamless and secure digital experience for both innovators and investors. His work ensures that the platform is not just functional, but a powerful and reliable tool for a continent-wide innovation ecosystem.",
+        socials: { linkedin: "#", x: "#", instagram: "#" }
+    },
+    {
+        avatar: "https://picsum.photos/id/1012/200/200",
+        name: "Oraph",
+        role: "Director of Training & Capacity Development",
+        bio: "A full-stack engineer with a passion for building scalable and user-centric platforms, John is the technical mastermind behind PAWIN. He is committed to creating a seamless and secure digital experience for both innovators and investors. His work ensures that the platform is not just functional, but a powerful and reliable tool for a continent-wide innovation ecosystem.",
+        socials: { linkedin: "#", x: "#", instagram: "#" }
+    },
+    {
+        avatar: "https://picsum.photos/id/1012/200/200",
+        name: "Kelvin",
+        role: "Director of Business Strategy & Innovation",
+        bio: "A full-stack engineer with a passion for building scalable and user-centric platforms, John is the technical mastermind behind PAWIN. He is committed to creating a seamless and secure digital experience for both innovators and investors. His work ensures that the platform is not just functional, but a powerful and reliable tool for a continent-wide innovation ecosystem.",
+        socials: { linkedin: "#", x: "#", instagram: "#" }
+    },
+    {
+        avatar: "https://picsum.photos/id/1012/200/200",
+        name: "Baraka",
+        role: "Director of Research, Monitoring & Impact Evaluation",
+        bio: "A full-stack engineer with a passion for building scalable and user-centric platforms, John is the technical mastermind behind PAWIN. He is committed to creating a seamless and secure digital experience for both innovators and investors. His work ensures that the platform is not just functional, but a powerful and reliable tool for a continent-wide innovation ecosystem.",
+        socials: { linkedin: "#", x: "#", instagram: "#" }
+    },
+    {
+        avatar: "https://picsum.photos/id/1012/200/200",
+        name: "Ombeni",
+        role: "Director of Partnerships, Grants & Investment Mobilization",
         bio: "A full-stack engineer with a passion for building scalable and user-centric platforms, John is the technical mastermind behind PAWIN. He is committed to creating a seamless and secure digital experience for both innovators and investors. His work ensures that the platform is not just functional, but a powerful and reliable tool for a continent-wide innovation ecosystem.",
         socials: { linkedin: "#", x: "#", instagram: "#" }
     }

@@ -38,7 +38,7 @@ const Header: React.FC<HeaderProps> = ({ setCurrentPage, openJoinModal }) => {
       <header className="fixed w-full z-50 bg-slate-900/80 backdrop-blur-sm border-b border-slate-800">
           <div className="container mx-auto px-6 py-4 flex justify-between items-center">
             <button onClick={() => handleNavClick('home')} className="focus:outline-none" aria-label="Go to homepage">
-              <Logo className="h-10 w-auto" />
+              <Logo className="h-14 w-auto" />
             </button>
             <nav className="hidden md:flex items-center space-x-8">
               {navLinks.map(link => (
