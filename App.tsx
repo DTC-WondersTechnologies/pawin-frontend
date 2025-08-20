@@ -15,6 +15,7 @@ import Innovators from './components/Innovators';
 import { Investors } from './components/Investors';
 import Community from './components/Community';
 import JoinModal from './components/JoinModal';
+import ParticleBackground from './components/ParticleBackground';
 
 const App: React.FC = () => {
   const [currentPage, setCurrentPage] = useState('home');
@@ -64,14 +65,22 @@ const App: React.FC = () => {
   };
 
   return (
-    <div className="bg-slate-900 text-slate-300 font-sans antialiased">
+    <div className="min-h-screen flex flex-col bg-slate-900 text-slate-300 font-sans antialiased">
+      {/* Global Particle Background */}
+      <div className="fixed inset-0 -z-10">
+        <ParticleBackground />
+      </div>
+      
+      {/* Semi-transparent overlay for better readability */}
+      <div className="fixed inset-0 -z-10 bg-slate-900/30 pointer-events-none"></div>
       <Header setCurrentPage={setCurrentPage} openJoinModal={openJoinModal} />
-      <main>
+      <main className="flex-grow">
         {renderPage()}
       </main>
       <Footer setCurrentPage={setCurrentPage} />
+      
       <JoinModal 
-        isOpen={isJoinModalOpen}
+        isOpen={isJoinModalOpen} 
         onClose={closeJoinModal}
         defaultInterest={joinModalConfig.interest}
         jobTitle={joinModalConfig.jobTitle}

@@ -30,7 +30,7 @@ const teamMembers: TeamMember[] = [
         bio: "With a decade of experience in venture capital in emerging markets, David brings a sharp eye for high-potential ventures. He believes that Africa represents the next great frontier for tech investment and is dedicated to identifying and nurturing companies that not only promise significant returns but also create lasting socio-economic value. At PAWIN, he structures deals that align founder and investor interests for long-term success.",
         socials: { linkedin: "#", x: "#", instagram: "#" }
     },
-    {
+    { 
         avatar: "https://picsum.photos/id/1011/200/200",
         name: "Maria Garcia",
         role: "Community Director",
