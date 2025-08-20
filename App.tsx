@@ -1,21 +1,21 @@
 
 import React, { useState, useEffect } from 'react';
-import Header from './components/Header';
-import Hero from './components/Hero';
-import Nexus from './components/Nexus';
-import PathToSuccess from './components/PathToSuccess';
-import FeaturedInnovations from './components/FeaturedInnovations';
-import Testimonials from './components/Testimonials';
-import CTA from './components/CTA';
-import Footer from './components/Footer';
-import Contact from './components/Contact';
-import About from './components/About';
-import Careers from './components/Careers';
-import Innovators from './components/Innovators';
-import { Investors } from './components/Investors';
-import Community from './components/Community';
-import JoinModal from './components/JoinModal';
-import ParticleBackground from './components/ParticleBackground';
+import Header from './src/components/Header';
+import Hero from './src/components/Hero';
+import Nexus from './src/components/Nexus';
+import PathToSuccess from './src/components/PathToSuccess';
+import FeaturedInnovations from './src/components/FeaturedInnovations';
+import Testimonials from './src/components/Testimonials';
+import CTA from './src/components/CTA';
+import Footer from './src/components/Footer';
+import Contact from './src/components/Contact';
+import About from './src/components/About';
+import Careers from './src/components/Careers';
+import Innovators from './src/components/Innovators';
+import { Investors } from './src/components/Investors';
+import Community from './src/components/Community';
+import JoinModal from './src/components/JoinModal';
+import ParticleBackground from './src/components/ParticleBackground';
 
 const App: React.FC = () => {
   const [currentPage, setCurrentPage] = useState('home');

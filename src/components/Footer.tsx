@@ -1,5 +1,5 @@
 import React from 'react';
-import { InstagramIcon, YouTubeIcon, FacebookIcon, TikTokIcon } from './icons';
+import { InstagramIcon, TikTokIcon, LinkedInIcon } from './icons';
 import Logo from './Logo';
 
 interface FooterProps {
@@ -43,10 +43,27 @@ const Footer: React.FC<FooterProps> = ({ setCurrentPage }) => {
           <p className="text-slate-500 text-sm mb-4 md:mb-0">© 2025 PAWIN. All rights reserved.</p>
           <div><p>#PamojaWinners | #ThinkBeyond | #AfricaForward</p></div>
           <div className="flex space-x-4">
-            <a href="#" className="text-slate-500 hover:text-white"><InstagramIcon /></a>
-            <a href="#" className="text-slate-500 hover:text-white"><TikTokIcon /></a>
-            <a href="#" className="text-slate-500 hover:text-white"><YouTubeIcon /></a>
-            <a href="#" className="text-slate-500 hover:text-white"><FacebookIcon /></a>
+            <a href="https://www.instagram.com/pamoja_winners?igsh=MTB0c3pramE0b3Mydw%3D%3D&utm_source=qr" 
+               target="_blank" 
+               rel="noopener noreferrer" 
+               className="text-slate-400 hover:text-white transition-colors duration-200"
+               aria-label="Instagram">
+              <InstagramIcon />
+            </a>
+            <a href="https://www.tiktok.com/@pawincompany8?_t=ZM-8yalx2ArFO1&_r=1" 
+               target="_blank" 
+               rel="noopener noreferrer" 
+               className="text-slate-400 hover:text-white transition-colors duration-200"
+               aria-label="TikTok">
+              <TikTokIcon />
+            </a>
+            <a href="https://www.linkedin.com/in/pawin247365" 
+               target="_blank" 
+               rel="noopener noreferrer" 
+               className="text-slate-400 hover:text-white transition-colors duration-200"
+               aria-label="LinkedIn">
+              <LinkedInIcon />
+            </a>
           </div>
         </div>
       </div>

@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { LocationIcon, PhoneIcon, EmailIcon, InstagramIcon, XIcon, FacebookIcon, YouTubeIcon } from './icons';
+import { LocationIcon, PhoneIcon, EmailIcon, InstagramIcon, TikTokIcon, LinkedInIcon } from './icons';
 import Animated from './Animated';
 
 const Contact: React.FC = () => {
@@ -66,7 +66,7 @@ const Contact: React.FC = () => {
                           </div>
                           <div>
                               <p className="font-semibold text-white">Email Us</p>
-                              <a href="mailto:connect@pawin.co.tz" className="text-blue-400 hover:text-blue-300">connect@pawin.co.tz</a>
+                              <a href="mailto:pawinplc2022@gmail.com" className="text-blue-400 hover:text-blue-300">pawinplc2022@gmail.com</a>
                           </div>
                       </li>
                        <li className="flex items-start">
@@ -88,17 +88,32 @@ const Contact: React.FC = () => {
                   <h3 className="text-2xl font-bold text-white mb-4">Follow Our Journey</h3>
                   <p className="text-slate-400 mb-6">Stay updated with our latest news and success stories.</p>
                   <div className="flex space-x-4">
-                    <a href="#" className="w-12 h-12 rounded-full bg-slate-700/50 flex items-center justify-center text-slate-400 hover:bg-blue-600 hover:text-white transition-all duration-300 transform hover:scale-110" aria-label="Instagram">
+                    <a 
+                      href="https://www.instagram.com/pamoja_winners?igsh=MTB0c3pramE0b3Mydw%3D%3D&utm_source=qr" 
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-12 h-12 rounded-full bg-slate-700/50 flex items-center justify-center text-slate-400 hover:bg-gradient-to-r hover:from-purple-600 hover:to-pink-600 hover:text-white transition-all duration-300 transform hover:scale-110" 
+                      aria-label="Instagram"
+                    >
                       <InstagramIcon />
                     </a>
-                    <a href="#" className="w-12 h-12 rounded-full bg-slate-700/50 flex items-center justify-center text-slate-400 hover:bg-blue-600 hover:text-white transition-all duration-300 transform hover:scale-110" aria-label="X (formerly Twitter)">
-                      <XIcon />
+                    <a 
+                      href="https://www.tiktok.com/@pawincompany8?_t=ZM-8yalx2ArFO1&_r=1" 
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-12 h-12 rounded-full bg-slate-700/50 flex items-center justify-center text-slate-400 hover:bg-black hover:text-white transition-all duration-300 transform hover:scale-110" 
+                      aria-label="TikTok"
+                    >
+                      <TikTokIcon />
                     </a>
-                    <a href="#" className="w-12 h-12 rounded-full bg-slate-700/50 flex items-center justify-center text-slate-400 hover:bg-blue-600 hover:text-white transition-all duration-300 transform hover:scale-110" aria-label="Facebook">
-                      <FacebookIcon />
-                    </a>
-                    <a href="#" className="w-12 h-12 rounded-full bg-slate-700/50 flex items-center justify-center text-slate-400 hover:bg-blue-600 hover:text-white transition-all duration-300 transform hover:scale-110" aria-label="YouTube">
-                      <YouTubeIcon />
+                    <a 
+                      href="https://www.linkedin.com/in/pawin247365" 
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-12 h-12 rounded-full bg-slate-700/50 flex items-center justify-center text-slate-400 hover:bg-blue-600 hover:text-white transition-all duration-300 transform hover:scale-110" 
+                      aria-label="LinkedIn"
+                    >
+                      <LinkedInIcon />
                     </a>
                   </div>
               </div>
