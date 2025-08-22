@@ -75,7 +75,7 @@ const Contact: React.FC = () => {
                           </div>
                           <div>
                               <p className="font-semibold text-white">Call Us</p>
-                              <a href="tel:+255123456789" className="text-blue-400 hover:text-blue-300">+255 123 456 789</a>
+                              <a href="tel:+255123456789" className="text-blue-400 hover:text-blue-300">+255 766 075 144</a>
                           </div>
                       </li>
                    </ul>
