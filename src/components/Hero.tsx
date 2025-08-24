@@ -1,5 +1,6 @@
 
 import React from 'react';
+import { TypeAnimation } from 'react-type-animation';
 
 interface HeroProps {
   openJoinModal: (interest?: string) => void;
@@ -22,8 +23,24 @@ const Hero: React.FC<HeroProps> = ({ openJoinModal }) => {
 
       {/* Content */}
       <div className="relative z-20 container mx-auto px-6">
-        <h1 className="text-4xl md:text-6xl font-extrabold leading-tight mb-4">
-          Transforming Potential into Productivity
+        <h1 className="text-4xl md:text-6xl font-extrabold leading-tight mb-4 min-h-[4.5rem] md:min-h-[5.5rem]">
+          <TypeAnimation
+            sequence={[
+              'Transforming Potential into Productivity',
+              2000,
+              'Empowering African Innovation',
+              2000,
+              'Building Digital Futures',
+              2000,
+              'Connecting Talent to Opportunity',
+              2000
+            ]}
+            wrapper="span"
+            speed={50}
+            style={{ display: 'inline-block' }}
+            repeat={Infinity}
+            className="bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-blue-600"
+          />
         </h1>
         <p className="text-lg md:text-xl max-w-3xl mx-auto mb-8 text-slate-300">
           PAWIN is a youth-led public-impact company in Tanzania, driving innovation, entrepreneurship, and socio-economic transformation.

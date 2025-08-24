@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { TargetIcon, EyeIcon, HeartIcon, LinkedInIcon, XIcon, InstagramIcon } from './icons';
 import Animated from './Animated';
 
@@ -88,16 +89,148 @@ const teamMembers: TeamMember[] = [
     }
 ];
 
-const TeamMemberCard: React.FC<{ member: TeamMember; onReadMore: () => void; }> = ({ member, onReadMore }) => {
+const TeamMemberCard: React.FC<{ member: TeamMember; onReadMore: () => void; index: number }> = ({ member, onReadMore, index }) => {
   return (
-    <div className="text-center bg-slate-800 rounded-xl p-6 border border-slate-700 flex flex-col items-center h-full">
-      <img src={member.avatar} alt={member.name} className="w-32 h-32 rounded-full mx-auto mb-4 border-4 border-slate-600 object-cover" />
-      <h4 className="text-xl font-bold text-white">{member.name}</h4>
-      <p className="text-blue-400 mb-4">{member.role}</p>
-      <button onClick={onReadMore} className="mt-auto bg-slate-700 text-white font-semibold px-4 py-2 rounded-lg hover:bg-blue-600 transition-colors duration-300 text-sm">
-          Read Bio
-      </button>
-    </div>
+    <motion.div 
+      className="text-center bg-slate-800 rounded-xl p-6 border border-slate-700 flex flex-col items-center h-full relative overflow-hidden group"
+      initial={{ opacity: 0, scale: 0.95 }}
+      animate={{ 
+        opacity: 1, 
+        scale: 1,
+        transition: {
+          delay: index * 0.1,
+          type: 'spring',
+          stiffness: 100,
+          damping: 15
+        }
+      }}
+      whileHover={{
+        y: -8,
+        transition: { 
+          type: 'spring',
+          stiffness: 300,
+          damping: 15
+        }
+      }}
+    >
+      {/* Glow effect on hover */}
+      <motion.div 
+        className="absolute inset-0 bg-gradient-to-br from-blue-500/10 to-transparent opacity-0 group-hover:opacity-100"
+        initial={{ opacity: 0 }}
+        transition={{ duration: 0.3 }}
+      />
+      
+      <motion.div
+        className="relative z-10"
+        whileHover="hover"
+        variants={{
+          hover: {
+            y: -5,
+            transition: {
+              duration: 0.3
+            }
+          }
+        }}
+      >
+        <motion.div
+          className="relative"
+          variants={{
+            hover: {
+              scale: 1.05,
+              transition: {
+                type: 'spring',
+                stiffness: 500,
+                damping: 15
+              }
+            }
+          }}
+        >
+          <img 
+            src={member.avatar} 
+            alt={member.name} 
+            className="w-32 h-32 rounded-full mx-auto mb-4 border-4 border-slate-600 object-cover relative z-10"
+          />
+          <motion.div 
+            className="absolute inset-0 bg-blue-500 rounded-full blur-md opacity-0 group-hover:opacity-70"
+            initial={{ scale: 0.8 }}
+            variants={{
+              hover: {
+                scale: 1.1,
+                opacity: 0.7,
+                transition: {
+                  duration: 0.4
+                }
+              }
+            }}
+          />
+        </motion.div>
+      </motion.div>
+      
+      <motion.div
+        variants={{
+          hover: {
+            y: -5,
+            transition: {
+              duration: 0.3
+            }
+          }
+        }}
+      >
+        <h4 className="text-xl font-bold text-white">{member.name}</h4>
+        <p className="text-blue-400 mb-4">{member.role}</p>
+      </motion.div>
+      
+      <motion.button 
+        onClick={onReadMore} 
+        className="mt-auto relative z-10 bg-gradient-to-r from-blue-600 to-blue-700 text-white font-semibold px-6 py-2 rounded-lg overflow-hidden group"
+        whileHover={{
+          scale: 1.05,
+          transition: { 
+            type: 'spring',
+            stiffness: 400,
+            damping: 10
+          }
+        }}
+        whileTap={{ 
+          scale: 0.98,
+          transition: {
+            type: 'spring',
+            stiffness: 500,
+            damping: 30
+          }
+        }}
+      >
+        <span className="relative z-10 flex items-center gap-2">
+          <motion.span
+            initial={{ x: -20, opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+            transition={{ delay: 0.2 }}
+            className="inline-block"
+          >
+            Read Bio
+          </motion.span>
+          <motion.span
+            initial={{ x: -20, opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+            transition={{ delay: 0.3 }}
+            className="inline-block"
+          >
+            →
+          </motion.span>
+        </span>
+        <motion.div 
+          className="absolute inset-0 bg-gradient-to-r from-blue-500 to-blue-600 opacity-0 group-hover:opacity-100"
+          initial={{ x: '-100%' }}
+          whileHover={{ 
+            x: '0%',
+            transition: {
+              duration: 0.4,
+              ease: [0.4, 0, 0.2, 1]
+            }
+          }}
+        />
+      </motion.button>
+    </motion.div>
   );
 };
 
@@ -173,6 +306,24 @@ const ValueCard: React.FC<{ icon: React.ReactNode; title: string; children: Reac
 
 const About: React.FC = () => {
   const [selectedMember, setSelectedMember] = useState<TeamMember | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [showAllMembers, setShowAllMembers] = useState(false);
+  const membersToShow = showAllMembers ? teamMembers : teamMembers.slice(0, 3);
+
+  const openModal = (member: TeamMember) => {
+    setSelectedMember(member);
+    setIsModalOpen(true);
+    document.body.style.overflow = 'hidden';
+  };
+
+  const closeModal = () => {
+    setIsModalOpen(false);
+    document.body.style.overflow = 'auto';
+  };
+
+  const toggleShowAllMembers = () => {
+    setShowAllMembers(!showAllMembers);
+  };
 
   return (
     <div className="bg-slate-900 text-slate-300">
@@ -243,16 +394,69 @@ const About: React.FC = () => {
               The passionate individuals dedicated to making our vision a reality.
             </p>
           </Animated>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            {teamMembers.map((member, index) => (
-              <Animated key={member.name} delay={index * 100}>
-                <TeamMemberCard member={member} onReadMore={() => setSelectedMember(member)} />
-              </Animated>
-            ))}
+          <div className="space-y-12">
+            <motion.div 
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+              layout
+            >
+              <AnimatePresence>
+                {membersToShow.map((member, index) => (
+                  <TeamMemberCard 
+                    key={member.name} 
+                    member={member} 
+                    onReadMore={() => openModal(member)} 
+                    index={index}
+                  />
+                ))}
+              </AnimatePresence>
+            </motion.div>
+            
+            {teamMembers.length > 3 && (
+              <motion.div 
+                className="flex justify-center"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.3 }}
+              >
+                <motion.button 
+                  onClick={toggleShowAllMembers}
+                  className="px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors duration-300 flex items-center gap-2"
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                >
+                  {showAllMembers ? (
+                    <>
+                      <span>Show Less</span>
+                      <motion.span
+                        animate={{ rotate: 180 }}
+                        transition={{ duration: 0.3 }}
+                      >
+                        ↑
+                      </motion.span>
+                    </>
+                  ) : (
+                    <>
+                      <span>Show All {teamMembers.length} Team Members</span>
+                      <motion.span
+                        animate={{ y: [0, 5, 0] }}
+                        transition={{ 
+                          repeat: Infinity, 
+                          duration: 1.5,
+                          ease: 'easeInOut'
+                        }}
+                      >
+                        ↓
+                      </motion.span>
+                    </>
+                  )}
+                </motion.button>
+              </motion.div>
+            )}
           </div>
         </div>
       </section>
 
+      {selectedMember && <TeamMemberModal member={selectedMember} onClose={closeModal} />}
       {selectedMember && <TeamMemberModal member={selectedMember} onClose={() => setSelectedMember(null)} />}
     </div>
   );

@@ -10,6 +10,15 @@
 [![React](https://img.shields.io/badge/React-18.2.0-61DAFB?logo=react)](https://reactjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-4.9.5-3178C6?logo=typescript)](https://www.typescriptlang.org/)
 
+## 🖼️ Image Optimization
+
+This project includes several optimizations for better image loading performance:
+
+- **Automatic WebP Conversion** - Images are automatically converted to WebP format for modern browsers
+- **Lazy Loading** - Images are loaded only when they're about to enter the viewport
+- **Responsive Images** - Proper sizing and scaling for different screen sizes
+- **Optimized Builds** - Images are optimized during the build process
+
 ## 🚀 Features
 
 - **Innovator Profiles** - Showcase women-led innovations
