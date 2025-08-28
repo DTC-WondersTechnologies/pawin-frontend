@@ -23,7 +23,7 @@ const Hero: React.FC<HeroProps> = ({ openJoinModal }) => {
 
       {/* Content */}
       <div className="relative z-20 container mx-auto px-6">
-        <h1 className="text-4xl md:text-6xl font-extrabold leading-tight mb-4 min-h-[4.5rem] md:min-h-[5.5rem]">
+        <h1 className="text-4xl md:text-6xl font-extrabold leading-tight mb-4 mt-0 min-h-[4.5rem] md:min-h-[5.5rem]">
           <TypeAnimation
             sequence={[
               'Transforming Potential into Productivity',
@@ -33,6 +33,10 @@ const Hero: React.FC<HeroProps> = ({ openJoinModal }) => {
               'Building Digital Futures',
               2000,
               'Connecting Talent to Opportunity',
+              2000,
+              'Driving Socio-Economic Transformation',
+              2000,
+              'Transforming Potential into Productivity',
               2000
             ]}
             wrapper="span"

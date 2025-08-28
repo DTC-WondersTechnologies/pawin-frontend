@@ -114,7 +114,7 @@ const developerCompany: DeveloperCompany = {
   socials: {
     website: "https://dtc.com",
     linkedin: "#",
-    github: "#",
+    github: "https://github.com/DinoTechnologyCenter-DTC",
     twitter: "#"
   }
 };
@@ -454,8 +454,8 @@ const About: React.FC = () => {
       <section className="py-20">
         <div className="container mx-auto px-6">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
-            <Animated>
-              <img src="https://picsum.photos/seed/pawin-story/800/600" alt="Team working" className="rounded-xl shadow-2xl" />
+            <Animated className="relative group">
+              <img src="/img/pawin-logo-2-j.jpg" alt="PAWIN Logo" className="rounded-xl shadow-2xl w-full h-auto" />
             </Animated>
             <Animated>
               <h2 className="text-3xl md:text-4xl font-bold text-white mb-6">Our Story</h2>
