@@ -2,9 +2,9 @@
 <img width="1200" height="475" alt="Pawin Banner" src="/public/img/Pawin banner.jpg" />
 </div>
 
-# PAWIN - Pan African Women in Innovation
+# PAWIN - Pamoja Winners
 
-> Empowering African women innovators through technology and investment opportunities
+> Empowering African young innovators through technology and investment opportunities
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![React](https://img.shields.io/badge/React-18.2.0-61DAFB?logo=react)](https://reactjs.org/)
