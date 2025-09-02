@@ -21,7 +21,7 @@ This project includes several optimizations for better image loading performance
 
 ## 🚀 Features
 
-- **Innovator Profiles** - Showcase women-led innovations
+- **Innovator Profiles** - Showcase innovations
 - **Investment Hub** - Connect with potential investors
 - **Community** - Network with like-minded individuals
 - **Resource Center** - Access to tools and knowledge
@@ -157,7 +157,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## 🙏 Acknowledgments
 
 - [Dino Technology Center - DTC](https://dtc.co.tz)
-- All the amazing women innovators across Africa
+- All the amazing innovators across Africa
 
 ---
 
