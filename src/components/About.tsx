@@ -181,7 +181,7 @@ const TeamMemberCard: React.FC<{ member: TeamMember; onReadMore: () => void; ind
             className="w-32 h-32 rounded-full mx-auto mb-4 border-4 border-slate-600 object-cover relative z-10"
           />
           <motion.div 
-            className="absolute inset-0 bg-blue-500 rounded-full blur-md opacity-0 group-hover:opacity-70"
+            className="absolute inset-0 bg-[#ffae1f] rounded-full blur-md opacity-0 group-hover:opacity-70"
             initial={{ scale: 0.8 }}
             variants={{
               hover: {
@@ -207,12 +207,12 @@ const TeamMemberCard: React.FC<{ member: TeamMember; onReadMore: () => void; ind
         }}
       >
         <h4 className="text-xl font-bold text-white">{member.name}</h4>
-        <p className="text-blue-400 mb-4">{member.role}</p>
+        <p className="text-[#fe4f51] mb-4">{member.role}</p>
       </motion.div>
       
       <motion.button 
         onClick={onReadMore} 
-        className="mt-auto relative z-10 bg-gradient-to-r from-blue-600 to-blue-700 text-white font-semibold px-6 py-2 rounded-lg overflow-hidden group"
+        className="mt-auto relative z-10 bg-gradient-to-r from-[#ffae1f] to-[#fe4f51] text-white font-semibold px-6 py-2 rounded-lg overflow-hidden group"
         whileHover={{
           scale: 1.05,
           transition: { 
@@ -249,7 +249,7 @@ const TeamMemberCard: React.FC<{ member: TeamMember; onReadMore: () => void; ind
           </motion.span>
         </span>
         <motion.div 
-          className="absolute inset-0 bg-gradient-to-r from-blue-500 to-blue-600 opacity-0 group-hover:opacity-100"
+          className="absolute inset-0 bg-gradient-to-r from-[#ffae1f] to-[#fe4f51] opacity-0 group-hover:opacity-100"
           initial={{ x: '-100%' }}
           whileHover={{ 
             x: '0%',
@@ -296,14 +296,14 @@ const DeveloperCompanyCard: React.FC = () => {
         
         <div className="flex-1 text-center md:text-left">
           <h3 className="text-2xl font-bold text-white mb-2">{developerCompany.name}</h3>
-          <p className="text-gray-300 mb-4">{developerCompany.bio}</p>
+          <p className="text-slate-300 mb-4">{developerCompany.bio}</p>
           
           <div className="mt-4">
-            <h4 className="text-lg font-semibold text-blue-400 mb-2">Our Services</h4>
+            <h4 className="text-lg font-semibold text-[#fe4f51] mb-2">Our Services</h4>
             <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {developerCompany.services.map((service, index) => (
-                <li key={index} className="flex items-center text-gray-300">
-                  <svg className="w-4 h-4 mr-2 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <li key={index} className="flex items-center text-slate-300">
+                  <svg className="w-4 h-4 mr-2 text-[#ffae1f]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                   </svg>
                   {service}
@@ -314,14 +314,14 @@ const DeveloperCompanyCard: React.FC = () => {
           
           <div className="flex justify-center md:justify-start space-x-4 mt-6">
             <a href={developerCompany.socials.website} target="_blank" rel="noopener noreferrer" 
-               className="text-gray-400 hover:text-white transition-colors" 
+               className="text-slate-400 hover:text-white transition-colors" 
                title="Visit Website">
               <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M12 0c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm-2 16h-2v-6h2v6zm-1-6.891c-.607 0-1.1-.496-1.1-1.109 0-.612.492-1.109 1.1-1.109s1.1.497 1.1 1.109c0 .613-.493 1.109-1.1 1.109zm8 6.891h-1.998v-2.861c0-1.881-2.002-1.722-2.002 0v2.861h-2v-6h2v1.093c.872-1.616 4-1.736 4 1.548v3.359z"/>
               </svg>
             </a>
             <a href={developerCompany.socials.github} target="_blank" rel="noopener noreferrer" 
-               className="text-gray-400 hover:text-white transition-colors" 
+               className="text-slate-400 hover:text-white transition-colors" 
                title="GitHub">
               <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
                 <path fillRule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.268 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.294 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.699 1.028 1.595 1.028 2.688 0 3.842-2.339 4.687-4.566 4.935.36.31.681.921.681 1.856 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clipRule="evenodd" />
@@ -329,7 +329,7 @@ const DeveloperCompanyCard: React.FC = () => {
             </a>
             {developerCompany.socials.twitter && (
               <a href={developerCompany.socials.twitter} target="_blank" rel="noopener noreferrer" 
-                 className="text-gray-400 hover:text-white transition-colors" 
+                 className="text-slate-400 hover:text-white transition-colors" 
                  title="Twitter">
                 <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M8.29 20.251c7.547 0 11.675-6.253 11.675-11.675 0-.178 0-.355-.012-.53A8.348 8.348 0 0022 5.92a8.19 8.19 0 01-2.357.646 4.118 4.118 0 001.804-2.27 8.224 8.224 0 01-2.605.996 4.107 4.107 0 00-6.993 3.743 11.65 11.65 0 01-8.457-4.287 4.106 4.106 0 001.27 5.477A4.072 4.072 0 012.8 9.713v.052a4.105 4.105 0 003.292 4.022 4.095 4.095 0 01-1.853.07 4.108 4.108 0 003.834 2.85A8.233 8.233 0 012 18.407a11.616 11.616 0 006.29 1.84" />
@@ -344,6 +344,10 @@ const DeveloperCompanyCard: React.FC = () => {
 };
 
 const TeamMemberModal: React.FC<{ member: TeamMember; onClose: () => void; }> = ({ member, onClose }) => {
+  const handleModalClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+  };
+
   useEffect(() => {
     const handleEsc = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -360,28 +364,58 @@ const TeamMemberModal: React.FC<{ member: TeamMember; onClose: () => void; }> = 
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" aria-modal="true" role="dialog">
+    <div 
+      className="fixed inset-0 z-50 flex items-center justify-center p-4" 
+      onClick={onClose}
+      aria-modal="true" 
+      role="dialog"
+    >
       {/* Overlay */}
-      <div className="fixed inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose}></div>
+      <div className="fixed inset-0 bg-black/70 backdrop-blur-sm"></div>
       
       {/* Modal Content */}
-      <div className="relative bg-slate-800 rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto border border-slate-700 animate-fade-in-scale">
+      <div 
+        className="relative bg-slate-800 rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto border border-slate-700 animate-fade-in-scale"
+        onClick={handleModalClick}
+      >
         <div className="p-8">
-            <button onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-white" aria-label="Close">
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            <button 
+              onClick={onClose} 
+              className="absolute top-4 right-4 text-slate-400 hover:text-white transition-colors p-1" 
+              aria-label="Close"
+            >
+                <svg 
+                  className="w-6 h-6" 
+                  fill="none" 
+                  stroke="currentColor" 
+                  viewBox="0 0 24 24"
+                >
+                  <path 
+                    strokeLinecap="round" 
+                    strokeLinejoin="round" 
+                    strokeWidth="2" 
+                    d="M6 18L18 6M6 6l12 12"
+                  ></path>
+                </svg>
             </button>
             <div className="flex flex-col sm:flex-row items-center sm:items-start gap-8">
                 <div className="flex-shrink-0 text-center">
                     <img src={member.avatar} alt={member.name} className="w-40 h-40 rounded-full border-4 border-slate-600 object-cover mb-4" />
                     <div className="flex justify-center space-x-4">
-                        <a href={member.socials.linkedin} target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-white"><LinkedInIcon /></a>
-                        <a href={member.socials.x} target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-white"><XIcon /></a>
-                        <a href={member.socials.instagram} target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-white"><InstagramIcon /></a>
+                        <a href={member.socials.linkedin} target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-white transition-colors">
+                          <LinkedInIcon />
+                        </a>
+                        <a href={member.socials.x} target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-white transition-colors">
+                          <XIcon />
+                        </a>
+                        <a href={member.socials.instagram} target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-white transition-colors">
+                          <InstagramIcon />
+                        </a>
                     </div>
                 </div>
                 <div>
                     <h3 className="text-3xl font-bold text-white mb-1">{member.name}</h3>
-                    <p className="text-lg text-blue-400 font-semibold mb-4">{member.role}</p>
+                    <p className="text-lg text-[#fe4f51] font-semibold mb-4">{member.role}</p>
                     <p className="text-slate-300 leading-relaxed">{member.bio}</p>
                 </div>
             </div>
@@ -415,18 +449,16 @@ const ValueCard: React.FC<{ icon: React.ReactNode; title: string; children: Reac
 
 const About: React.FC = () => {
   const [selectedMember, setSelectedMember] = useState<TeamMember | null>(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
   const [showAllMembers, setShowAllMembers] = useState(false);
   const membersToShow = showAllMembers ? teamMembers : teamMembers.slice(0, 3);
 
   const openModal = (member: TeamMember) => {
     setSelectedMember(member);
-    setIsModalOpen(true);
     document.body.style.overflow = 'hidden';
   };
 
   const closeModal = () => {
-    setIsModalOpen(false);
+    setSelectedMember(null);
     document.body.style.overflow = 'auto';
   };
 
@@ -435,15 +467,16 @@ const About: React.FC = () => {
   };
 
   return (
-    <div className="bg-slate-900 text-slate-300">
+    <div className="bg-slate-900 text-slate-100">
       {/* Hero Section */}
-      <section className="py-20 text-center">
-        <div className="container mx-auto px-6">
+      <section className="py-20 text-center relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-slate-900 to-slate-800 opacity-90"></div>
+        <div className="container mx-auto px-6 relative z-10">
           <Animated>
             <h1 className="text-4xl md:text-6xl font-extrabold text-white leading-tight mb-4">
               We are the architects of Africa's innovative future.
             </h1>
-            <p className="text-lg md:text-xl max-w-3xl mx-auto text-slate-400">
+            <p className="text-lg md:text-xl max-w-3xl mx-auto text-slate-300">
               PAWIN is more than a platform; it's a movement to unlock potential, foster collaboration, and drive socio-economic change through technology and entrepreneurship.
             </p>
           </Animated>
@@ -451,18 +484,18 @@ const About: React.FC = () => {
       </section>
 
       {/* Our Story Section */}
-      <section className="py-20">
+      <section className="py-20 bg-slate-800/50">
         <div className="container mx-auto px-6">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <Animated className="relative group">
-              <img src="/img/pawin-logo-2-j.jpg" alt="PAWIN Logo" className="rounded-xl shadow-2xl w-full h-auto" />
+              <img src="/img/Pawin banner.jpg" alt="PAWIN Logo" className="rounded-xl shadow-2xl w-full h-auto" />
             </Animated>
             <Animated>
               <h2 className="text-3xl md:text-4xl font-bold text-white mb-6">Our Story</h2>
-              <p className="text-slate-400 mb-4 leading-relaxed">
-                Founded in Tanzania by a group of passionate young innovators, PAWIN was born from a simple yet powerful observation: countless brilliant ideas across Africa were failing to reach their potential due to a lack of access to funding, mentorship, and a supportive community.
+              <p className="text-slate-300 mb-4 leading-relaxed">
+                Founded in Tanzania by a group of pass ionate young innovators, PAWIN was born from a simple yet powerful observation: countless brilliant ideas across Africa were failing to reach their potential due to a lack of access to funding, mentorship, and a supportive community.
               </p>
-              <p className="text-slate-400 leading-relaxed">
+              <p className="text-slate-300 leading-relaxed">
                 We set out to build the bridge. Our mission is to create a self-sustaining ecosystem where innovators can connect with investors who share their vision, and where a vibrant community can contribute to their success. We believe that by empowering local talent, we can solve local challenges and create a lasting global impact.
               </p>
             </Animated>
@@ -475,31 +508,30 @@ const About: React.FC = () => {
         <div className="container mx-auto px-6">
           <div className="grid md:grid-cols-3 gap-8 text-left">
             <Animated delay={100}>
-              <ValueCard icon={<TargetIcon />} title="Our Mission">
+              <ValueCard icon={<TargetIcon className="w-8 h-8 text-[#ffae1f]" />} title="Our Mission">
                 To empower African innovators by providing them with the resources, capital, and community needed to transform their ideas into successful, impactful ventures.
               </ValueCard>
             </Animated>
-             <Animated delay={200}>
-              <ValueCard icon={<EyeIcon />} title="Our Vision">
+            <Animated delay={200}>
+              <ValueCard icon={<EyeIcon className="w-8 h-8 text-[#fe4f51]" />} title="Our Vision">
                 To be the leading catalyst for innovation and entrepreneurship in Africa, fostering a future where technology and local talent drive sustainable development.
               </ValueCard>
-             </Animated>
-             <Animated delay={300}>
-               <ValueCard icon={<HeartIcon />} title="Our Values">
+            </Animated>
+            <Animated delay={300}>
+              <ValueCard icon={<HeartIcon className="w-8 h-8 text-[#ffae1f]" />} title="Our Values">
                 We are guided by collaboration, integrity, and a relentless belief in the power of innovation to create a better world for all.
               </ValueCard>
-             </Animated>
+            </Animated>
           </div>
         </div>
       </section>
 
-
       {/* Team Section */}
-      <section className="py-20">
+      <section className="py-20 bg-slate-800/50">
         <div className="container mx-auto px-6 text-center">
           <Animated>
             <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">Meet the Team</h2>
-            <p className="text-lg text-slate-400 max-w-2xl mx-auto mb-12">
+            <p className="text-lg text-slate-300 max-w-2xl mx-auto mb-12">
               The passionate individuals dedicated to making our vision a reality.
             </p>
           </Animated>
@@ -513,7 +545,7 @@ const About: React.FC = () => {
                   <TeamMemberCard 
                     key={member.name} 
                     member={member} 
-                    onReadMore={() => openModal(member)} 
+                    onReadMore={() => openModal(member)}
                     index={index}
                   />
                 ))}
@@ -529,7 +561,7 @@ const About: React.FC = () => {
               >
                 <motion.button 
                   onClick={toggleShowAllMembers}
-                  className="px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors duration-300 flex items-center gap-2"
+                  className="px-6 py-3 bg-gradient-to-r from-[#ffae1f] to-[#fe4f51] text-white font-semibold rounded-lg hover:opacity-90 transition-opacity duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#ffae1f]/50 focus:ring-offset-slate-800"
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                 >
@@ -573,7 +605,7 @@ const About: React.FC = () => {
               <h2 className="text-3xl font-bold text-white sm:text-4xl">
                 Development Partner
               </h2>
-              <p className="mt-4 text-lg text-gray-400 max-w-2xl mx-auto">
+              <p className="mt-4 text-lg text-slate-400 max-w-2xl mx-auto">
                 The talented team behind this platform
               </p>
             </div>
@@ -585,7 +617,15 @@ const About: React.FC = () => {
         </div>
       </div>
 
-      {selectedMember && <TeamMemberModal member={selectedMember} onClose={closeModal} />}
+      {/* Team Member Modal */}
+      <AnimatePresence>
+        {selectedMember && (
+          <TeamMemberModal 
+            member={selectedMember} 
+            onClose={closeModal} 
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 };
