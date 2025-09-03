@@ -7,8 +7,9 @@
 > Empowering African young innovators through technology and investment opportunities
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![React](https://img.shields.io/badge/React-18.2.0-61DAFB?logo=react)](https://reactjs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-4.9.5-3178C6?logo=typescript)](https://www.typescriptlang.org/)
+[![React](https://img.shields.io/badge/React-19.1.1-61DAFB?logo=react)](https://reactjs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.8.2-3178C6?logo=typescript)](https://www.typescriptlang.org/)
+[![Vite](https://img.shields.io/badge/Vite-6.2.0-646CFF?logo=vite)](https://vitejs.dev/)
 
 ## 🖼️ Image Optimization
 
@@ -20,6 +21,11 @@ This project includes several optimizations for better image loading performance
 - **Optimized Builds** - Images are optimized during the build process
 
 ## 🚀 Features
+
+- **Modern React 19** - Built with the latest React features
+- **Type Safety** - Full TypeScript support
+- **Animations** - Smooth UI interactions with Framer Motion
+- **Responsive Design** - Works on all device sizes
 
 - **Innovator Profiles** - Showcase innovations
 - **Investment Hub** - Connect with potential investors
@@ -70,7 +76,13 @@ This project includes several optimizations for better image loading performance
 - Content moderation
 - Analytics and reporting
 
-## ✨ Recent Updates (2025-09-02)
+## ✨ Recent Updates (2025-09-04)
+
+### Project Initialization
+- Upgraded to React 19
+- Added Framer Motion for animations
+- Set up TypeScript with strict mode
+- Configured Vite for development and production builds
 
 ### Team Member Modal
 - Added interactive team member modal with smooth animations
@@ -92,11 +104,67 @@ This project includes several optimizations for better image loading performance
 
 ## 🛠️ Tech Stack
 
-- **Frontend**: React 18, TypeScript, Tailwind CSS
+- **Frontend**: React 19, TypeScript, Tailwind CSS
+- **Animation**: Framer Motion
 - **State Management**: React Context API
-- **Routing**: React Router
-- **Icons**: Custom SVG Icons
-- **Build Tool**: Vite
+- **Routing**: React Router v7
+- **Icons**: React Icons
+- **Build Tool**: Vite 6.2
+
+## 🚀 Getting Started
+
+### Prerequisites
+- Node.js 18+
+- npm or yarn
+
+### Installation
+
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/your-username/pawin-frontend.git
+   cd pawin-frontend
+   ```
+
+2. Install dependencies:
+   ```bash
+   npm install
+   # or
+   yarn
+   ```
+
+3. Start the development server:
+   ```bash
+   npm run dev
+   # or
+   yarn dev
+   ```
+
+4. Open [http://localhost:5173](http://localhost:5173) to view it in your browser.
+
+## 🏗️ Project Structure
+
+```
+src/
+├── components/         # Reusable UI components
+│   ├── About.tsx      # About section
+│   ├── Contact.tsx    # Contact form
+│   ├── Header.tsx     # Navigation header
+│   └── ...
+├── utils/             # Utility functions
+└── App.tsx            # Main application component
+```
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
+
+## 📄 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
 ## 📦 Prerequisites
 
