@@ -145,7 +145,7 @@ const TeamMemberCard: React.FC<{ member: TeamMember; onReadMore: () => void; ind
     >
       {/* Glow effect on hover */}
       <motion.div 
-        className="absolute inset-0 bg-gradient-to-br from-blue-500/10 to-transparent opacity-0 group-hover:opacity-100"
+        className="absolute inset-0 bg-gradient-to-br from-amber-500/10 to-transparent opacity-0 group-hover:opacity-100"
         initial={{ opacity: 0 }}
         transition={{ duration: 0.3 }}
       />
