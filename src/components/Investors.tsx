@@ -67,9 +67,9 @@ const getSectorStyles = (sector: string): SectorStyles => {
 // --- DATA & COMPONENTS ---
 
 const stats = [
-    { value: "$5.2B", label: "VC Funding in Africa (2023)" },
-    { value: "60%", label: "Population Under 25" },
-    { value: "400M+", label: "Untapped Internet Users" }
+    { value: "$0", label: "VC Funding in Africa (2023)" },
+    { value: "0%", label: "Population Under 25" },
+    { value: "0", label: "Untapped Internet Users" }
 ];
 
 const advantages = [

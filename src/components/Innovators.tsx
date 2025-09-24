@@ -129,7 +129,7 @@ const Innovators: React.FC<InnovatorsProps> = ({ openJoinModal }) => {
           <p className="text-lg md:text-xl max-w-3xl mx-auto mb-8 text-slate-300">
             You have the idea. We provide the capital, mentorship, and ecosystem to help you build the future. Let's make it happen.
           </p>
-          <button onClick={() => openJoinModal('innovator')} className="bg-blue-600 text-white font-semibold px-8 py-3 rounded-lg hover:opacity-90 transition-all duration-300 transform hover:scale-105">
+          <button onClick={() => openJoinModal('innovator')} className="bg-gradient-to-r from-[#ffae1f] to-[#fe4f51] text-white font-semibold px-8 py-3 rounded-lg hover:opacity-90 transition-all duration-300 transform hover:scale-105">
             Start Your Application
           </button>
         </div>
