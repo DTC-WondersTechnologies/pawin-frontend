@@ -1,12 +1,17 @@
 import React from 'react';
 import Animated from './Animated';
 
+import { Counter } from './ui/animated-counter';
+
 const StatCard: React.FC<{ value: string; label: string; delay?: number }> = ({ value, label, delay = 0 }) => (
   <Animated delay={delay} className="flex justify-center">
     <div className="flex flex-col items-center justify-center p-8 w-full max-w-[280px] min-h-[160px] bg-slate-800/40 border border-slate-700/50 rounded-xl backdrop-blur-md shadow-sm transition-all duration-300 hover:shadow-md hover:bg-slate-800/60">
-      <span className="text-4xl md:text-5xl font-black bg-clip-text text-transparent bg-gradient-to-r from-[#ffae1f] to-[#fe4f51] mb-2 tracking-tighter">
-        {value}
-      </span>
+      <Counter 
+        end={parseInt(value) || 0} 
+        duration={50}
+        fontSize={48}
+        className="bg-clip-text text-transparent bg-gradient-to-r from-[#ffae1f] to-[#fe4f51] mb-2 tracking-tighter"
+      />
       <span className="text-sm font-bold uppercase tracking-[0.2em] text-slate-400 text-center">
         {label}
       </span>

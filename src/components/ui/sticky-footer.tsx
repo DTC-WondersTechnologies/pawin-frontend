@@ -29,13 +29,13 @@ interface StickyFooterProps extends React.ComponentProps<'footer'> {
 export function StickyFooter({ className, setCurrentPage, ...props }: StickyFooterProps) {
 	return (
 		<footer
-			className={cn('relative z-50 h-[360px] w-full', className)}
+			className={cn('relative z-50 h-auto md:h-[420px] w-full bg-slate-900', className)}
 			style={{ clipPath: 'polygon(0% 0, 100% 0%, 100% 100%, 0 100%)' }}
 			{...props}
 		>
-			<div className="fixed bottom-0 h-[360px] w-full">
-				<div className="sticky top-[calc(100vh-360px)] h-full">
-					<div className="relative z-10 flex size-full flex-col justify-between gap-5 border-t px-4 py-8 md:px-12 bg-slate-900 border-slate-800">
+			<div className="md:fixed md:bottom-0 md:h-[420px] w-full">
+				<div className="md:sticky md:top-[calc(100vh-420px)] h-full">
+					<div className="relative z-10 flex size-full flex-col justify-between gap-5 border-t px-6 py-12 md:px-12 md:py-6 bg-slate-900 border-slate-800">
 						<div
 							aria-hidden
 							className="absolute inset-0 isolate z-0 contain-strict"
@@ -44,7 +44,7 @@ export function StickyFooter({ className, setCurrentPage, ...props }: StickyFoot
 							<div className="bg-[radial-gradient(50%_50%_at_50%_50%,rgba(255,174,31,0.04)_0,rgba(255,174,31,0.01)_80%,transparent_100%)] absolute top-0 left-0 h-320 w-60 [translate:5%_-50%] -rotate-45 rounded-full" />
 							<div className="bg-[radial-gradient(50%_50%_at_50%_50%,rgba(255,174,31,0.04)_0,rgba(255,174,31,0.01)_80%,transparent_100%)] absolute top-0 left-0 h-320 w-60 -translate-y-87.5 -rotate-45 rounded-full" />
 						</div>
-						<div className="mt-10 flex flex-col gap-8 md:flex-row xl:mt-0">
+						<div className="mt-8 flex flex-col gap-8 md:flex-row xl:mt-0">
 							<AnimatedContainer className="w-full max-w-sm min-w-2xs space-y-4">
 								<Logo className="h-16 w-auto" />
 								<p className="text-slate-400 mt-8 text-sm md:mt-0 leading-relaxed">
@@ -112,8 +112,8 @@ export function StickyFooter({ className, setCurrentPage, ...props }: StickyFoot
 								</AnimatedContainer>
 							))}
 						</div>
-						<div className="text-slate-500 flex flex-col items-center justify-between gap-2 border-t border-slate-800 pt-6 text-xs font-medium uppercase tracking-[0.2em] md:flex-row">
-							<p>© 2025 PAWIN. All rights reserved.</p>
+						<div className="text-slate-200/80 flex flex-col items-center justify-between gap-2 border-t border-slate-800 pt-6 text-xs font-medium uppercase tracking-[0.2em] md:flex-row">
+							<p>© 2026 PAWIN. All rights reserved.</p>
 							<div className="text-[10px]"><p>#PamojaWinners | #ThinkBeyond | #AfricaForward</p></div>
 						</div>
 					</div>
