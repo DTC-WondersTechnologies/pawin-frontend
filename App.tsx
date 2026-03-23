@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import Loader from './src/components/Loader';
-import Header from './src/components/Header';
+import { Navbar1Demo as Header } from './src/components/blocks/Navbar1Demo';
 import Hero from './src/components/Hero';
 import Nexus from './src/components/Nexus';
 import PathToSuccess from './src/components/PathToSuccess';
 import FeaturedInnovations from './src/components/FeaturedInnovations';
 import Testimonials from './src/components/Testimonials';
 import CTA from './src/components/CTA';
-import Footer from './src/components/Footer';
+import { StickyFooter } from './src/components/ui/sticky-footer';
 import Contact from './src/components/Contact';
 import About from './src/components/About';
 import Careers from './src/components/Careers';
@@ -83,7 +83,7 @@ const App: React.FC = () => {
         <main className="flex-grow">
           {renderPage()}
         </main>
-        <Footer setCurrentPage={setCurrentPage} />
+        <StickyFooter setCurrentPage={setCurrentPage} />
         <JoinModal 
           isOpen={isJoinModalOpen} 
           onClose={closeJoinModal} 
