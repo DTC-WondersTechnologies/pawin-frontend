@@ -23,6 +23,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { cn } from "@/lib/utils";
 
 interface MenuItem {
   title: string;
@@ -70,50 +71,82 @@ const Navbar1 = ({
   mobileExtraLinks = [],
   auth = {
     login: { text: "Log in", url: "#" },
-    signup: { text: "Join Now", url: "#" },
+    signup: { text: "SignIn/SignUp", url: "#" },
   },
   currentPage,
   setCurrentPage,
   openJoinModal,
 }: Navbar1Props) => {
+  const [isVisible, setIsVisible] = React.useState(true);
+  const [lastScrollY, setLastScrollY] = React.useState(0);
+
+  React.useEffect(() => {
+    const controlNavbar = () => {
+      if (typeof window !== 'undefined') {
+        if (window.scrollY > lastScrollY && window.scrollY > 100) { // scrolling down
+          setIsVisible(false);
+        } else { // scrolling up
+          setIsVisible(true);
+        }
+        setLastScrollY(window.scrollY);
+      }
+    };
+
+    window.addEventListener('scroll', controlNavbar);
+    return () => {
+      window.removeEventListener('scroll', controlNavbar);
+    };
+  }, [lastScrollY]);
+
   return (
-    <section className="py-2 fixed top-0 w-full z-50 bg-slate-900/80 backdrop-blur-sm border-b border-slate-800">
-      <div className="container mx-auto px-6">
-        <nav className="hidden lg:grid lg:grid-cols-3 items-center">
-          <div className="flex items-center">
-            <button onClick={() => setCurrentPage('home')} className="flex items-center gap-2">
-              <img src="/img/pawin_logo.png" className="h-25 w-auto" alt="PAWIN Logo" />
+    <section 
+      className={cn(
+        "py-2 fixed top-0 w-full z-50 transition-transform duration-300",
+        isVisible ? "translate-y-0" : "-translate-y-full",
+        window.scrollY > 50 ? "bg-slate-900/40 backdrop-blur-md" : "bg-transparent"
+      )}
+    >      <div className="container mx-auto px-6">
+        <nav className="hidden lg:grid lg:grid-cols-3 items-center h-16 relative">
+          <div className="flex items-center h-full">
+            <button
+              onClick={() => setCurrentPage('home')}
+              className="relative h-full flex items-center"
+            >
+              <img
+                src="/img/pawin_logo.png"
+                className="h-32 w-auto absolute top-1/2 -translate-y-1/2 left-0 max-w-none z-50"
+                alt="PAWIN Logo"
+              />
             </button>
           </div>
-          <div className="flex justify-center">
+          <div className="flex justify-center h-full items-center">
             <NavigationMenu>
               <NavigationMenuList>
                 {menu.map((item) => renderMenuItem(item, setCurrentPage, currentPage))}
               </NavigationMenuList>
             </NavigationMenu>
           </div>
-          <div className="flex justify-end gap-2">
-            <Button
-              variant="ghost"
-              size="sm"
-              className="text-slate-300 hover:text-white"
-              onClick={() => openJoinModal('general')}
-            >
-              Log in
-            </Button>
+          <div className="flex justify-end h-full items-center gap-2">
             <Button
               size="sm"
               className="bg-gradient-to-r from-[#ffae1f] to-[#fe4f51] hover:opacity-90 text-white border-0"
-              onClick={() => openJoinModal('general')}
+              onClick={() => setCurrentPage('signin')}
             >
-              Join Now
+              SignIn/SignUp
             </Button>
           </div>
         </nav>
-        <div className="block lg:hidden">
-          <div className="flex items-center justify-between">
-            <button onClick={() => setCurrentPage('home')} className="flex items-center gap-2">
-              <img src="/img/pawin_logo.png" className="h-20 w-auto" alt="PAWIN Logo" />
+        <div className="block lg:hidden h-14 relative">
+          <div className="flex items-center justify-between h-full">
+            <button
+              onClick={() => setCurrentPage('home')}
+              className="relative h-full flex items-center"
+            >
+              <img
+                src="/img/pawin_logo.png"
+                className="h-28 w-auto absolute top-1/2 -translate-y-1/2 left-0 max-w-none z-50"
+                alt="PAWIN Logo"
+              />
             </button>
             <Sheet>
               <SheetTrigger asChild>
@@ -151,11 +184,8 @@ const Navbar1 = ({
                     </div>
                   </div>
                   <div className="flex flex-col gap-3">
-                    <Button variant="outline" className="border-slate-700 text-slate-300 hover:bg-slate-800" onClick={() => openJoinModal('general')}>
-                      Log in
-                    </Button>
-                    <Button className="bg-gradient-to-r from-[#ffae1f] to-[#fe4f51] border-0 text-white" onClick={() => openJoinModal('general')}>
-                      Join Now
+                    <Button className="bg-gradient-to-r from-[#ffae1f] to-[#fe4f51] border-0 text-white" onClick={() => setCurrentPage('signin')}>
+                      SignIn/SignUp
                     </Button>
                   </div>
                 </div>
