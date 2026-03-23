@@ -12,7 +12,7 @@ const SignIn: React.FC<SignInProps> = ({ setCurrentPage }) => {
       setCurrentPage={setCurrentPage}
       signInContent={{
         quote: { text: "Focus On Your Ambition. We Handle The rest.", author: "PAWIN CORE" },
-        image: { src: "https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=2070&auto=format&fit=crop", alt: "Tech terminal" }
+        image: { src: "https://i.ibb.co/XrkdGrrv/original-ccdd6d6195fff2386a31b684b7abdd2e-removebg-preview.png", alt: "Tech terminal" }
       }}
     />
   );

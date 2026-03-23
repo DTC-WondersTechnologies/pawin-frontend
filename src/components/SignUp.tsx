@@ -12,7 +12,7 @@ const SignUp: React.FC<SignUpProps> = ({ setCurrentPage }) => {
       setCurrentPage={setCurrentPage}
       signUpContent={{
         quote: { text: "The first step to success is to innovate.", author: "PAWIN RECRUITER" },
-        image: { src: "https://images.unsplash.com/photo-1542751371-adc38448a05e?q=80&w=2070&auto=format&fit=crop", alt: "Esports Arena" }
+        image: { src: "https://i.ibb.co/HTZ6DPsS/original-33b8479c324a5448d6145b3cad7c51e7-removebg-preview.png", alt: "Esports Arena" }
       }}
     />
   );

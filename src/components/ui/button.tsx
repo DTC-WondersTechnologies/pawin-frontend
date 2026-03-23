@@ -1,56 +1,152 @@
-import * as React from "react"
-import { Slot } from "@radix-ui/react-slot"
-import { cva, type VariantProps } from "class-variance-authority"
+"use client";
 
-import { cn } from "@/lib/utils"
+import { forwardRef, type ButtonHTMLAttributes } from "react";
+import { Slot } from "@radix-ui/react-slot";
+import { cva, type VariantProps } from "class-variance-authority";
+import type { LucideIcon } from "lucide-react";
+import { clsx } from "clsx";
+import { twMerge } from "tailwind-merge";
+
+function cn(...inputs: Parameters<typeof clsx>) {
+  return twMerge(clsx(inputs));
+}
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+  [
+    "group relative inline-flex items-center justify-center outline-none cursor-pointer rounded-lg font-medium whitespace-nowrap",
+    "transition-all duration-300",
+    "disabled:opacity-50 disabled:pointer-events-none",
+    "focus-visible:ring-2 focus-visible:ring-[#ffae1f]",
+  ],
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90",
-        destructive:
-          "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-        outline:
-          "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
-        secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
+        primary: "bg-foreground text-background hover:bg-foreground/90 active:scale-95",
+        secondary: "bg-accent text-foreground hover:bg-accent/80 active:scale-95",
+        tertiary:
+          "border border-border text-foreground bg-transparent hover:bg-muted active:scale-95",
+        ghost:
+          "text-muted-foreground bg-transparent hover:bg-muted hover:text-foreground active:scale-95",
+        outline: "border border-input text-foreground bg-transparent hover:bg-accent active:scale-95",
+        brand: "bg-[#ffae1f] text-white hover:opacity-90 active:scale-95 shadow-lg shadow-[#ffae1f]/20",
       },
       size: {
-        default: "h-10 px-4 py-2",
-        sm: "h-9 rounded-md px-3",
-        lg: "h-11 rounded-md px-8",
-        icon: "h-10 w-10",
+        sm: "h-8 px-3 text-[12px] gap-1",
+        md: "h-9 px-4 text-[13px] gap-1.5",
+        lg: "h-10 px-5 text-[14px] gap-1.5",
+        xl: "h-12 px-8 text-base gap-2",
+        "icon-sm": "h-8 w-8 p-0 [&_svg]:h-3.5 [&_svg]:w-3.5",
+        icon: "h-9 w-9 p-0 [&_svg]:h-4 [&_svg]:w-4",
+        "icon-lg": "h-10 w-10 p-0 [&_svg]:h-5 [&_svg]:w-5",
       },
     },
     defaultVariants: {
-      variant: "default",
-      size: "default",
+      variant: "primary",
+      size: "md",
     },
-  },
-)
+  }
+);
 
-export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
+interface ButtonProps
+  extends ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {
-  asChild?: boolean
+  asChild?: boolean;
+  loading?: boolean;
+  leadingIcon?: LucideIcon;
+  trailingIcon?: LucideIcon;
 }
 
-const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, ...props }, ref) => {
-    const Comp = asChild ? Slot : "button"
-    return (
-      <Comp
-        className={cn(buttonVariants({ variant, size, className }))}
-        ref={ref}
-        {...props}
-      />
-    )
-  },
-)
-Button.displayName = "Button"
+const Button = forwardRef<HTMLButtonElement, ButtonProps>(
+  (
+    {
+      className,
+      variant,
+      size,
+      asChild = false,
+      loading = false,
+      leadingIcon: LeadingIcon,
+      trailingIcon: TrailingIcon,
+      disabled,
+      children,
+      ...props
+    },
+    ref
+  ) => {
+    const Comp = asChild ? Slot : "button";
+    const isIconOnly = size === "icon" || size === "icon-sm" || size === "icon-lg";
+    const iconSize = size === "sm" ? 14 : size === "lg" ? 20 : 16;
 
-export { Button, buttonVariants }
+    return (
+      <>
+        <style>{`
+          @keyframes spinner-move {
+            from { stroke-dashoffset: 100; }
+            to { stroke-dashoffset: 0; }
+          }
+          @keyframes spinner-dash {
+            0%, 100% { stroke-dasharray: 15 85; }
+            50% { stroke-dasharray: 50 50; }
+          }
+        `}</style>
+        <Comp
+          ref={ref}
+          className={cn(buttonVariants({ variant, size }), className)}
+          disabled={disabled || loading}
+          {...props}
+        >
+          {loading ? (
+            <>
+              <span className="flex items-center justify-center gap-[inherit] opacity-0">
+                {LeadingIcon && !isIconOnly && <LeadingIcon size={iconSize} strokeWidth={2} />}
+                {children}
+                {TrailingIcon && !isIconOnly && <TrailingIcon size={iconSize} strokeWidth={2} />}
+              </span>
+              <span className="absolute inset-0 flex items-center justify-center">
+                <svg className="h-8 w-8" viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M 12 12 C 14 8.5 19 8.5 19 12 C 19 15.5 14 15.5 12 12 C 10 8.5 5 8.5 5 12 C 5 15.5 10 15.5 12 12 Z"
+                    stroke="currentColor"
+                    strokeWidth="1.125"
+                    strokeLinecap="round"
+                    pathLength="100"
+                    style={{
+                      strokeDasharray: "15 85",
+                      animation: "spinner-move 2s linear infinite, spinner-dash 4s ease-in-out infinite",
+                    }}
+                  />
+                </svg>
+              </span>
+            </>
+          ) : isIconOnly ? (
+            <span className="[&_svg]:stroke-[1.5] [&_svg]:transition-[stroke-width] [&_svg]:duration-80 group-hover:[&_svg]:stroke-[2]">
+              {children}
+            </span>
+          ) : (
+            <>
+              {LeadingIcon && (
+                <LeadingIcon
+                  size={iconSize}
+                  strokeWidth={1.5}
+                  className="transition-[stroke-width] duration-300 group-hover:stroke-[2]"
+                />
+              )}
+              <span>{children}</span>
+              {TrailingIcon && (
+                <TrailingIcon
+                  size={iconSize}
+                  strokeWidth={1.5}
+                  className="transition-[stroke-width] duration-300 group-hover:stroke-[2]"
+                />
+              )}
+            </>
+          )}
+        </Comp>
+      </>
+    );
+  }
+);
+
+Button.displayName = "Button";
+
+export { Button, buttonVariants };
+export type { ButtonProps };

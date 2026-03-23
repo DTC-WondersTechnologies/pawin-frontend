@@ -128,8 +128,9 @@ const Navbar1 = ({
           </div>
           <div className="flex justify-end h-full items-center gap-2">
             <Button
-              size="sm"
-              className="bg-gradient-to-r from-[#ffae1f] to-[#fe4f51] hover:opacity-90 text-white border-0"
+              size="lg"
+              variant="brand"
+              className="px-6 font-bold"
               onClick={() => setCurrentPage('signin')}
             >
               SignIn/SignUp
@@ -184,7 +185,7 @@ const Navbar1 = ({
                     </div>
                   </div>
                   <div className="flex flex-col gap-3">
-                    <Button className="bg-gradient-to-r from-[#ffae1f] to-[#fe4f51] border-0 text-white" onClick={() => setCurrentPage('signin')}>
+                    <Button variant="brand" size="lg" className="h-12 w-full font-bold" onClick={() => setCurrentPage('signin')}>
                       SignIn/SignUp
                     </Button>
                   </div>

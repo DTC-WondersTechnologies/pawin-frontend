@@ -20,6 +20,7 @@ import ParticleBackground from './src/components/ParticleBackground';
 import ScrollToTop from './src/components/ScrollToTop';
 import SignIn from './src/components/SignIn';
 import SignUp from './src/components/SignUp';
+import Stats from './src/components/Stats';
 
 const App: React.FC = () => {
   const navigate = useNavigate();
@@ -53,13 +54,15 @@ const App: React.FC = () => {
     <>
       <Loader />
       <div className="min-h-screen flex flex-col bg-slate-900 text-slate-300 font-sans antialiased">
-        {/* Global Particle Background */}
-        <div className="fixed inset-0 -z-10">
-          <ParticleBackground />
-        </div>
+        {/* Global Particle Background (Hidden on Auth Pages) */}
+        {!isAuthPage && (
+          <div className="fixed inset-0 -z-10 text-slate-400 opacity-60">
+            <ParticleBackground />
+          </div>
+        )}
         
         {/* Semi-transparent overlay for better readability */}
-        <div className="fixed inset-0 -z-10 bg-slate-900/30 pointer-events-none"></div>
+        <div className="fixed inset-0 -z-10 bg-slate-900/40 pointer-events-none"></div>
         
         {!isAuthPage && (
           <Header 
@@ -75,6 +78,7 @@ const App: React.FC = () => {
               <>
                 <Hero openJoinModal={openJoinModal} />
                 <Nexus />
+                <Stats />
                 <PathToSuccess />
                 <FeaturedInnovations />
                 <Testimonials />
