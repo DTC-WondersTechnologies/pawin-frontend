@@ -149,8 +149,8 @@ const footerLinkGroups: FooterLinkGroup[] = [
 	{
 		label: 'Legal',
 		links: [
-			{ title: 'Privacy Policy', href: '#' },
-			{ title: 'Terms of Service', href: '#' },
+			{ title: 'Privacy Policy', page: 'privacy-policy' },
+			{ title: 'Terms of Service', page: 'terms-of-service' },
 		],
 	},
 ];

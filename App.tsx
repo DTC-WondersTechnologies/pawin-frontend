@@ -22,6 +22,8 @@ import SignIn from './src/components/SignIn';
 import SignUp from './src/components/SignUp';
 import Stats from './src/components/Stats';
 import ProjectDetail from './src/components/ProjectDetail';
+import PrivacyPolicy from './src/components/PrivacyPolicy';
+import TermsOfService from './src/components/TermsOfService';
 
 const App: React.FC = () => {
   const navigate = useNavigate();
@@ -93,6 +95,8 @@ const App: React.FC = () => {
             <Route path="/investors" element={<Investors openJoinModal={openJoinModal} />} />
             <Route path="/community" element={<Community openJoinModal={openJoinModal} />} />
             <Route path="/contact" element={<Contact />} />
+            <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+            <Route path="/terms-of-service" element={<TermsOfService />} />
             <Route path="/about" element={<About />} />
             <Route path="/careers" element={<Careers openJoinModal={openJoinModal} />} />
             {/* Fallback to Home */}
