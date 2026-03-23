@@ -209,7 +209,7 @@ const renderMenuItem = (item: MenuItem, setCurrentPage: (page: string) => void, 
           {item.title}
         </NavigationMenuTrigger>
         <NavigationMenuContent>
-          <ul className="w-80 p-3 bg-slate-800 border border-slate-700 rounded-lg">
+          <ul className="w-80 p-3 bg-slate-800 rounded-lg shadow-2xl transition-all duration-300">
             <NavigationMenuLink>
               {item.items.map((subItem) => (
                 <li key={subItem.title}>

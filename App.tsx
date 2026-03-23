@@ -21,6 +21,7 @@ import ScrollToTop from './src/components/ScrollToTop';
 import SignIn from './src/components/SignIn';
 import SignUp from './src/components/SignUp';
 import Stats from './src/components/Stats';
+import ProjectDetail from './src/components/ProjectDetail';
 
 const App: React.FC = () => {
   const navigate = useNavigate();
@@ -87,6 +88,7 @@ const App: React.FC = () => {
             } />
             <Route path="/signin" element={<SignIn setCurrentPage={setCurrentPage} />} />
             <Route path="/signup" element={<SignUp setCurrentPage={setCurrentPage} />} />
+            <Route path="/projects/:name" element={<ProjectDetail />} />
             <Route path="/innovators" element={<Innovators openJoinModal={openJoinModal} />} />
             <Route path="/investors" element={<Investors openJoinModal={openJoinModal} />} />
             <Route path="/community" element={<Community openJoinModal={openJoinModal} />} />

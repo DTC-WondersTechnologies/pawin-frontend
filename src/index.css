@@ -38,6 +38,10 @@
   --color-foreground: oklch(0.985 0 0);
   --color-muted-foreground: oklch(0.55 0 0);
   --color-accent: oklch(0.229 0 0);
+  --color-popover: oklch(0.229 0 0);
+  --color-popover-foreground: oklch(0.985 0 0);
+  --color-card: oklch(0.229 0 0);
+  --color-card-foreground: oklch(0.985 0 0);
   --color-input: oklch(0.229 0 0);
   --color-border: oklch(0.229 0 0);
   --radius-lg: 1rem;
