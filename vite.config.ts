@@ -30,5 +30,14 @@ export default defineConfig(({ mode }) => {
       build: {
         assetsInlineLimit: 4096, // 4kb
       },
+      server: {
+        proxy: {
+          '/api': {
+            target: 'http://localhost:8000',
+            changeOrigin: true,
+            rewrite: (path) => path.replace(/^\/api/, ''),
+          },
+        },
+      },
     };
 });

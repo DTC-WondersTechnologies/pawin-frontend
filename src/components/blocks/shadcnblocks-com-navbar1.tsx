@@ -126,15 +126,26 @@ const Navbar1 = ({
               </NavigationMenuList>
             </NavigationMenu>
           </div>
-          <div className="flex justify-end h-full items-center gap-2">
-            <Button
-              size="lg"
-              variant="brand"
-              className="px-6 font-bold"
-              onClick={() => setCurrentPage('signin')}
-            >
-              SignIn/SignUp
-            </Button>
+          <div className="flex justify-end h-full items-center gap-4">
+            {/* Logic for Logged In User Avatar */}
+            {currentPage === 'home-logged-in' || currentPage === 'dashboard' ? (
+              <button 
+                onClick={() => setCurrentPage('dashboard')}
+                className="h-10 w-10 bg-slate-800 border border-slate-700 rounded-xl flex items-center justify-center text-white font-bold hover:bg-[#ffae1f] hover:border-[#ffae1f] transition-all group shadow-lg shadow-black/20"
+                title="Profile"
+              >
+                <span className="group-hover:scale-110 transition-transform">D</span>
+              </button>
+            ) : (
+              <Button
+                size="lg"
+                variant="brand"
+                className="px-6 font-bold"
+                onClick={() => setCurrentPage('signin')}
+              >
+                SignIn/SignUp
+              </Button>
+            )}
           </div>
         </nav>
         <div className="block lg:hidden h-14 relative">
@@ -185,9 +196,18 @@ const Navbar1 = ({
                     </div>
                   </div>
                   <div className="flex flex-col gap-3">
-                    <Button variant="brand" size="lg" className="h-12 w-full font-bold" onClick={() => setCurrentPage('signin')}>
-                      SignIn/SignUp
-                    </Button>
+                    {currentPage === 'home-logged-in' || currentPage === 'dashboard' ? (
+                      <button 
+                        onClick={() => setCurrentPage('dashboard')}
+                        className="h-12 w-12 bg-slate-800 border border-slate-700 rounded-xl flex items-center justify-center text-white font-bold hover:bg-[#ffae1f] hover:border-[#ffae1f] transition-all group shadow-lg shadow-black/20"
+                      >
+                        <span className="group-hover:scale-110 transition-transform text-lg">D</span>
+                      </button>
+                    ) : (
+                      <Button variant="brand" size="lg" className="h-12 w-full font-bold" onClick={() => setCurrentPage('signin')}>
+                        SignIn/SignUp
+                      </Button>
+                    )}
                   </div>
                 </div>
               </SheetContent>
