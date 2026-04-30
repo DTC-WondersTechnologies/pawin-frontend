@@ -150,7 +150,7 @@ PasswordInput.displayName = "PasswordInput";
 
 function SignInForm({ onSubmit }: { onSubmit: (e: React.FormEvent<HTMLFormElement>) => void }) {
   return (
-    <form onSubmit={onSubmit} autoComplete="on" className="flex flex-col gap-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
+    <form onSubmit={onSubmit} autoComplete="on" className="flex flex-col gap-4 mt-4 animate-in fade-in slide-in-from-bottom-4 duration-700">
       <div className="flex flex-col items-center gap-1 text-center">
         <h1 className="text-2xl font-bold text-white tracking-tight">Sign In</h1>
         <p className="text-sm text-slate-400">Welcome back, Winner</p>
@@ -220,7 +220,7 @@ function SignUpForm({ onSubmit }: { onSubmit: (e: React.FormEvent<HTMLFormElemen
 
   // Step Indicators
   const StepLabel = () => (
-    <div className="flex justify-center gap-1 mb-2">
+    <div className="flex justify-center gap-1 mb-1">
       {[0, 1, 2, 3].map((s) => (
         <div 
           key={s} 
@@ -245,7 +245,7 @@ function SignUpForm({ onSubmit }: { onSubmit: (e: React.FormEvent<HTMLFormElemen
             animate="animate"
             exit="exit"
             transition={{ duration: 0.4, ease: "easeInOut" }}
-            className="flex flex-col gap-4 mt-2"
+            className="flex flex-col gap-4 mt-0"
           >
             <div className="flex flex-col items-center gap-1 text-center">
               <h1 className="text-2xl font-bold tracking-tight text-white italic">Create Account</h1>
@@ -275,7 +275,7 @@ function SignUpForm({ onSubmit }: { onSubmit: (e: React.FormEvent<HTMLFormElemen
             animate="animate"
             exit="exit"
             transition={{ duration: 0.4, ease: "easeInOut" }}
-            className="flex flex-col gap-4 mt-2"
+            className="flex flex-col gap-4 mt-0"
           >
             <div className="flex flex-col items-center gap-1 text-center">
               <h1 className="text-2xl font-bold tracking-tight text-white italic">Create Account</h1>
@@ -306,7 +306,7 @@ function SignUpForm({ onSubmit }: { onSubmit: (e: React.FormEvent<HTMLFormElemen
             animate="animate"
             exit="exit"
             transition={{ duration: 0.4, ease: "easeInOut" }}
-            className="flex flex-col gap-4 mt-2"
+            className="flex flex-col gap-4 mt-0"
           >
             <div className="flex flex-col items-center gap-1 text-center">
               <h1 className="text-2xl font-bold tracking-tight text-white italic">Create Account</h1>
@@ -358,7 +358,7 @@ function SignUpForm({ onSubmit }: { onSubmit: (e: React.FormEvent<HTMLFormElemen
             animate="animate"
             exit="exit"
             transition={{ duration: 0.4, ease: "easeInOut" }}
-            className="flex flex-col gap-4 mt-2"
+            className="flex flex-col gap-4 mt-0"
           >
             <div className="flex flex-col items-center gap-2 text-center">
               <h1 className="text-2xl font-bold tracking-tight text-white italic">Almost there</h1>
@@ -402,10 +402,10 @@ function SignUpForm({ onSubmit }: { onSubmit: (e: React.FormEvent<HTMLFormElemen
 function AuthFormContainer({ isSignIn, onToggle, onSubmit, setCurrentPage }: { isSignIn: boolean; onToggle: () => void; onSubmit: (e: React.FormEvent<HTMLFormElement>) => void; setCurrentPage: (page: string) => void }) {
     return (
         <div className="mx-auto grid w-full max-w-[360px] gap-0">
-            {/* PAWIN Logo Top - Pulled ultra-close with -mb-12 */}
-            <div className="flex justify-center -mb-10 transition-all duration-500 relative z-10">
+            {/* PAWIN Logo Top - Pulled ultra-close with -mb-14 */}
+            <div className="flex justify-center -mb-14 transition-all duration-500 relative z-10">
                 <button onClick={() => setCurrentPage('home')} className="hover:scale-105 transition-transform duration-500 focus-visible:outline-none focus:outline-none">
-                    <img src="/img/pawin_logo.png" className="h-40 w-auto" alt="" aria-hidden="true" />
+                    <img src="/img/pawin_logo.png" className="h-40 w-auto brightness-110" alt="" aria-hidden="true" />
                 </button>
             </div>
 
@@ -438,8 +438,8 @@ function AuthFormContainer({ isSignIn, onToggle, onSubmit, setCurrentPage }: { i
             {/* Links at bottom center */}
             <div className="flex justify-center gap-8 mt-16 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-700">
                 <button onClick={() => setCurrentPage('home')} className="hover:text-slate-400 hover:underline underline-offset-4 transition-all duration-300">Home</button>
-                <button className="hover:text-slate-400 hover:underline underline-offset-4 transition-all duration-300">Privacy Policy</button>
-                <button className="hover:text-slate-400 hover:underline underline-offset-4 transition-all duration-300">Terms</button>
+                <button onClick={() => setCurrentPage('privacy-policy')} className="hover:text-slate-400 hover:underline underline-offset-4 transition-all duration-300">Privacy Policy</button>
+                <button onClick={() => setCurrentPage('terms-of-service')} className="hover:text-slate-400 hover:underline underline-offset-4 transition-all duration-300">Terms</button>
             </div>
         </div>
     )

@@ -1,9 +1,9 @@
 /**
  * PAWIN API Client
- * Connects frontend to PHP backend
+ * Connects frontend to Laravel backend
  */
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api';
 
 interface ApiResponse<T = any> {
   data?: T;
@@ -32,6 +32,7 @@ class ApiClient {
     
     const headers: HeadersInit = {
       'Content-Type': 'application/json',
+      'Accept': 'application/json',
       ...options.headers,
     };
 
@@ -48,6 +49,15 @@ class ApiClient {
       const data = await response.json();
 
       if (!response.ok) {
+        // Handle Laravel validation errors
+        if (response.status === 422 && data.errors) {
+          const errorMessages = Object.values(data.errors).flat().join(', ');
+          return {
+            error: 'Validation failed',
+            message: errorMessages,
+          };
+        }
+
         return {
           error: data.error || `HTTP error! status: ${response.status}`,
           message: data.message,
@@ -78,10 +88,15 @@ class ApiClient {
     return response;
   }
 
-  async register(name: string, email: string, password: string) {
+  async register(name: string, email: string, password: string, passwordConfirmation?: string) {
+    const payload: any = { name, email, password };
+    if (passwordConfirmation) {
+      payload.password_confirmation = passwordConfirmation;
+    }
+
     const response = await this.request<{ token: string; user: any }>('/auth/register', {
       method: 'POST',
-      body: JSON.stringify({ name, email, password }),
+      body: JSON.stringify(payload),
     });
 
     if (response.data?.token) {
@@ -97,10 +112,16 @@ class ApiClient {
     return this.request<{ valid: boolean; user: any }>('/auth/verify');
   }
 
-  logout() {
+  async logout() {
+    const response = await this.request('/auth/logout', {
+      method: 'POST',
+    });
+    
     this.token = null;
     localStorage.removeItem('auth_token');
     localStorage.removeItem('user');
+    
+    return response;
   }
 
   // Applications (Join Modal)
@@ -116,30 +137,73 @@ class ApiClient {
     });
   }
 
+  async getApplications(filters?: { status?: string; interest?: string; search?: string }) {
+    const queryParams = new URLSearchParams();
+    if (filters?.status) queryParams.append('status', filters.status);
+    if (filters?.interest) queryParams.append('interest', filters.interest);
+    if (filters?.search) queryParams.append('search', filters.search);
+    
+    const queryString = queryParams.toString();
+    const endpoint = `/applications${queryString ? `?${queryString}` : ''}`;
+    
+    return this.request<{
+      data: any[];
+      current_page: number;
+      total: number;
+      per_page: number;
+    }>(endpoint);
+  }
+
+  async updateApplication(id: number, data: { status: string; notes?: string }) {
+    return this.request(`/applications/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  }
+
   // Content (for dynamic loading)
+  async getContent(type: string, filters?: { limit?: number; offset?: number }) {
+    const queryParams = new URLSearchParams();
+    if (filters?.limit) queryParams.append('limit', filters.limit.toString());
+    if (filters?.offset) queryParams.append('offset', filters.toString());
+    
+    const queryString = queryParams.toString();
+    const endpoint = `/content/${type}${queryString ? `?${queryString}` : ''}`;
+    
+    return this.request<{
+      data: any[];
+      current_page: number;
+      total: number;
+      per_page: number;
+    }>(endpoint);
+  }
+
   async getInnovators() {
-    return this.request<{ data: any[] }>('/content/innovators');
+    return this.getContent('innovator_profiles');
   }
 
   async getInvestors() {
-    return this.request<{ data: any[] }>('/content/investors');
+    return this.getContent('investor_profiles');
   }
 
   async getEvents() {
-    return this.request<{ data: any[] }>('/content/events');
+    return this.getContent('community_events');
   }
 
   async getDeals() {
-    return this.request<{ data: any[] }>('/content/deals');
+    return this.getContent('investment_deals');
   }
 
   // Health check
   async checkStatus() {
     return this.request<{
       status: string;
-      database: string;
+      message: string;
+      timestamp: string;
       php_version: string;
-    }>('/status.php');
+      laravel_version: string;
+      environment: string;
+    }>('/status');
   }
 }
 
