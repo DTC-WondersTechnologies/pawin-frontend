@@ -1,12 +1,14 @@
 import React from 'react';
 import { cn } from '../../lib/utils';
 import { motion, useReducedMotion } from 'framer-motion';
-import {
-	InstagramIcon,
-	LinkedinIcon,
-} from 'lucide-react';
 import { Button } from './button';
-import { TikTokIcon } from '../icons';
+import { 
+	TikTokIcon, 
+	InstagramIcon, 
+	LinkedInIcon, 
+	YouTubeIcon, 
+	WhatsAppIcon 
+} from '../icons';
 import Logo from '../Logo';
 
 interface FooterLink {
@@ -44,77 +46,88 @@ export function StickyFooter({ className, setCurrentPage, ...props }: StickyFoot
 							<div className="bg-[radial-gradient(50%_50%_at_50%_50%,rgba(255,174,31,0.04)_0,rgba(255,174,31,0.01)_80%,transparent_100%)] absolute top-0 left-0 h-320 w-60 [translate:5%_-50%] -rotate-45 rounded-full" />
 							<div className="bg-[radial-gradient(50%_50%_at_50%_50%,rgba(255,174,31,0.04)_0,rgba(255,174,31,0.01)_80%,transparent_100%)] absolute top-0 left-0 h-320 w-60 -translate-y-87.5 -rotate-45 rounded-full" />
 						</div>
-						<div className="mt-8 flex flex-col gap-8 md:flex-row xl:mt-0">
-							<AnimatedContainer className="w-full max-w-sm min-w-2xs space-y-4">
-								<Logo className="h-16 w-auto" />
-								<p className="text-slate-400 mt-8 text-sm md:mt-0 leading-relaxed">
+						{/* Branding and Links Wrapper */}
+						<div className="max-w-[1280px] mx-auto w-full mt-8 flex flex-col md:flex-row xl:mt-0 justify-between items-center md:items-start gap-12 text-center md:text-left">
+							<AnimatedContainer className="w-full max-w-sm space-y-6">
+								<div className="flex justify-center md:justify-start">
+									<Logo className="h-28 w-auto" />
+								</div>
+								<p className="text-slate-400 text-sm leading-relaxed max-w-xs mx-auto md:mx-0">
 									Innovative platform empowering innovators, investors, and community with seamless connections and opportunities worldwide.
 								</p>
-								<div className="flex gap-2">
+								<div className="flex flex-wrap justify-center md:justify-start gap-4">
 									{socialLinks.map((link) => (
 										<a key={link.title} href={link.href} target="_blank" rel="noopener noreferrer">
-											<Button size="icon" variant="outline" className="size-8">
-												<link.icon className="size-4" />
+											<Button size="icon" variant="outline" className="size-10 rounded-full border-slate-700 hover:bg-slate-800 hover:text-[#ffae1f] transition-all">
+												<link.icon className="size-5" />
 											</Button>
 										</a>
 									))}
 								</div>
 							</AnimatedContainer>
-							{footerLinkGroups.map((group, index) => (
-								<AnimatedContainer
-									key={group.label}
-									delay={0.1 + index * 0.1}
-									className="w-full"
-								>
-									<div className="mb-10 md:mb-0">
-										<h3 className="text-sm font-bold uppercase tracking-wider text-white">{group.label}</h3>
-										<ul className="text-slate-400 mt-4 space-y-2 text-sm md:text-xs lg:text-sm">
-											{group.links.map((link) => {
-												const handleClick = (e: React.MouseEvent) => {
-													if (link.onClick) {
-														e.preventDefault();
-														link.onClick();
-													} else if (link.page && setCurrentPage) {
-														e.preventDefault();
-														setCurrentPage(link.page);
-													}
-												};
-												
-												const linkContent = (
-													<>
-														{link.icon && <link.icon className="me-1 size-4" />}
-														{link.title}
-													</>
-												);
-												
-												return (
-													<li key={link.title}>
-														{link.href && !link.page && !link.onClick ? (
-															<a
-																href={link.href}
-																className="hover:text-[#ffae1f] inline-flex items-center transition-all duration-300"
-															>
-																{linkContent}
-															</a>
-														) : (
-															<button
-																onClick={handleClick}
-																className="hover:text-[#ffae1f] inline-flex items-center transition-all duration-300"
-															>
-																{linkContent}
-															</button>
-														)}
-													</li>
-												);
-											})}
-										</ul>
-									</div>
-								</AnimatedContainer>
-							))}
+
+							{/* Link Groups - 2 Columns on Mobile */}
+							<div className="w-full md:flex-1 grid grid-cols-2 md:flex md:flex-row justify-end gap-y-10 gap-x-4 md:gap-16 lg:gap-20 text-left">
+								{footerLinkGroups.map((group, index) => (
+									<AnimatedContainer
+										key={group.label}
+										delay={0.1 + index * 0.1}
+										className="min-w-[120px]"
+									>
+										<div>
+											<h3 className="text-xs font-bold uppercase tracking-wider text-white/50 mb-4">{group.label}</h3>
+											<ul className="text-slate-400 space-y-3 text-sm">
+												{group.links.map((link) => {
+													const handleClick = (e: React.MouseEvent) => {
+														if (link.onClick) {
+															e.preventDefault();
+															link.onClick();
+														} else if (link.page && setCurrentPage) {
+															e.preventDefault();
+															link.page && setCurrentPage(link.page);
+														}
+													};
+													
+													const linkContent = (
+														<>
+															{link.icon && <link.icon className="me-1 size-4" />}
+															{link.title}
+														</>
+													);
+													
+													return (
+														<li key={link.title}>
+															{link.href && !link.page && !link.onClick ? (
+																<a
+																	href={link.href}
+																	className="hover:text-[#ffae1f] inline-flex items-center transition-all duration-300"
+																>
+																	{linkContent}
+																</a>
+															) : (
+																<button
+																	onClick={handleClick}
+																	className="hover:text-[#ffae1f] inline-flex items-center transition-all duration-300 text-left"
+																>
+																	{linkContent}
+																</button>
+															)}
+														</li>
+													);
+												})}
+											</ul>
+										</div>
+									</AnimatedContainer>
+								))}
+							</div>
 						</div>
-						<div className="text-slate-200/80 flex flex-col items-center justify-between gap-2 border-t border-slate-800 pt-6 text-xs font-medium uppercase tracking-[0.2em] md:flex-row">
-							<p>© 2026 PAWIN. All rights reserved.</p>
-							<div className="text-[10px]"><p>#PamojaWinners | #ThinkBeyond | #AfricaForward</p></div>
+						
+						{/* Bottom Bar */}
+						<div className="text-slate-400/60 flex flex-col items-center justify-between gap-6 border-t border-slate-800/50 pt-8 text-[10px] md:text-xs font-medium uppercase tracking-[0.2em] md:flex-row">
+							<p className="order-2 md:order-1">© 2026 PAWIN. All rights reserved.</p>
+							<div className="order-1 md:order-2 text-center">
+								<p className="text-[#ffae1f]/60">#PamojaWinners | #ThinkBeyond | #AfricaForward</p>
+							</div>
 						</div>
 					</div>
 				</div>
@@ -124,9 +137,11 @@ export function StickyFooter({ className, setCurrentPage, ...props }: StickyFoot
 }
 
 const socialLinks = [
-	{ title: 'Instagram', href: 'https://www.instagram.com/pamoja_winners', icon: InstagramIcon },
-	{ title: 'TikTok', href: 'https://www.tiktok.com/@pawincompany8', icon: TikTokIcon },
-	{ title: 'LinkedIn', href: 'https://www.linkedin.com/in/pawin247365', icon: LinkedinIcon },
+	{ title: 'Instagram', href: 'https://instagram.com/pamoja_winners?igsh=a2FuYTdscnptY20y', icon: InstagramIcon },
+	{ title: 'TikTok', href: 'https://www.tiktok.com/@pawincompany8/', icon: TikTokIcon },
+	{ title: 'YouTube', href: 'https://youtube.com/@pamoja_winners?si=hqPPXB9Oe8YWWF7z', icon: YouTubeIcon },
+	{ title: 'WhatsApp', href: 'https://api.whatsapp.com/send/?phone=255664834083&text&type=phone_number&app_absent=0', icon: WhatsAppIcon },
+	{ title: 'LinkedIn', href: 'https://www.linkedin.com/in/pawin247365', icon: LinkedInIcon },
 ];
 
 const footerLinkGroups: FooterLinkGroup[] = [
