@@ -1,5 +1,6 @@
 import React from "react";
 import { Book, Menu, Sunset, Trees, Zap } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 
 import {
   Accordion,
@@ -162,52 +163,102 @@ const Navbar1 = ({
             </button>
             <Sheet>
               <SheetTrigger asChild>
-                <Button variant="outline" size="icon" className="border-slate-700 bg-slate-800 text-white">
-                  <Menu className="size-4" />
+                <Button variant="outline" size="icon" className="border-slate-700 bg-slate-800 text-white hover:bg-[#ffae1f] hover:border-[#ffae1f] transition-all">
+                  <Menu className="size-5" />
                 </Button>
               </SheetTrigger>
-              <SheetContent className="overflow-y-auto bg-slate-900 border-slate-800 text-slate-100">
-                <SheetHeader>
-                  <SheetTitle>
-                    <button onClick={() => { setCurrentPage('home'); }} className="flex items-center gap-2">
-                      <img src="/img/pawin_logo.png" className="h-20 w-auto" alt="PAWIN Logo" />
-                    </button>
-                  </SheetTitle>
-                </SheetHeader>
-                <div className="my-6 flex flex-col gap-6">
-                  <Accordion
-                    type="single"
-                    collapsible
-                    className="flex w-full flex-col gap-4"
-                  >
-                    {menu.map((item) => renderMobileMenuItem(item, setCurrentPage, currentPage))}
-                  </Accordion>
-                  <div className="border-t border-slate-800 py-4">
-                    <div className="grid grid-cols-2 justify-start gap-2">
-                      {mobileExtraLinks.map((link, idx) => (
-                        <button
-                          key={idx}
-                          className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-md px-4 py-2 text-sm font-medium text-slate-400 transition-colors hover:bg-slate-800 hover:text-white"
-                          onClick={() => { setCurrentPage(link.url); }}
-                        >
-                          {link.name}
-                        </button>
-                      ))}
-                    </div>
+              <SheetContent side="right" className="bg-slate-950 border-slate-800 text-slate-100 p-0 overflow-hidden w-[300px] sm:w-[400px]">
+                <div className="h-full flex flex-col relative">
+                  {/* Decorative Background Elements */}
+                  <div className="absolute inset-0 overflow-hidden pointer-events-none">
+                    <div className="absolute top-0 right-0 w-64 h-64 bg-[#ffae1f]/5 blur-[80px] rounded-full -translate-y-1/2 translate-x-1/2" />
+                    <div className="absolute bottom-0 left-0 w-64 h-64 bg-[#fe4f51]/5 blur-[80px] rounded-full translate-y-1/2 -translate-x-1/2" />
                   </div>
-                  <div className="flex flex-col gap-3">
-                    {currentPage === 'home-logged-in' || currentPage === 'dashboard' ? (
-                      <button 
-                        onClick={() => setCurrentPage('dashboard')}
-                        className="h-12 w-12 bg-slate-800 border border-slate-700 rounded-xl flex items-center justify-center text-white font-bold hover:bg-[#ffae1f] hover:border-[#ffae1f] transition-all group shadow-lg shadow-black/20"
+
+                  <div className="p-6 relative z-10 h-full flex flex-col">
+                    <SheetHeader className="mb-8">
+                      <SheetTitle className="text-left">
+                        <button onClick={() => { setCurrentPage('home'); }} className="flex items-center gap-2">
+                          <img src="/img/pawin_logo.png" className="h-20 w-auto" alt="PAWIN Logo" />
+                        </button>
+                      </SheetTitle>
+                    </SheetHeader>
+
+                    <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar">
+                      <motion.div 
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.1, duration: 0.5 }}
+                        className="flex flex-col gap-2"
                       >
-                        <span className="group-hover:scale-110 transition-transform text-lg">D</span>
-                      </button>
-                    ) : (
-                      <Button variant="brand" size="lg" className="h-12 w-full font-bold" onClick={() => setCurrentPage('signin')}>
-                        SignIn/SignUp
-                      </Button>
-                    )}
+                        <Accordion
+                          type="single"
+                          collapsible
+                          className="flex w-full flex-col gap-1"
+                        >
+                          {menu.map((item, idx) => (
+                            <motion.div
+                              key={item.title}
+                              initial={{ opacity: 0, x: -20 }}
+                              animate={{ opacity: 1, x: 0 }}
+                              transition={{ delay: 0.1 + (idx * 0.05) }}
+                            >
+                              {renderMobileMenuItem(item, setCurrentPage, currentPage)}
+                            </motion.div>
+                          ))}
+                        </Accordion>
+                      </motion.div>
+
+                      <motion.div 
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ delay: 0.4 }}
+                        className="mt-8 pt-6 border-t border-slate-800/60"
+                      >
+                        <div className="grid grid-cols-1 gap-2">
+                          {mobileExtraLinks.map((link, idx) => (
+                            <button
+                              key={idx}
+                              className="flex items-center gap-3 h-12 rounded-xl px-4 text-sm font-medium text-slate-400 transition-all hover:bg-slate-800/50 hover:text-white group"
+                              onClick={() => { setCurrentPage(link.url); }}
+                            >
+                              <div className="w-1.5 h-1.5 rounded-full bg-slate-700 group-hover:bg-[#ffae1f] transition-colors" />
+                              {link.name}
+                            </button>
+                          ))}
+                        </div>
+                      </motion.div>
+                    </div>
+
+                    <div className="mt-auto pt-6 border-t border-slate-800/60">
+                      <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.5 }}
+                        className="flex flex-col gap-3"
+                      >
+                        {currentPage === 'home-logged-in' || currentPage === 'dashboard' ? (
+                          <button 
+                            onClick={() => setCurrentPage('dashboard')}
+                            className="h-14 w-full bg-slate-800/50 border border-slate-700 rounded-2xl flex items-center gap-4 px-4 text-white font-bold hover:bg-slate-800 transition-all group shadow-xl"
+                          >
+                            <div className="h-10 w-10 bg-slate-700 border border-slate-600 rounded-xl flex items-center justify-center group-hover:bg-[#ffae1f] group-hover:border-[#ffae1f] transition-all">
+                              <span className="text-sm">D</span>
+                            </div>
+                            <span className="text-base font-semibold">User Dashboard</span>
+                          </button>
+                        ) : (
+                          <Button 
+                            variant="brand" 
+                            size="lg" 
+                            className="h-14 w-full font-bold rounded-2xl shadow-lg shadow-[#ffae1f]/10" 
+                            onClick={() => setCurrentPage('signin')}
+                          >
+                            SignIn/SignUp
+                          </Button>
+                        )}
+                      </motion.div>
+                    </div>
                   </div>
                 </div>
               </SheetContent>
