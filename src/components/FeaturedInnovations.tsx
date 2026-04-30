@@ -12,15 +12,15 @@ interface InnovationCardProps {
 
 const InnovationCard: React.FC<InnovationCardProps> = ({ image, category, title, description, categoryColor }) => {
   return (
-    <div className="relative rounded-xl overflow-hidden group">
-      <img src={image} alt={title} className="w-full h-80 object-cover group-hover:scale-110 transition-transform duration-500" />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
-      <div className="absolute bottom-0 left-0 p-6 text-white">
-        <span className={`text-sm font-semibold px-3 py-1 rounded-full ${categoryColor}`}>
+    <div className="relative rounded-xl overflow-hidden group h-full shadow-lg shadow-black/20">
+      <img src={image} alt={title} className="w-full h-48 md:h-80 object-cover group-hover:scale-110 transition-transform duration-700 ease-out" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-transparent"></div>
+      <div className="absolute bottom-0 left-0 p-3 md:p-6 text-white w-full">
+        <span className={`text-[8px] md:text-sm font-semibold px-2 py-0.5 rounded-full ${categoryColor} inline-block mb-1 md:mb-2`}>
           {category}
         </span>
-        <h3 className="text-2xl font-bold mt-2">{title}</h3>
-        <p className="text-slate-300 mt-1 opacity-0 group-hover:opacity-100 transition-opacity duration-300 max-h-0 group-hover:max-h-40 overflow-hidden">
+        <h3 className="text-sm md:text-2xl font-bold leading-tight line-clamp-2">{title}</h3>
+        <p className="text-slate-300 mt-1 text-[10px] md:text-base opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-all duration-500 max-h-40 md:max-h-0 md:group-hover:max-h-40 overflow-hidden leading-snug md:leading-relaxed line-clamp-3 md:line-clamp-none">
           {description}
         </p>
       </div>
@@ -31,28 +31,52 @@ const InnovationCard: React.FC<InnovationCardProps> = ({ image, category, title,
 const FeaturedInnovations: React.FC = () => {
   const innovations = [
     {
-      image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80",
-      category: "Consultancy",
-      title: "Expert Consultancy Services",
-      description: "Professional consulting services providing strategic guidance and solutions tailored to your business needs.",
+      image: "https://images.unsplash.com/photo-1552664730-d307ca884978?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80",
+      category: "Innovation",
+      title: "Innovation & Entrepreneurship",
+      description: "Empowering minds to create lasting solutions through cutting-edge entrepreneurial support.",
       categoryColor: "bg-gradient-to-r from-amber-500/20 to-orange-500/20 text-amber-300",
-      slug: "expert-consultancy-services"
+      slug: "innovation-entrepreneurship"
     },
     {
-      image: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80",
-      category: "E-commerce",
-      title: "E-commerce Solutions",
-      description: "Comprehensive e-commerce services including platform development and sales optimization.",
+      image: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80",
+      category: "Strategy",
+      title: "Business Strategy & Consultancy",
+      description: "Delivering excellence with international standards to drive business growth.",
+      categoryColor: "bg-blue-500/30 text-blue-300",
+      slug: "business-strategy-consultancy"
+    },
+    {
+      image: "https://images.unsplash.com/photo-1563013544-824ae1b704d3?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80",
+      category: "Digital",
+      title: "E-Commerce & Digital Transformation",
+      description: "Connecting Africa to the global economy through modern digital infrastructure.",
       categoryColor: "bg-green-500/30 text-green-300",
-      slug: "e-commerce-solutions"
+      slug: "ecommerce-digital-transformation"
     },
     {
-      image: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80",
-      category: "Mentorship",
-      title: "Entrepreneur & Business Mentorship",
-      description: "Personalized mentorship programs designed to empower entrepreneurs with succeeding skills.",
+      image: "https://images.unsplash.com/photo-1524178232363-1fb28f74b0cd?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80",
+      category: "Education",
+      title: "Training, Mentorship & Capacity Building",
+      description: "Unlocking hidden potential through personalized mentorship and professional training.",
       categoryColor: "bg-purple-500/30 text-purple-300",
-      slug: "entrepreneur-business-mentorship"
+      slug: "training-mentorship-capacity-building"
+    },
+    {
+      image: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80",
+      category: "Development",
+      title: "Agriculture, Mining & Construction",
+      description: "Driving Africa’s sustainable development through core industrial innovation.",
+      categoryColor: "bg-emerald-500/30 text-emerald-300",
+      slug: "agriculture-mining-construction"
+    },
+    {
+      image: "https://images.unsplash.com/photo-1553729459-efe14ef6055d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80",
+      category: "Growth",
+      title: "Partnerships, Grants & Investment",
+      description: "Building bridges for growth and impact through strategic financial connections.",
+      categoryColor: "bg-red-500/30 text-red-300",
+      slug: "partnerships-grants-investment"
     }
   ];
 
@@ -62,17 +86,17 @@ const FeaturedInnovations: React.FC = () => {
     <section className="py-20 bg-slate-900">
       <div className="container mx-auto px-6">
         <Animated className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">What We Do</h2>
+          <h2 className="text-3xl md:text-4xl font-bold text-white mb-4 uppercase tracking-tight">What We Do</h2>
           <p className="text-lg text-slate-400 max-w-2xl mx-auto">
-            Discover our core specialized services designed to drive innovation and growth.
+            Discover our core specialized pillars designed to drive innovation and growth across the continent.
           </p>
         </Animated>
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-8">
           {innovations.map((item, index) => (
             <Animated key={item.title} delay={index * 150}>
               <div 
                 onClick={() => navigate(`/projects/${item.slug}`)}
-                className="cursor-pointer transition-transform duration-300 hover:-translate-y-2"
+                className="cursor-pointer transition-transform duration-300 hover:-translate-y-2 h-full"
               >
                 <InnovationCard {...item} />
               </div>
