@@ -26,6 +26,7 @@ import {
   SheetClose 
 } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+import { ShiftingDropDown } from "../ui/shifting-dropdown";
 
 interface MenuItem {
   title: string;
@@ -122,11 +123,41 @@ const Navbar1 = ({
             </button>
           </div>
           <div className="flex justify-center h-full items-center">
-            <NavigationMenu>
-              <NavigationMenuList>
-                {menu.map((item) => renderMenuItem(item, setCurrentPage, currentPage))}
-              </NavigationMenuList>
-            </NavigationMenu>
+            <ShiftingDropDown 
+              onLinkClick={setCurrentPage}
+              tabs={menu.map((item, idx) => ({
+                id: idx + 1,
+                title: item.title,
+                url: item.url,
+                Component: item.items ? () => (
+                  <div className="min-w-[200px]">
+                    <div className="grid gap-4">
+                      {item.items?.map((subItem) => (
+                        <button
+                          key={subItem.title}
+                          onClick={() => setCurrentPage(subItem.url)}
+                          className="group flex items-start gap-3 rounded-lg p-2 transition-colors hover:bg-slate-800 w-full"
+                        >
+                          <div className="mt-1">
+                            {subItem.icon}
+                          </div>
+                          <div className="text-left">
+                            <div className="text-sm font-semibold text-white group-hover:text-[#ffae1f] transition-colors">
+                              {subItem.title}
+                            </div>
+                            {subItem.description && (
+                              <p className="text-xs text-slate-400 line-clamp-1">
+                                {subItem.description}
+                              </p>
+                            )}
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ) : undefined
+              }))} 
+            />
           </div>
           <div className="flex justify-end h-full items-center gap-4">
             {/* Logic for Logged In User Avatar */}
