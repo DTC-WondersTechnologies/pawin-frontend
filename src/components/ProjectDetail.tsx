@@ -10,40 +10,64 @@ const projectData: Record<string, {
   image: string;
   features: string[];
 }> = {
-  'expert-consultancy-services': {
-    title: 'Expert Consultancy Services',
-    category: 'Consultancy',
-    description: 'Our consultancy services bridge the gap between complex problems and sustainable solutions. We provide high-level strategic guidance for startups, NGOs, and established corporations looking to scale in the African market.',
-    image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80',
+  'business-strategy-consultancy': {
+    title: 'Business Strategy & Consultancy',
+    category: 'Strategy',
+    description: 'We deliver excellence with international standards, helping organizations navigate complex market dynamics. Our strategic advisory services focus on long-term sustainability, operational optimization, and competitive positioning within the pan-African landscape.',
+    image: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80',
     features: [
-      'Market Entry Strategy',
-      'Operational Efficiency Audit',
-      'Financial Modeling & Forecasting',
-      'Sustainability Consulting'
+      'Strategic Market Analysis',
+      'Operational Excellence Audits',
+      'Business Model Innovation',
+      'Change Management & Scaling'
     ]
   },
-  'e-commerce-solutions': {
-    title: 'E-commerce Solutions',
-    category: 'Digital Commerce',
-    description: 'Transforming traditional businesses into digital powerhouses. We build robust, scalable e-commerce ecosystems including custom platforms, payment gateway integrations, and logistics management.',
-    image: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80',
+  'ecommerce-digital-transformation': {
+    title: 'E-Commerce & Digital Transformation',
+    category: 'Digital',
+    description: 'Connecting Africa to the global economy through robust digital infrastructure. We specialize in transforming traditional business models into digital-first powerhouses, leveraging e-commerce, cloud computing, and data-driven insights.',
+    image: 'https://images.unsplash.com/photo-1563013544-824ae1b704d3?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80',
     features: [
-      'Custom Web Storefronts',
-      'Mobile Commerce Optimization',
-      'Integrated Payment Solutions',
-      'Inventory Management Systems'
+      'Full-stack E-commerce Deployment',
+      'Digital Payment Integration',
+      'Supply Chain Digitization',
+      'Omnichannel Strategy'
     ]
   },
-  'entrepreneur-business-mentorship': {
-    title: 'Entrepreneur & Business Mentorship',
-    category: 'Capacity Building',
-    description: 'Empowering individual founders with the mental models and technical skills required to lead. Our mentorship programs pair upcoming African innovators with seasoned industry veterans.',
-    image: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80',
+  'training-mentorship-capacity-building': {
+    title: 'Training, Mentorship & Capacity Building',
+    category: 'Education',
+    description: 'Unlocking hidden potential through structured guidance and professional development. Our programs are designed to equip the next generation of African leaders and entrepreneurs with the technical and soft skills required for global success.',
+    image: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80',
     features: [
-      'One-on-One Mentorship',
-      'Leadership Development',
-      'Fundraising Foundations',
-      'Lean Startup Methodology'
+      'Executive Leadership Coaching',
+      'Entrepreneurship Bootcamps',
+      'Technical Skill Workshops',
+      'Corporate Training Programs'
+    ]
+  },
+  'agriculture-mining-construction': {
+    title: 'Agriculture, Mining & Construction',
+    category: 'Development',
+    description: "Driving Africa's sustainable development by modernizing core industries. We integrate technology and sustainable practices into agriculture, extraction, and infrastructure to create value that lasts for generations.",
+    image: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80',
+    features: [
+      'Agri-Tech Implementation',
+      'Sustainable Mining Solutions',
+      'Smart Construction Tech',
+      'Resource Efficiency Management'
+    ]
+  },
+  'partnerships-grants-investment': {
+    title: 'Partnerships, Grants & Investment',
+    category: 'Growth',
+    description: 'Building bridges for growth and impact by connecting high-potential projects with strategic capital. We facilitate international partnerships, manage grant acquisitions, and prepare organizations for multi-stage investment rounds.',
+    image: 'https://images.unsplash.com/photo-1553729459-efe14ef6055d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80',
+    features: [
+      'Investment Readiness Prep',
+      'Grant Writing & Management',
+      'Strategic Global Partnerships',
+      'Impact Investment Sourcing'
     ]
   }
 };
