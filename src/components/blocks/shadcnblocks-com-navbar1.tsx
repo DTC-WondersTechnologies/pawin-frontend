@@ -17,12 +17,13 @@ import {
   NavigationMenuList,
   NavigationMenuTrigger,
 } from "@/components/ui/navigation-menu";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
+import { 
+  Sheet, 
+  SheetContent, 
+  SheetHeader, 
+  SheetTitle, 
   SheetTrigger,
+  SheetClose 
 } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
@@ -178,9 +179,11 @@ const Navbar1 = ({
                   <div className="p-6 relative z-10 h-full flex flex-col">
                     <SheetHeader className="mb-8">
                       <SheetTitle className="text-left">
-                        <button onClick={() => { setCurrentPage('home'); }} className="flex items-center gap-2">
-                          <img src="/img/pawin_logo.png" className="h-20 w-auto" alt="PAWIN Logo" />
-                        </button>
+                        <SheetClose asChild>
+                          <button onClick={() => { setCurrentPage('home'); }} className="flex items-center gap-2">
+                            <img src="/img/pawin_logo.png" className="h-20 w-auto" alt="PAWIN Logo" />
+                          </button>
+                        </SheetClose>
                       </SheetTitle>
                     </SheetHeader>
 
@@ -217,14 +220,15 @@ const Navbar1 = ({
                       >
                         <div className="grid grid-cols-1 gap-2">
                           {mobileExtraLinks.map((link, idx) => (
-                            <button
-                              key={idx}
-                              className="flex items-center gap-3 h-12 rounded-xl px-4 text-sm font-medium text-slate-400 transition-all hover:bg-slate-800/50 hover:text-white group"
-                              onClick={() => { setCurrentPage(link.url); }}
-                            >
-                              <div className="w-1.5 h-1.5 rounded-full bg-slate-700 group-hover:bg-[#ffae1f] transition-colors" />
-                              {link.name}
-                            </button>
+                            <SheetClose asChild key={idx}>
+                              <button
+                                className="flex items-center gap-3 h-12 rounded-xl px-4 text-sm font-medium text-slate-400 transition-all hover:bg-slate-800/50 hover:text-white group"
+                                onClick={() => { setCurrentPage(link.url); }}
+                              >
+                                <div className="w-1.5 h-1.5 rounded-full bg-slate-700 group-hover:bg-[#ffae1f] transition-colors" />
+                                {link.name}
+                              </button>
+                            </SheetClose>
                           ))}
                         </div>
                       </motion.div>
@@ -238,24 +242,28 @@ const Navbar1 = ({
                         className="flex flex-col gap-3"
                       >
                         {currentPage === 'home-logged-in' || currentPage === 'dashboard' ? (
-                          <button 
-                            onClick={() => setCurrentPage('dashboard')}
-                            className="h-14 w-full bg-slate-800/50 border border-slate-700 rounded-2xl flex items-center gap-4 px-4 text-white font-bold hover:bg-slate-800 transition-all group shadow-xl"
-                          >
-                            <div className="h-10 w-10 bg-slate-700 border border-slate-600 rounded-xl flex items-center justify-center group-hover:bg-[#ffae1f] group-hover:border-[#ffae1f] transition-all">
-                              <span className="text-sm">D</span>
-                            </div>
-                            <span className="text-base font-semibold">User Dashboard</span>
-                          </button>
+                          <SheetClose asChild>
+                            <button 
+                              onClick={() => setCurrentPage('dashboard')}
+                              className="h-14 w-full bg-slate-800/50 border border-slate-700 rounded-2xl flex items-center gap-4 px-4 text-white font-bold hover:bg-slate-800 transition-all group shadow-xl"
+                            >
+                              <div className="h-10 w-10 bg-slate-700 border border-slate-600 rounded-xl flex items-center justify-center group-hover:bg-[#ffae1f] group-hover:border-[#ffae1f] transition-all">
+                                <span className="text-sm">D</span>
+                              </div>
+                              <span className="text-base font-semibold">User Dashboard</span>
+                            </button>
+                          </SheetClose>
                         ) : (
-                          <Button 
-                            variant="brand" 
-                            size="lg" 
-                            className="h-14 w-full font-bold rounded-2xl shadow-lg shadow-[#ffae1f]/10" 
-                            onClick={() => setCurrentPage('signin')}
-                          >
-                            SignIn/SignUp
-                          </Button>
+                          <SheetClose asChild>
+                            <Button 
+                              variant="brand" 
+                              size="lg" 
+                              className="h-14 w-full font-bold rounded-2xl shadow-lg shadow-[#ffae1f]/10" 
+                              onClick={() => setCurrentPage('signin')}
+                            >
+                              SignIn/SignUp
+                            </Button>
+                          </SheetClose>
                         )}
                       </motion.div>
                     </div>
@@ -351,13 +359,15 @@ const renderMobileMenuItem = (item: MenuItem, setCurrentPage: (page: string) => 
   }
 
   return (
-    <button
-      key={item.title}
-      onClick={() => setCurrentPage(item.url)}
-      className={`font-semibold hover:text-[#ffae1f] text-left py-2 ${currentPage === item.url ? 'text-[#ffae1f]' : 'text-slate-200'}`}
-    >
-      {item.title}
-    </button>
+    <SheetClose asChild>
+      <button
+        key={item.title}
+        onClick={() => setCurrentPage(item.url)}
+        className={`font-semibold hover:text-[#ffae1f] text-left py-2 ${currentPage === item.url ? 'text-[#ffae1f]' : 'text-slate-200'}`}
+      >
+        {item.title}
+      </button>
+    </SheetClose>
   );
 };
 
