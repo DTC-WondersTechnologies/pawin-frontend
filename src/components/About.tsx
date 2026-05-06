@@ -21,7 +21,7 @@ const teamMembers: TeamMember[] = [
         avatar: "https://picsum.photos/id/1012/200/200",
         name: "Christopher Sinkamba",
         role: "Founder & CEO",
-        bio: "Christopher Sinkamba is a serial entrepreneur with a passion for leveraging technology to solve systemic challenges. Witnessing the untapped potential of innovators across Tanzania, she founded PAWIN to create the ecosystem she wished she had as a young founder. Her vision is to build a self-sustaining engine for African growth, powered by local talent and global collaboration.",
+        bio: "Christopher Sinkamba is a serial entrepreneur with a passion for leveraging technology to solve systemic challenges. Witnessing the untapped potential of innovators across Tanzania, he founded PAWIN to create the ecosystem he wished he had as a young founder. His vision is to build a self-sustaining engine for African growth, powered by local talent and global collaboration.",
         socials: { linkedin: "#", x: "#", instagram: "#" }
     }
 ];
