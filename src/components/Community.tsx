@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { MapPin, X, CheckCircle, Calendar as CalendarIconAlt } from 'lucide-react';
 import { CalendarIcon, ChatIcon, LinkedInIcon, XIcon, FintechIcon, HealthtechIcon, CleanTechIcon } from './icons';
 import Animated from './Animated';
-import { supabase } from '../lib/supabase';
+import { api } from '../services/api';
 import { Timeline, type TimelineItem } from '@/components/ui/timeline';
 import { CardStack, type CardStackItem } from '@/components/ui/card-stack';
 
@@ -21,11 +21,11 @@ const Community: React.FC<CommunityProps> = ({ openJoinModal }) => {
 
   useEffect(() => {
     const fetchEvents = async () => {
-      const { data } = await supabase
-        .from('events')
-        .select('*')
-        .order('event_date', { ascending: true });
-      if (data) setEvents(data);
+      const response = await api.getEvents();
+      if (response.data) {
+        const sorted = [...response.data].sort((a, b) => new Date(a.event_date).getTime() - new Date(b.event_date).getTime());
+        setEvents(sorted);
+      }
     };
     fetchEvents();
   }, []);

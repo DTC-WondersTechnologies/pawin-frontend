@@ -148,7 +148,7 @@ const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
 );
 PasswordInput.displayName = "PasswordInput";
 
-import { supabase } from "../../lib/supabase";
+import { api } from "../../services/api";
 
 function SignInForm({ setCurrentPage }: { setCurrentPage: (page: string) => void }) {
   const [error, setError] = useState("");
@@ -163,10 +163,10 @@ function SignInForm({ setCurrentPage }: { setCurrentPage: (page: string) => void
     const email = formData.get('email') as string;
     const password = formData.get('password') as string;
     
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    const response = await api.login(email, password);
     
-    if (error) {
-      setError(error.message);
+    if (response.error) {
+      setError(response.error);
       setLoading(false);
     } else {
       setCurrentPage('home');
@@ -224,22 +224,18 @@ function SignUpForm({ setCurrentPage }: { setCurrentPage: (page: string) => void
   const handleSignupSubmit = async () => {
     setError("");
     setLoading(true);
-    const { data, error } = await supabase.auth.signUp({
+    const response = await api.register({
       email: formData.email,
       password: formData.password,
-      options: {
-        data: {
-          full_name: formData.name,
-          username: formData.username,
-          role_selection: formData.selection
-        }
-      }
+      full_name: formData.name,
+      role: formData.selection
     });
 
-    if (error) {
-      setError(error.message);
+    if (response.error) {
+      setError(response.error);
       setLoading(false);
     } else {
+      await api.login(formData.email, formData.password);
       setCurrentPage('home');
     }
   };

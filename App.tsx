@@ -28,7 +28,7 @@ import TermsOfService from './src/components/TermsOfService';
 import AdminDashboard from './src/components/AdminDashboard';
 import AdminLogin from './src/components/AdminLogin';
 
-import { supabase } from './src/lib/supabase';
+import { api } from './src/services/api';
 
 const App: React.FC = () => {
   const navigate = useNavigate();
@@ -39,28 +39,19 @@ const App: React.FC = () => {
   const [profile, setProfile] = useState<any>(null);
 
   useEffect(() => {
-    const fetchProfile = async (uid: string) => {
-      const { data } = await supabase.from('profiles').select('*').eq('id', uid).single();
-      setProfile(data);
+    const fetchUserAndProfile = async () => {
+      const response = await api.verifyToken();
+      if (response.data) {
+        setUser(response.data);
+        setProfile(response.data.profile);
+      } else {
+        setUser(null);
+        setProfile(null);
+      }
     };
 
-    // Check current session
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setUser(session?.user ?? null);
-      if (session?.user) fetchProfile(session.user.id);
-    });
-
-    // Listen for auth changes
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
-      if (session?.user) fetchProfile(session.user.id);
-      else setProfile(null);
-    });
-
-    return () => {
-      subscription.unsubscribe();
-    };
-  }, []);
+    fetchUserAndProfile();
+  }, [location.pathname]);
 
   // Map state to URL paths
   const setCurrentPage = (page: string) => {

@@ -1,7 +1,7 @@
 import React from "react";
 import { Book, Menu, Sunset, Trees, Zap, ChevronDown, LogOut, LayoutDashboard } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { supabase } from "../../lib/supabase";
+import { api } from "../../services/api";
 
 import {
   Accordion,
@@ -66,7 +66,7 @@ interface Navbar1Props {
   profile?: any;
 }
 
-import { supabase } from "../../lib/supabase";
+
 
 const Navbar1 = ({
   logo = {
@@ -110,7 +110,7 @@ const Navbar1 = ({
   }, [lastScrollY]);
 
   const handleSignOut = async () => {
-    await supabase.auth.signOut();
+    await api.logout();
     setCurrentPage('home');
   };
 

@@ -1,7 +1,7 @@
 import React from 'react';
 import Animated from './Animated';
 import { Play } from 'lucide-react';
-import { supabase } from '../lib/supabase';
+import { api } from '../services/api';
 
 const PromoVideo: React.FC = () => {
   const videoRef = React.useRef<HTMLVideoElement>(null);
@@ -10,12 +10,9 @@ const PromoVideo: React.FC = () => {
 
   React.useEffect(() => {
     const fetchVideoUrl = async () => {
-      const { data } = await supabase
-        .from('site_content')
-        .select('content_value')
-        .eq('id', 'promo_video_url')
-        .single();
-      if (data) setVideoUrl(data.content_value);
+      const response = await api.getMedia();
+      const match = response.data?.find((d: any) => d.id === 'promo_video_url');
+      if (match) setVideoUrl(match.content_value);
     };
     fetchVideoUrl();
   }, []);

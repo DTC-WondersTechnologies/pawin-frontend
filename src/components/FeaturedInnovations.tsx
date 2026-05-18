@@ -28,7 +28,7 @@ const InnovationCard: React.FC<InnovationCardProps> = ({ image, category, title,
   );
 };
 
-import { supabase } from '../lib/supabase';
+import { api } from '../services/api';
 
 const FeaturedInnovations: React.FC = () => {
   const [innovations, setInnovations] = React.useState([
@@ -84,10 +84,10 @@ const FeaturedInnovations: React.FC = () => {
 
   React.useEffect(() => {
     const fetchImages = async () => {
-      const { data } = await supabase.from('site_content').select('*');
-      if (data) {
+      const response = await api.getMedia();
+      if (response.data) {
         setInnovations(prev => prev.map((item, idx) => {
-          const match = data.find(d => d.id === `innovation_${idx + 1}_image`);
+          const match = response.data?.find((d: any) => d.id === `innovation_${idx + 1}_image`);
           return match ? { ...item, image: match.content_value } : item;
         }));
       }

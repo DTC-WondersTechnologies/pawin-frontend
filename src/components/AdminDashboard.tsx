@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { supabase } from '../lib/supabase';
+import { api } from '../services/api';
 import Animated from './Animated';
 import { 
   Mail, Users, CheckCircle, Clock, Trash2, 
@@ -10,7 +10,6 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { logEvent } from '../lib/audit';
 
 const AdminDashboard: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'applications' | 'messages' | 'users' | 'logs' | 'settings' | 'media' | 'events'>('applications');
@@ -29,23 +28,12 @@ const AdminDashboard: React.FC = () => {
 
   useEffect(() => {
     const checkAuth = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) {
-        navigate('/admin-login');
-        return;
-      }
-      // Fetch the profile to check for admin role
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('role')
-        .eq('id', session.user.id)
-        .single();
-
-      if (profile && profile.role === 'admin') {
-        setUser(session.user);
+      const response = await api.verifyToken();
+      if (response.data && response.data.role === 'admin') {
+        setUser(response.data);
         setAuthChecked(true);
       } else {
-        await supabase.auth.signOut();
+        await api.logout();
         navigate('/admin-login');
       }
     };
@@ -62,26 +50,12 @@ const AdminDashboard: React.FC = () => {
     setLoading(true);
     setError(null);
     try {
-      // Fetch everything simultaneously to populate stats cards
       const [appsRes, msgsRes, usersRes, eventsRes] = await Promise.all([
-        supabase.from('applications').select('*').order('created_at', { ascending: false }),
-        supabase.from('contact_messages').select('*').order('created_at', { ascending: false }),
-        supabase.from('profiles').select('*').order('created_at', { ascending: false }),
-        supabase.from('events').select('*').order('event_date', { ascending: false })
+        api.getApplications(),
+        api.getContactMessages(),
+        api.getUsers(),
+        api.getEvents()
       ]);
-
-      if (appsRes.error && appsRes.error.code !== 'PGRST116') {
-        console.error("Apps fetch error:", appsRes.error);
-      }
-      if (msgsRes.error && msgsRes.error.code !== 'PGRST116') {
-        console.error("Messages fetch error:", msgsRes.error);
-      }
-      if (usersRes.error && usersRes.error.code !== 'PGRST116') {
-        console.error("Users fetch error:", usersRes.error);
-      }
-      if (eventsRes.error && eventsRes.error.code !== 'PGRST116') {
-        console.error("Events fetch error:", eventsRes.error);
-      }
 
       setApplications(appsRes.data || []);
       setMessages(msgsRes.data || []);
@@ -89,19 +63,16 @@ const AdminDashboard: React.FC = () => {
       setEvents(eventsRes.data || []);
 
       if (activeTab === 'logs') {
-        const { data: logsData, error: logsError } = await supabase
-          .from('audit_logs')
-          .select('*')
-          .order('created_at', { ascending: false });
-        if (!logsError) setLogs(logsData || []);
+        const logsRes = await api.getLogs();
+        setLogs(logsRes.data || []);
       }
 
       if (activeTab === 'media') {
-        const { data: mediaData } = await supabase.from('site_content').select('*');
-        if (mediaData) setSiteContent(mediaData);
+        const mediaRes = await api.getMedia();
+        setSiteContent(mediaRes.data || []);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to connect to database');
+      setError(err instanceof Error ? err.message : 'Failed to connect to backend');
     } finally {
       setLoading(false);
     }
@@ -113,38 +84,36 @@ const AdminDashboard: React.FC = () => {
     const formData = new FormData(form);
     
     const eventData = {
-      title: formData.get('title'),
-      event_date: formData.get('event_date'),
-      event_time: formData.get('event_time'),
-      location_name: formData.get('location_name'),
-      venue: formData.get('venue'),
-      maps_url: formData.get('maps_url'),
-      description: formData.get('description'),
-      image_url: formData.get('image_url') || null
+      title: formData.get('title') as string,
+      event_date: formData.get('event_date') as string,
+      event_time: formData.get('event_time') as string,
+      location_name: formData.get('location_name') as string,
+      venue: formData.get('venue') as string,
+      maps_url: formData.get('maps_url') as string,
+      description: formData.get('description') as string,
+      image_url: formData.get('image_url') as string || null
     };
 
     try {
-      const { error } = await supabase.from('events').insert([eventData]);
-      if (error) throw error;
+      const { error } = await api.submitEvent(eventData);
+      if (error) throw new Error(error);
       
-      await logEvent(user?.email || 'unknown', `Created event: ${eventData.title}`, 'info');
+      await api.submitLog(user?.email || 'unknown', `Created event: ${eventData.title}`, 'success');
       alert('Event created successfully!');
       form.reset();
       fetchData();
     } catch (err) {
       alert(err instanceof Error ? err.message : 'Failed to create event');
+      await api.submitLog(user?.email || 'unknown', `Failed to create event`, 'failure');
     }
   };
 
   const updateSiteContent = async (id: string, value: string) => {
     try {
-      const { error } = await supabase
-        .from('site_content')
-        .upsert({ id, content_value: value, updated_at: new Date().toISOString() });
+      const { error } = await api.updateMedia(id, value);
+      if (error) throw new Error(error);
       
-      if (error) throw error;
-      
-      await logEvent(user?.email || 'unknown', `Updated site content: ${id}`, 'info');
+      await api.submitLog(user?.email || 'unknown', `Updated site content: ${id}`, 'success');
       alert('Content updated successfully!');
       fetchData();
     } catch (err) {
@@ -155,10 +124,14 @@ const AdminDashboard: React.FC = () => {
   const deleteItem = async (id: string | number, table: string) => {
     if (!window.confirm('Are you sure you want to delete this item?')) return;
     try {
-      const { error } = await supabase.from(table).delete().eq('id', id);
-      if (error) throw error;
+      let error;
+      if (table === 'applications') error = (await api.deleteApplication(id as number)).error;
+      else if (table === 'contact_messages') error = (await api.deleteMessage(id as number)).error;
+      else if (table === 'events') error = (await api.deleteEvent(id as number)).error;
+
+      if (error) throw new Error(error);
       
-      await logEvent(user?.email || 'unknown', `Deleted record ${id} from ${table}`, 'info');
+      await api.submitLog(user?.email || 'unknown', `Deleted record ${id} from ${table}`, 'success');
       fetchData();
     } catch (err) {
       alert(err instanceof Error ? err.message : 'Delete failed');
@@ -166,8 +139,8 @@ const AdminDashboard: React.FC = () => {
   };
 
   const handleSignOut = async () => {
-    await logEvent(user?.email || 'unknown', 'Admin Logged Out', 'info');
-    await supabase.auth.signOut();
+    await api.submitLog(user?.email || 'unknown', 'Admin Logged Out', 'success');
+    await api.logout();
     navigate('/');
   };
 
@@ -290,7 +263,7 @@ const AdminDashboard: React.FC = () => {
                 onClick={() => setIsProfileOpen(!isProfileOpen)}
                 className="w-10 h-10 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center font-bold text-[#ffae1f] text-sm hover:border-[#ffae1f]/50 transition-all shadow-lg"
               >
-                {user?.user_metadata?.full_name?.charAt(0).toUpperCase() || user?.email?.charAt(0).toUpperCase() || 'A'}
+                {user?.profile?.full_name?.charAt(0).toUpperCase() || user?.email?.charAt(0).toUpperCase() || 'A'}
               </button>
 
               <AnimatePresence>
@@ -305,7 +278,7 @@ const AdminDashboard: React.FC = () => {
                     >
                       <div className="p-4 border-b border-slate-800/50 mb-2 bg-slate-900/50 rounded-t-xl">
                         <p className="text-sm font-bold text-white truncate">
-                          {user?.user_metadata?.full_name || "Administrator"}
+                          {user?.profile?.full_name || "Administrator"}
                         </p>
                         <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest truncate mt-1">
                           {user?.email}
@@ -413,8 +386,6 @@ const AdminDashboard: React.FC = () => {
           {error && (
             <div className="bg-red-500/10 border border-red-500/50 rounded-xl p-4 mb-8 text-red-400 text-sm text-center">
               {error}
-              {activeTab === 'users' && <p className="mt-2 opacity-60">Note: Ensure a 'profiles' table exists in Supabase.</p>}
-              {activeTab === 'logs' && <p className="mt-2 opacity-60">Note: Ensure an 'audit_logs' table exists in Supabase.</p>}
             </div>
           )}
 
@@ -453,36 +424,32 @@ const AdminDashboard: React.FC = () => {
                       <thead>
                         <tr className="bg-slate-900/50 border-b border-slate-800">
                           <th className="px-6 py-4 text-xs font-bold uppercase tracking-widest text-slate-500">User</th>
-                          <th className="px-6 py-4 text-xs font-bold uppercase tracking-widest text-slate-500">Username</th>
                           <th className="px-6 py-4 text-xs font-bold uppercase tracking-widest text-slate-500">Role</th>
                           <th className="px-6 py-4 text-xs font-bold uppercase tracking-widest text-slate-500">Joined</th>
                           <th className="px-6 py-4 text-xs font-bold uppercase tracking-widest text-slate-500">Actions</th>
                         </tr>
                       </thead>
                       <tbody>
-                        {users.map((user) => (
-                          <tr key={user.id} className="border-b border-slate-800/50 hover:bg-slate-800/20 transition-all">
+                        {users.map((u) => (
+                          <tr key={u.id} className="border-b border-slate-800/50 hover:bg-slate-800/20 transition-all">
                             <td className="px-6 py-4">
                               <div className="flex items-center gap-3">
                                 <div className="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-blue-400 font-bold text-xs uppercase">
-                                  {user.full_name?.charAt(0) || user.email?.charAt(0)}
+                                  {u.profile?.full_name?.charAt(0) || u.email?.charAt(0) || 'U'}
                                 </div>
                                 <div>
-                                  <p className="text-sm font-bold text-white">{user.full_name}</p>
-                                  <p className="text-xs text-slate-500">{user.email}</p>
+                                  <p className="text-sm font-bold text-white">{u.profile?.full_name || 'Anonymous'}</p>
+                                  <p className="text-xs text-slate-500">{u.email}</p>
                                 </div>
                               </div>
                             </td>
                             <td className="px-6 py-4">
-                              <p className="text-xs font-bold text-slate-400">@{user.username || 'member'}</p>
-                            </td>
-                            <td className="px-6 py-4">
                               <span className="bg-blue-500/10 text-blue-400 text-[10px] font-bold px-2 py-0.5 rounded border border-blue-500/10">
-                                {user.role || 'Member'}
+                                {u.role || 'Member'}
                               </span>
                             </td>
                             <td className="px-6 py-4 text-xs text-slate-500">
-                              {new Date(user.created_at).toLocaleDateString()}
+                              {new Date(u.created_at).toLocaleDateString()}
                             </td>
                             <td className="px-6 py-4">
                               <button className="text-slate-500 hover:text-white transition-all">
@@ -523,7 +490,7 @@ const AdminDashboard: React.FC = () => {
                   <div className="space-y-3">
                     {logs.map((log) => (
                       <div key={log.id} className="flex items-center gap-4 bg-slate-900/30 p-4 rounded-xl border border-slate-800/50">
-                        <div className="w-2 h-2 bg-emerald-500 rounded-full"></div>
+                        <div className={`w-2 h-2 rounded-full ${log.status === 'success' ? 'bg-emerald-500' : log.status === 'failure' ? 'bg-red-500' : 'bg-blue-500'}`}></div>
                         <div className="flex-1">
                           <p className="text-sm text-slate-300"><span className="text-white font-bold">{log.user_email}</span> {log.action}</p>
                           <p className="text-[10px] text-slate-600 font-bold uppercase tracking-tighter">{new Date(log.created_at).toLocaleString()}</p>

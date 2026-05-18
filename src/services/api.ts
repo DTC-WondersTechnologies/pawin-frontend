@@ -59,6 +59,12 @@ class ApiClient {
   }
 
   // Authentication
+  async register(data: any) {
+    return this.request('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
   async login(email: string, password: string) {
     // FastAPI OAuth2PasswordRequestForm expects form data
     const formData = new URLSearchParams();
@@ -119,6 +125,18 @@ class ApiClient {
   async getContactMessages() {
     return this.request<any[]>('/contact');
   }
+
+  // Admin Methods
+  async getEvents() { return this.request<any[]>('/events'); }
+  async submitEvent(data: any) { return this.request('/events', { method: 'POST', body: JSON.stringify(data) }); }
+  async deleteEvent(id: number) { return this.request(`/events/${id}`, { method: 'DELETE' }); }
+  async getUsers() { return this.request<any[]>('/users'); }
+  async getLogs() { return this.request<any[]>('/audit'); }
+  async submitLog(email: string, action: string, status: string) { return this.request('/audit', { method: 'POST', body: JSON.stringify({ user_email: email, action, status }) }); }
+  async getMedia() { return this.request<any[]>('/content'); }
+  async updateMedia(id: string, value: string) { return this.request('/content', { method: 'POST', body: JSON.stringify({id, content_value: value})}); }
+  async deleteApplication(id: number) { return this.request(`/applications/${id}`, { method: 'DELETE' }); }
+  async deleteMessage(id: number) { return this.request(`/contact/${id}`, { method: 'DELETE' }); }
 }
 
 export const api = new ApiClient(API_BASE_URL);
