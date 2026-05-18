@@ -58,7 +58,7 @@ const PromoVideo: React.FC = () => {
                 onPlay={() => setIsPlaying(true)}
                 onPause={() => setIsPlaying(false)}
                 onClick={togglePlay}
-                poster="img/Pawin banner.jpg"
+                poster="https://res.cloudinary.com/dtrxfs1zd/image/upload/v1779142044/pawin_assets/Pawin%20banner_jpg.jpg"
                 playsInline
                 muted={false}
               >

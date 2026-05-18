@@ -9,7 +9,7 @@ interface LogoProps {
 const Logo: React.FC<LogoProps> = ({ className }) => {
   return (
     <OptimizedImage
-      src="img/pawin_logo.png"
+      src="https://res.cloudinary.com/dtrxfs1zd/image/upload/v1779142033/pawin_assets/pawin_logo_png.png"
       alt="PAWIN Logo"
       className={className}
       // Provide an approximate intrinsic size based on the logo's content

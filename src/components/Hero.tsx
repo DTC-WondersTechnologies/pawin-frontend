@@ -11,7 +11,7 @@ const Hero: React.FC<HeroProps> = ({ openJoinModal }) => {
       {/* Background Image */}
       <div 
         className="absolute inset-0 bg-cover bg-center z-0"
-        style={{ backgroundImage: 'url(img/student.jpg)' }}
+        style={{ backgroundImage: 'url(https://res.cloudinary.com/dtrxfs1zd/image/upload/v1779142029/pawin_assets/student_jpg.jpg)' }}
       ></div>
       
       {/* Fixed dark overlay for text contrast (keeps original hero look) */}

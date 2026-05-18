@@ -14,7 +14,7 @@ const Navbar1Demo: React.FC<Navbar1DemoProps> = ({ setCurrentPage, openJoinModal
   const demoData = {
     logo: {
       url: "#",
-      src: "img/pawin_logo.png",
+      src: "https://res.cloudinary.com/dtrxfs1zd/image/upload/v1779142033/pawin_assets/pawin_logo_png.png",
       alt: "PAWIN",
       title: "PAWIN",
     },

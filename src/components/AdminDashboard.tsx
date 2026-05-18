@@ -83,6 +83,17 @@ const AdminDashboard: React.FC = () => {
     const form = e.target as HTMLFormElement;
     const formData = new FormData(form);
     
+    let image_url = null;
+    const fileInput = form.elements.namedItem('image_file') as HTMLInputElement;
+    if (fileInput && fileInput.files && fileInput.files.length > 0) {
+      const uploadResp = await api.uploadFile(fileInput.files[0]);
+      if (uploadResp.error) {
+        alert("Failed to upload image: " + uploadResp.error);
+        return;
+      }
+      image_url = uploadResp.data.url;
+    }
+
     const eventData = {
       title: formData.get('title') as string,
       event_date: formData.get('event_date') as string,
@@ -91,7 +102,7 @@ const AdminDashboard: React.FC = () => {
       venue: formData.get('venue') as string,
       maps_url: formData.get('maps_url') as string,
       description: formData.get('description') as string,
-      image_url: formData.get('image_url') as string || null
+      image_url: image_url
     };
 
     try {
@@ -536,6 +547,10 @@ const AdminDashboard: React.FC = () => {
                         <label className="text-xs font-bold text-slate-500 uppercase">Google Maps URL</label>
                         <input name="maps_url" type="url" placeholder="https://goo.gl/maps/..." className="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-white outline-none focus:border-purple-500/50" />
                       </div>
+                      <div className="space-y-2">
+                        <label className="text-xs font-bold text-slate-500 uppercase">Event Image</label>
+                        <input name="image_file" type="file" accept="image/*" className="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-white outline-none focus:border-purple-500/50" />
+                      </div>
                       <div className="md:col-span-2 space-y-2">
                         <label className="text-xs font-bold text-slate-500 uppercase">Description</label>
                         <textarea name="description" rows={3} placeholder="Describe the event..." className="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-white outline-none focus:border-purple-500/50" />
@@ -585,16 +600,25 @@ const AdminDashboard: React.FC = () => {
                     </h3>
                     <div className="flex gap-4">
                       <input 
-                        id="promo_video_url"
-                        type="text" 
-                        placeholder="Video URL (e.g. v1.mp4 or https://...)" 
+                        id="promo_video_file"
+                        type="file" 
+                        accept="video/*"
                         className="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-white outline-none focus:border-[#ffae1f]/50" 
                       />
                       <button 
-                        onClick={() => updateSiteContent('promo_video_url', (document.getElementById('promo_video_url') as HTMLInputElement).value)}
+                        onClick={async () => {
+                          const fileInput = document.getElementById('promo_video_file') as HTMLInputElement;
+                          if (fileInput.files && fileInput.files.length > 0) {
+                            const uploadResp = await api.uploadFile(fileInput.files[0]);
+                            if (uploadResp.error) { alert(uploadResp.error); return; }
+                            updateSiteContent('promo_video_url', uploadResp.data.url);
+                          } else {
+                            alert("Please select a file first");
+                          }
+                        }}
                         className="bg-[#ffae1f] text-slate-950 px-6 py-3 rounded-xl font-bold hover:bg-[#ffbe4d] transition-all"
                       >
-                        Update Video
+                        Upload Video
                       </button>
                     </div>
                   </div>
@@ -609,16 +633,25 @@ const AdminDashboard: React.FC = () => {
                           <label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Card #{num} Image URL</label>
                           <div className="flex gap-3">
                             <input 
-                              id={`innovation_${num}_image`}
-                              type="text" 
-                              placeholder="Image URL" 
+                              id={`innovation_${num}_file`}
+                              type="file" 
+                              accept="image/*"
                               className="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-blue-500/50" 
                             />
                             <button 
-                              onClick={() => updateSiteContent(`innovation_${num}_image`, (document.getElementById(`innovation_${num}_image`) as HTMLInputElement).value)}
+                              onClick={async () => {
+                                const fileInput = document.getElementById(`innovation_${num}_file`) as HTMLInputElement;
+                                if (fileInput.files && fileInput.files.length > 0) {
+                                  const uploadResp = await api.uploadFile(fileInput.files[0]);
+                                  if (uploadResp.error) { alert(uploadResp.error); return; }
+                                  updateSiteContent(`innovation_${num}_image`, uploadResp.data.url);
+                                } else {
+                                  alert("Please select a file first");
+                                }
+                              }}
                               className="bg-blue-500 text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-blue-600 transition-all"
                             >
-                              Save
+                              Upload
                             </button>
                           </div>
                         </div>

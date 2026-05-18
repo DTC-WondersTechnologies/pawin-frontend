@@ -137,6 +137,29 @@ class ApiClient {
   async updateMedia(id: string, value: string) { return this.request('/content', { method: 'POST', body: JSON.stringify({id, content_value: value})}); }
   async deleteApplication(id: number) { return this.request(`/applications/${id}`, { method: 'DELETE' }); }
   async deleteMessage(id: number) { return this.request(`/contact/${id}`, { method: 'DELETE' }); }
+
+  async uploadFile(file: File) {
+    const formData = new FormData();
+    formData.append('file', file);
+    
+    const headers: HeadersInit = {};
+    if (this.token) {
+      (headers as Record<string, string>)['Authorization'] = `Bearer ${this.token}`;
+    }
+
+    try {
+      const response = await fetch(`${this.baseUrl}/upload`, {
+        method: 'POST',
+        headers,
+        body: formData
+      });
+      const data = await response.json();
+      if (!response.ok) return { error: data.detail || 'Upload failed' };
+      return { data };
+    } catch (err) {
+      return { error: 'Network error during upload' };
+    }
+  }
 }
 
 export const api = new ApiClient(API_BASE_URL);
