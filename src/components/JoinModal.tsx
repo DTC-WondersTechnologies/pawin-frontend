@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { CheckIcon } from './icons';
-import { supabase } from '../lib/supabase';
+import { api } from '../services/api';
 
 interface JoinModalProps {
   isOpen: boolean;
@@ -68,20 +68,15 @@ const JoinModal: React.FC<JoinModalProps> = ({ isOpen, onClose, defaultInterest 
     setError(null);
     
     try {
-      const { error: sbError } = await supabase
-        .from('applications')
-        .insert([
-          { 
-            full_name: formData.name, 
-            email: formData.email, 
-            interest_type: formData.interest, 
-            message: formData.message,
-            status: 'pending'
-          }
-        ]);
+      const response = await api.submitApplication({
+        full_name: formData.name,
+        email: formData.email,
+        interest_type: formData.interest,
+        message: formData.message
+      });
       
-      if (sbError) {
-        throw new Error(sbError.message);
+      if (response.error) {
+        throw new Error(response.error);
       }
       
       setIsSubmitted(true);

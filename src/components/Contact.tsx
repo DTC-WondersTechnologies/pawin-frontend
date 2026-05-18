@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { LocationIcon, PhoneIcon, EmailIcon, InstagramIcon, TikTokIcon, LinkedInIcon, CheckIcon } from './icons';
 import Animated from './Animated';
-import { supabase } from '../lib/supabase';
+import { api } from '../services/api';
 
 const Contact: React.FC = () => {
   const [formData, setFormData] = useState({
@@ -25,19 +25,14 @@ const Contact: React.FC = () => {
     setError(null);
 
     try {
-      const { error: sbError } = await supabase
-        .from('contact_messages')
-        .insert([
-          {
-            full_name: formData.fullName,
-            email: formData.email,
-            subject: formData.subject,
-            message: formData.message,
-            status: 'new'
-          }
-        ]);
+      const response = await api.submitContactMessage({
+        full_name: formData.fullName,
+        email: formData.email,
+        subject: formData.subject,
+        message: formData.message
+      });
 
-      if (sbError) throw new Error(sbError.message);
+      if (response.error) throw new Error(response.error);
       
       setIsSubmitted(true);
       setFormData({ fullName: '', email: '', subject: '', message: '' });
