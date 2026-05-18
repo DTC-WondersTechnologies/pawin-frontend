@@ -1,0 +1,9 @@
+# https://www.robotstxt.org/robotstxt.html
+User-agent: *
+Allow: /
+
+# Exclude Admin areas from being crawled to maintain security
+Disallow: /admin
+Disallow: /admin-login
+
+Sitemap: https://pawinplc.com/sitemap.xml
