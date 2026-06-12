@@ -25,6 +25,7 @@ const AdminDashboard: React.FC = () => {
   const [user, setUser] = useState<any>(null);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [editingEventId, setEditingEventId] = useState<number | null>(null);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -194,8 +195,13 @@ const AdminDashboard: React.FC = () => {
 
   return (
     <div className="flex min-h-screen bg-[#0a0c10] text-slate-300 font-sans">
+      {/* Mobile overlay */}
+      {sidebarOpen && (
+        <div className="fixed inset-0 bg-black/60 z-30 md:hidden" onClick={() => setSidebarOpen(false)} />
+      )}
+
       {/* Sidebar */}
-      <aside className="w-64 bg-[#0d1117] border-r border-slate-800 flex flex-col fixed h-full z-20">
+      <aside className={`fixed w-64 bg-[#0d1117] border-r border-slate-800 flex flex-col h-full z-40 transition-transform duration-300 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}>
         <div className="p-6 flex items-center gap-3">
           <div className="w-8 h-8 bg-gradient-to-br from-[#ffae1f] to-[#fe4f51] rounded-lg flex items-center justify-center">
             <ShieldCheck className="size-5 text-white" />
@@ -284,12 +290,19 @@ const AdminDashboard: React.FC = () => {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 ml-64 min-h-screen">
+      <main className="flex-1 ml-0 md:ml-64 min-h-screen">
         {/* Top Header */}
-        <header className="h-16 border-b border-slate-800 bg-[#0d1117]/80 backdrop-blur-md sticky top-0 z-10 px-8 flex items-center justify-between">
-          <div className="flex items-center gap-4 bg-slate-900/50 px-4 py-2 rounded-xl border border-slate-800 w-96 transition-all focus-within:border-[#ffae1f]/50">
-            <Search className="size-4 text-slate-500" />
-            <input type="text" placeholder="Search..." className="bg-transparent border-none outline-none text-sm w-full text-slate-300 placeholder:text-slate-600" />
+        <header className="h-16 border-b border-slate-800 bg-[#0d1117]/80 backdrop-blur-md sticky top-0 z-10 px-4 md:px-8 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <button onClick={() => setSidebarOpen(true)} className="md:hidden p-2 text-slate-400 hover:text-white transition-all">
+              <svg className="size-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+            <div className="flex items-center gap-4 bg-slate-900/50 px-3 md:px-4 py-2 rounded-xl border border-slate-800 w-full max-w-[200px] md:w-96 transition-all focus-within:border-[#ffae1f]/50">
+              <Search className="size-4 text-slate-500 shrink-0" />
+              <input type="text" placeholder="Search..." className="bg-transparent border-none outline-none text-sm w-full text-slate-300 placeholder:text-slate-600" />
+            </div>
           </div>
           
           <div className="flex items-center gap-4">
@@ -349,7 +362,7 @@ const AdminDashboard: React.FC = () => {
         </header>
 
         {/* Page Content */}
-        <div className="p-8">
+        <div className="p-4 md:p-8">
           {/* Stats Overview - Only visible on Dashboard */}
           {activeTab === 'applications' && (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
@@ -459,8 +472,8 @@ const AdminDashboard: React.FC = () => {
               {/* Users Tab */}
               {activeTab === 'users' && (
                 users.length > 0 ? (
-                  <div className="bg-[#0d1117] border border-slate-800 rounded-2xl overflow-hidden">
-                    <table className="w-full text-left border-collapse">
+                  <div className="bg-[#0d1117] border border-slate-800 rounded-2xl overflow-x-auto">
+                    <table className="w-full text-left border-collapse min-w-[600px]">
                       <thead>
                         <tr className="bg-slate-900/50 border-b border-slate-800">
                           <th className="px-6 py-4 text-xs font-bold uppercase tracking-widest text-slate-500">User</th>
@@ -604,7 +617,7 @@ const AdminDashboard: React.FC = () => {
                     <div className="space-y-4">
                       {events.length > 0 ? (
                         events.map((event) => (
-                          <div key={event.id} className="flex items-center justify-between p-4 bg-slate-900/50 rounded-xl border border-slate-800 hover:border-slate-700 transition-all">
+                          <div key={event.id} className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 bg-slate-900/50 rounded-xl border border-slate-800 hover:border-slate-700 transition-all gap-3">
                             <div className="flex items-center gap-4">
                               <div className="w-12 h-12 bg-purple-500/10 rounded-lg flex items-center justify-center text-purple-400">
                                 <Calendar className="size-6" />

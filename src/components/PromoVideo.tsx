@@ -70,9 +70,9 @@ const PromoVideo: React.FC = () => {
               {!isPlaying && (
                 <button 
                   onClick={togglePlay}
-                  className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 bg-[#ffae1f] rounded-full flex items-center justify-center shadow-[0_0_50px_rgba(255,174,31,0.4)] hover:scale-110 hover:bg-[#ffbe4d] active:scale-95 transition-all z-30 group/btn"
+                  className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 md:w-24 md:h-24 bg-[#ffae1f] rounded-full flex items-center justify-center shadow-[0_0_50px_rgba(255,174,31,0.4)] hover:scale-110 hover:bg-[#ffbe4d] active:scale-95 transition-all z-30 group/btn"
                 >
-                  <Play className="size-10 text-slate-950 fill-slate-950 ml-1.5 group-hover/btn:scale-110 transition-transform" />
+                  <Play className="size-7 md:size-10 text-slate-950 fill-slate-950 ml-1 group-hover/btn:scale-110 transition-transform" />
                   
                   {/* Ripple Effect */}
                   <div className="absolute inset-0 rounded-full bg-[#ffae1f]/20 animate-ping" />
