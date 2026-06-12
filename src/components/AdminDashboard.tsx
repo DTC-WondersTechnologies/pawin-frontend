@@ -24,6 +24,7 @@ const AdminDashboard: React.FC = () => {
   const [authChecked, setAuthChecked] = useState(false);
   const [user, setUser] = useState<any>(null);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [editingEventId, setEditingEventId] = useState<number | null>(null);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -67,10 +68,10 @@ const AdminDashboard: React.FC = () => {
         setLogs(logsRes.data || []);
       }
 
-      if (activeTab === 'media') {
-        const mediaRes = await api.getMedia();
-        setSiteContent(mediaRes.data || []);
-      }
+      // Always fetch siteContent for media tab to show previews
+      const mediaRes = await api.getMedia();
+      setSiteContent(mediaRes.data || []);
+
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to connect to backend');
     } finally {
@@ -106,17 +107,45 @@ const AdminDashboard: React.FC = () => {
     };
 
     try {
-      const { error } = await api.submitEvent(eventData);
-      if (error) throw new Error(error);
-      
-      await api.submitLog(user?.email || 'unknown', `Created event: ${eventData.title}`, 'success');
-      alert('Event created successfully!');
+      if (editingEventId) {
+        const { error } = await api.updateEvent(editingEventId, eventData);
+        if (error) throw new Error(error);
+        await api.submitLog(user?.email || 'unknown', `Updated event: ${eventData.title}`, 'success');
+        alert('Event updated successfully!');
+        setEditingEventId(null);
+      } else {
+        const { error } = await api.submitEvent(eventData);
+        if (error) throw new Error(error);
+        await api.submitLog(user?.email || 'unknown', `Created event: ${eventData.title}`, 'success');
+        alert('Event created successfully!');
+      }
       form.reset();
       fetchData();
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to create event');
-      await api.submitLog(user?.email || 'unknown', `Failed to create event`, 'failure');
+      alert(err instanceof Error ? err.message : `Failed to ${editingEventId ? 'update' : 'create'} event`);
+      await api.submitLog(user?.email || 'unknown', `Failed to ${editingEventId ? 'update' : 'create'} event`, 'failure');
     }
+  };
+
+  const handleEditEvent = (event: any) => {
+    setEditingEventId(event.id);
+    const form = document.getElementById('event-form') as HTMLFormElement;
+    if (form) {
+      (form.elements.namedItem('title') as HTMLInputElement).value = event.title;
+      (form.elements.namedItem('event_date') as HTMLInputElement).value = event.event_date;
+      (form.elements.namedItem('event_time') as HTMLInputElement).value = event.event_time;
+      (form.elements.namedItem('location_name') as HTMLInputElement).value = event.location_name;
+      (form.elements.namedItem('venue') as HTMLInputElement).value = event.venue || '';
+      (form.elements.namedItem('maps_url') as HTMLInputElement).value = event.maps_url || '';
+      (form.elements.namedItem('description') as HTMLTextAreaElement).value = event.description || '';
+      form.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  const cancelEditEvent = () => {
+    setEditingEventId(null);
+    const form = document.getElementById('event-form') as HTMLFormElement;
+    if (form) form.reset();
   };
 
   const updateSiteContent = async (id: string, value: string) => {
@@ -517,10 +546,17 @@ const AdminDashboard: React.FC = () => {
               {activeTab === 'events' && (
                 <div className="grid gap-8">
                   <div className="bg-[#0d1117] border border-slate-800 rounded-2xl p-8">
-                    <h3 className="text-lg font-bold text-white mb-6 flex items-center gap-2">
-                      <Plus className="size-5 text-purple-400" /> Create New Event
-                    </h3>
-                    <form onSubmit={addEvent} className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="flex justify-between items-center mb-6">
+                      <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                        <Plus className="size-5 text-purple-400" /> {editingEventId ? 'Edit Event' : 'Create New Event'}
+                      </h3>
+                      {editingEventId && (
+                        <button onClick={cancelEditEvent} className="text-sm text-slate-500 hover:text-slate-300">
+                          Cancel Edit
+                        </button>
+                      )}
+                    </div>
+                    <form id="event-form" onSubmit={addEvent} className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div className="space-y-2">
                         <label className="text-xs font-bold text-slate-500 uppercase">Event Title</label>
                         <input name="title" required type="text" placeholder="e.g. Networking Mixer" className="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-white outline-none focus:border-purple-500/50" />
@@ -557,7 +593,7 @@ const AdminDashboard: React.FC = () => {
                       </div>
                       <div className="md:col-span-2 flex justify-end">
                         <button type="submit" className="bg-purple-500 text-white px-8 py-3 rounded-xl font-bold hover:bg-purple-600 transition-all flex items-center gap-2">
-                          <Plus className="size-4" /> Create Event
+                          <Plus className="size-4" /> {editingEventId ? 'Update Event' : 'Create Event'}
                         </button>
                       </div>
                     </form>
@@ -578,9 +614,14 @@ const AdminDashboard: React.FC = () => {
                                 <p className="text-xs text-slate-500">{new Date(event.event_date).toLocaleDateString()} at {event.event_time} • {event.location_name}</p>
                               </div>
                             </div>
-                            <button onClick={() => deleteItem(event.id, 'events')} className="text-slate-600 hover:text-red-400 p-2 transition-colors">
-                              <Trash2 className="size-5" />
-                            </button>
+                            <div className="flex items-center gap-2">
+                              <button onClick={() => handleEditEvent(event)} className="text-slate-600 hover:text-blue-400 p-2 transition-colors">
+                                <FileText className="size-5" />
+                              </button>
+                              <button onClick={() => deleteItem(event.id, 'events')} className="text-slate-600 hover:text-red-400 p-2 transition-colors">
+                                <Trash2 className="size-5" />
+                              </button>
+                            </div>
                           </div>
                         ))
                       ) : (
@@ -598,6 +639,16 @@ const AdminDashboard: React.FC = () => {
                     <h3 className="text-lg font-bold text-white mb-6 flex items-center gap-2">
                       <Video className="size-5 text-[#ffae1f]" /> Homepage Video
                     </h3>
+                    {/* Current video preview */}
+                    {(() => {
+                      const currentVideo = siteContent.find((d: any) => d.id === 'promo_video_url');
+                      return currentVideo?.content_value ? (
+                        <div className="mb-4 p-3 bg-slate-900/50 rounded-xl border border-slate-800">
+                          <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mb-2">Current Video</p>
+                          <video src={currentVideo.content_value} controls className="w-full max-h-48 rounded-lg object-cover" />
+                        </div>
+                      ) : null;
+                    })()}
                     <div className="flex gap-4">
                       <input 
                         id="promo_video_file"
@@ -628,38 +679,59 @@ const AdminDashboard: React.FC = () => {
                       <Image className="size-5 text-blue-400" /> Featured Innovation Cards
                     </h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                      {[1, 2, 3, 4, 5, 6].map((num) => (
-                        <div key={num} className="space-y-3 bg-slate-900/50 p-6 rounded-2xl border border-slate-800">
-                          <label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Card #{num} Image URL</label>
-                          <div className="flex gap-3">
-                            <input 
-                              id={`innovation_${num}_file`}
-                              type="file" 
-                              accept="image/*"
-                              className="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-blue-500/50" 
-                            />
-                            <button 
-                              onClick={async () => {
-                                const fileInput = document.getElementById(`innovation_${num}_file`) as HTMLInputElement;
-                                if (fileInput.files && fileInput.files.length > 0) {
-                                  const uploadResp = await api.uploadFile(fileInput.files[0]);
-                                  if (uploadResp.error) { alert(uploadResp.error); return; }
-                                  updateSiteContent(`innovation_${num}_image`, uploadResp.data.url);
-                                } else {
-                                  alert("Please select a file first");
-                                }
-                              }}
-                              className="bg-blue-500 text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-blue-600 transition-all"
-                            >
-                              Upload
-                            </button>
+                      {[1, 2, 3, 4, 5, 6].map((num) => {
+                        const currentImage = siteContent.find((d: any) => d.id === `innovation_${num}_image`);
+                        return (
+                          <div key={num} className="space-y-3 bg-slate-900/50 p-6 rounded-2xl border border-slate-800">
+                            <label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Card #{num} Image</label>
+                            {/* Current image preview */}
+                            {currentImage?.content_value ? (
+                              <div className="relative rounded-xl overflow-hidden h-32 bg-slate-900 border border-slate-800">
+                                <img 
+                                  src={currentImage.content_value} 
+                                  alt={`Card ${num}`} 
+                                  className="w-full h-full object-cover"
+                                />
+                                <div className="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/80">
+                                  <p className="text-[9px] text-emerald-400 font-bold">✓ Image Uploaded</p>
+                                </div>
+                              </div>
+                            ) : (
+                              <div className="h-32 rounded-xl bg-slate-900 border border-dashed border-slate-700 flex items-center justify-center">
+                                <p className="text-slate-600 text-xs">No image yet</p>
+                              </div>
+                            )}
+                            <div className="flex gap-3">
+                              <input 
+                                id={`innovation_${num}_file`}
+                                type="file" 
+                                accept="image/*"
+                                className="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-blue-500/50" 
+                              />
+                              <button 
+                                onClick={async () => {
+                                  const fileInput = document.getElementById(`innovation_${num}_file`) as HTMLInputElement;
+                                  if (fileInput.files && fileInput.files.length > 0) {
+                                    const uploadResp = await api.uploadFile(fileInput.files[0]);
+                                    if (uploadResp.error) { alert(uploadResp.error); return; }
+                                    updateSiteContent(`innovation_${num}_image`, uploadResp.data.url);
+                                  } else {
+                                    alert("Please select a file first");
+                                  }
+                                }}
+                                className="bg-blue-500 text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-blue-600 transition-all"
+                              >
+                                Upload
+                              </button>
+                            </div>
                           </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   </div>
                 </div>
               )}
+
 
               {/* Settings Tab */}
               {activeTab === 'settings' && (

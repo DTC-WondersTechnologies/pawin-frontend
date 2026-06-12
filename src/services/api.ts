@@ -81,6 +81,8 @@ class ApiClient {
       this.token = response.data.access_token;
       localStorage.setItem('auth_token', response.data.access_token);
       await this.verifyToken(); // Fetch and store user profile
+      // Notify the app that auth state has changed
+      window.dispatchEvent(new CustomEvent('authChange'));
     }
 
     return response;
@@ -100,6 +102,8 @@ class ApiClient {
     this.token = null;
     localStorage.removeItem('auth_token');
     localStorage.removeItem('user');
+    // Notify the app that auth state has changed
+    window.dispatchEvent(new CustomEvent('authChange'));
   }
 
   // Applications (Join Modal)
@@ -129,6 +133,7 @@ class ApiClient {
   // Admin Methods
   async getEvents() { return this.request<any[]>('/events'); }
   async submitEvent(data: any) { return this.request('/events', { method: 'POST', body: JSON.stringify(data) }); }
+  async updateEvent(id: number, data: any) { return this.request(`/events/${id}`, { method: 'PUT', body: JSON.stringify(data) }); }
   async deleteEvent(id: number) { return this.request(`/events/${id}`, { method: 'DELETE' }); }
   async getUsers() { return this.request<any[]>('/users'); }
   async getLogs() { return this.request<any[]>('/audit'); }

@@ -51,6 +51,10 @@ const App: React.FC = () => {
     };
 
     fetchUserAndProfile();
+
+    // Listen for auth changes (login/logout) dispatched from api.ts
+    window.addEventListener('authChange', fetchUserAndProfile);
+    return () => window.removeEventListener('authChange', fetchUserAndProfile);
   }, [location.pathname]);
 
   // Map state to URL paths
