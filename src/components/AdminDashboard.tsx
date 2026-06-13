@@ -596,22 +596,43 @@ const AdminDashboard: React.FC = () => {
 
               {/* Messages Tab */}
               {activeTab === 'messages' && (
-                messages.length > 0 ? (
-                  messages.map((msg) => (
-                    <Animated key={msg.id} className="bg-[#0d1117] border border-slate-800 rounded-2xl p-6">
-                      <div className="flex justify-between">
-                        <div>
-                          <h3 className="text-white font-bold mb-1">{msg.subject}</h3>
-                          <p className="text-slate-400 text-sm mb-2">{msg.message}</p>
-                          <p className="text-slate-600 text-xs">From: {msg.full_name} ({msg.email})</p>
+                <div className="grid gap-4 max-w-4xl">
+                  {messages.length > 0 ? (
+                    messages.map((msg) => (
+                      <Animated key={msg.id} className="bg-[#0d1117] border border-slate-800 rounded-2xl p-6">
+                        <div className="flex justify-between items-start">
+                          <div className="flex-1">
+                            <div className="flex items-center gap-3 mb-1">
+                              <h3 className="text-white font-bold">{msg.subject}</h3>
+                              <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase ${msg.processed ? 'bg-emerald-500/10 text-emerald-400' : 'bg-amber-500/10 text-amber-400'}`}>
+                                {msg.processed ? 'Processed' : 'Pending'}
+                              </span>
+                            </div>
+                            <p className="text-slate-400 text-sm mb-2">{msg.message}</p>
+                            <div className="flex items-center gap-4">
+                              <p className="text-slate-600 text-xs">From: {msg.full_name} ({msg.email})</p>
+                              <p className="text-slate-700 text-[10px]">{new Date(msg.created_at).toLocaleString()}</p>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2 ml-4">
+                            <button
+                              onClick={async () => {
+                                await api.processMessage(msg.id);
+                                fetchData();
+                              }}
+                              className={`text-[10px] px-3 py-1.5 rounded-lg font-bold transition-all ${msg.processed ? 'bg-slate-800 text-slate-400 hover:bg-amber-500/10 hover:text-amber-400' : 'bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20'}`}
+                            >
+                              {msg.processed ? 'Unmark' : 'Mark Processed'}
+                            </button>
+                            <button onClick={() => deleteItem(msg.id, 'contact_messages')} className="text-slate-700 hover:text-red-400 p-1">
+                              <Trash2 className="size-4" />
+                            </button>
+                          </div>
                         </div>
-                        <button onClick={() => deleteItem(msg.id, 'contact_messages')} className="text-slate-700 hover:text-red-400">
-                          <Trash2 className="size-5" />
-                        </button>
-                      </div>
-                    </Animated>
-                  ))
-                ) : <EmptyState icon={<Mail className="size-16" />} />
+                      </Animated>
+                    ))
+                  ) : <EmptyState icon={<Mail className="size-16" />} />}
+                </div>
               )}
 
               {/* Logs Tab */}

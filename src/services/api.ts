@@ -145,6 +145,7 @@ class ApiClient {
   async deleteMedia(id: string) { return this.request(`/content/${id}`, { method: 'DELETE' }); }
   async deleteApplication(id: number) { return this.request(`/applications/${id}`, { method: 'DELETE' }); }
   async deleteMessage(id: number) { return this.request(`/contact/${id}`, { method: 'DELETE' }); }
+  async processMessage(id: number) { return this.request(`/contact/${id}/process`, { method: 'PATCH' }); }
   async getMoments() { return this.request<any[]>('/moments'); }
   async getAdminMoments() { return this.request<any[]>('/moments/all'); }
   async createMoment(data: any) { return this.request('/moments', { method: 'POST', body: JSON.stringify(data) }); }
