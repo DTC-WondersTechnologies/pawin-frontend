@@ -72,7 +72,7 @@ const JoinModal: React.FC<JoinModalProps> = ({ isOpen, onClose, defaultInterest 
         full_name: formData.name,
         email: formData.email,
         interest_type: formData.interest,
-        message: formData.message
+        ...(formData.message ? { message: formData.message } : {}),
       });
       
       if (response.error) {

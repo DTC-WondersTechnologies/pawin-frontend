@@ -109,7 +109,7 @@ class ApiClient {
   }
 
   // Applications (Join Modal)
-  async submitApplication(data: { full_name: string; email: string; interest_type: string; message?: string; }) {
+  async submitApplication(data: { full_name: string; email: string; interest_type: string; message?: string }) {
     return this.request('/applications', {
       method: 'POST',
       body: JSON.stringify(data),
@@ -144,6 +144,7 @@ class ApiClient {
   async updateMedia(id: string, value: string) { return this.request('/content', { method: 'POST', body: JSON.stringify({id, content_value: value})}); }
   async deleteMedia(id: string) { return this.request(`/content/${id}`, { method: 'DELETE' }); }
   async deleteApplication(id: number) { return this.request(`/applications/${id}`, { method: 'DELETE' }); }
+  async updateApplication(id: number, data: { status?: string }) { return this.request(`/applications/${id}`, { method: 'PATCH', body: JSON.stringify(data) }); }
   async deleteMessage(id: number) { return this.request(`/contact/${id}`, { method: 'DELETE' }); }
   async processMessage(id: number) { return this.request(`/contact/${id}/process`, { method: 'PATCH' }); }
   async getMoments() { return this.request<any[]>('/moments'); }

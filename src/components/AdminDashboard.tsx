@@ -1292,16 +1292,73 @@ const AdminDashboard: React.FC = () => {
 
               {/* Programs Tab */}
               {activeTab === 'programs' && (
-                <div className="grid gap-6 max-w-5xl">
+                <div className="grid gap-6 max-w-6xl">
                   <div className="bg-[#0d1117] border border-slate-800 rounded-2xl p-8">
-                    <h3 className="text-lg font-bold text-white mb-6 flex items-center gap-2">
-                      <BookOpen className="size-5 text-blue-400" /> Programs
-                    </h3>
-                    <p className="text-slate-400 text-sm">Manage PAWIN programs, initiatives, and their content.</p>
-                    <div className="mt-4 p-6 bg-slate-900/30 rounded-xl border border-dashed border-slate-700 text-center">
-                      <BookOpen className="size-10 text-slate-700 mx-auto mb-3" />
-                      <p className="text-slate-600 text-sm">Programs management coming soon</p>
+                    <div className="flex items-center justify-between mb-6">
+                      <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                        <BookOpen className="size-5 text-blue-400" /> Program Applications
+                      </h3>
+                      <span className="text-[11px] bg-slate-800 text-slate-400 px-3 py-1.5 rounded-lg font-bold">{applications.length} total</span>
                     </div>
+                    {applications.length > 0 ? (
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-left border-collapse min-w-[700px]">
+                          <thead>
+                            <tr className="bg-slate-900/50 border-b border-slate-800">
+                              <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-widest text-slate-500">ID</th>
+                              <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-widest text-slate-500">Name</th>
+                              <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-widest text-slate-500">Email</th>
+                              <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-widest text-slate-500">Interest</th>
+                              <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-widest text-slate-500">Status</th>
+                              <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-widest text-slate-500">Created</th>
+                              <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-widest text-slate-500">Actions</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {applications.map((app) => (
+                              <tr key={app.id} className="border-b border-slate-800/50 hover:bg-slate-800/20 transition-all">
+                                <td className="px-4 py-4 text-xs text-slate-500 font-mono">{app.id}</td>
+                                <td className="px-4 py-4 text-sm font-bold text-white">{app.full_name}</td>
+                                <td className="px-4 py-4 text-sm text-slate-400">{app.email}</td>
+                                <td className="px-4 py-4">
+                                  <span className="text-[10px] bg-blue-500/10 text-blue-400 px-2 py-0.5 rounded font-bold uppercase">{app.interest_type}</span>
+                                </td>
+                                <td className="px-4 py-4">
+                                  <select
+                                    value={app.status || 'pending'}
+                                    onChange={async (e) => {
+                                      await api.updateApplication(app.id, { status: e.target.value });
+                                      fetchData();
+                                    }}
+                                    className={`text-[10px] font-bold px-2 py-1 rounded border outline-none cursor-pointer ${
+                                      app.status === 'approved' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' :
+                                      app.status === 'rejected' ? 'bg-red-500/10 text-red-400 border-red-500/20' :
+                                      'bg-amber-500/10 text-amber-400 border-amber-500/20'
+                                    }`}
+                                  >
+                                    <option value="pending" className="bg-slate-900 text-amber-400">Pending</option>
+                                    <option value="approved" className="bg-slate-900 text-emerald-400">Approved</option>
+                                    <option value="rejected" className="bg-slate-900 text-red-400">Rejected</option>
+                                  </select>
+                                </td>
+                                <td className="px-4 py-4 text-xs text-slate-500">{new Date(app.created_at).toLocaleDateString()}</td>
+                                <td className="px-4 py-4">
+                                  <div className="flex items-center gap-2">
+                                    <button onClick={() => { navigator.clipboard.writeText(app.email); showToast('Email copied!'); }} className="text-[10px] bg-slate-800 hover:bg-slate-700 text-slate-400 px-2 py-1 rounded font-bold transition-all" title="Copy email">Copy</button>
+                                    <button onClick={() => deleteItem(app.id, 'applications')} className="text-[10px] bg-red-500/10 hover:bg-red-500/20 text-red-400 px-2 py-1 rounded font-bold transition-all">Delete</button>
+                                  </div>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    ) : (
+                      <div className="p-6 bg-slate-900/30 rounded-xl border border-dashed border-slate-700 text-center">
+                        <BookOpen className="size-8 text-slate-700 mx-auto mb-2" />
+                        <p className="text-slate-600 text-sm">No applications yet.</p>
+                      </div>
+                    )}
                   </div>
                 </div>
               )}
