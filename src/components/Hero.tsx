@@ -1,18 +1,51 @@
 import React from 'react';
 import { TypeAnimation } from 'react-type-animation';
+import { api } from '../services/api';
 
 interface HeroProps {
   openJoinModal: (interest?: string) => void;
 }
 
 const Hero: React.FC<HeroProps> = ({ openJoinModal }) => {
+  const [heroImages, setHeroImages] = React.useState<string[]>([
+    'https://res.cloudinary.com/dtrxfs1zd/image/upload/v1779142029/pawin_assets/student_jpg.jpg'
+  ]);
+  const [currentIndex, setCurrentIndex] = React.useState(0);
+
+  React.useEffect(() => {
+    const fetchHero = async () => {
+      const response = await api.getMedia();
+      if (!response.data) return;
+      const images: string[] = [];
+      for (let i = 1; i <= 4; i++) {
+        const match = response.data.find((d: any) => d.id === `hero_image_${i}`);
+        if (match?.content_value) images.push(match.content_value);
+      }
+      if (images.length > 0) setHeroImages(images);
+    };
+    fetchHero();
+  }, []);
+
+  React.useEffect(() => {
+    if (heroImages.length < 2) return;
+    const interval = setInterval(() => {
+      setCurrentIndex((prev) => (prev + 1) % heroImages.length);
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [heroImages.length]);
+
   return (
     <section className="relative h-screen min-h-[600px] flex items-center justify-center text-center text-white">
-      {/* Background Image */}
-      <div 
-        className="absolute inset-0 bg-cover bg-center z-0"
-        style={{ backgroundImage: 'url(https://res.cloudinary.com/dtrxfs1zd/image/upload/v1779142029/pawin_assets/student_jpg.jpg)' }}
-      ></div>
+      {heroImages.map((img, i) => (
+        <div
+          key={i}
+          className="absolute inset-0 bg-cover bg-center z-0 transition-opacity duration-1000"
+          style={{
+            backgroundImage: `url(${img})`,
+            opacity: i === currentIndex ? 1 : 0
+          }}
+        />
+      ))}
       
       {/* Fixed dark overlay for text contrast (keeps original hero look) */}
       <div className="absolute inset-0 bg-black/50 z-10"></div>

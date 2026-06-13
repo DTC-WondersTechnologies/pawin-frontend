@@ -93,7 +93,9 @@ class ApiClient {
     if (response.data) {
       localStorage.setItem('user', JSON.stringify(response.data));
     } else {
-      this.logout();
+      this.token = null;
+      localStorage.removeItem('auth_token');
+      localStorage.removeItem('user');
     }
     return response;
   }
@@ -140,8 +142,14 @@ class ApiClient {
   async submitLog(email: string, action: string, status: string) { return this.request('/audit', { method: 'POST', body: JSON.stringify({ user_email: email, action, status }) }); }
   async getMedia() { return this.request<any[]>('/content'); }
   async updateMedia(id: string, value: string) { return this.request('/content', { method: 'POST', body: JSON.stringify({id, content_value: value})}); }
+  async deleteMedia(id: string) { return this.request(`/content/${id}`, { method: 'DELETE' }); }
   async deleteApplication(id: number) { return this.request(`/applications/${id}`, { method: 'DELETE' }); }
   async deleteMessage(id: number) { return this.request(`/contact/${id}`, { method: 'DELETE' }); }
+  async getMoments() { return this.request<any[]>('/moments'); }
+  async getAdminMoments() { return this.request<any[]>('/moments/all'); }
+  async createMoment(data: any) { return this.request('/moments', { method: 'POST', body: JSON.stringify(data) }); }
+  async updateMoment(id: number, data: any) { return this.request(`/moments/${id}`, { method: 'PUT', body: JSON.stringify(data) }); }
+  async deleteMoment(id: number) { return this.request(`/moments/${id}`, { method: 'DELETE' }); }
 
   async uploadFile(file: File) {
     const formData = new FormData();

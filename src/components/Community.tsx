@@ -18,6 +18,7 @@ const Community: React.FC<CommunityProps> = ({ openJoinModal }) => {
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [winWidth, setWinWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 1200);
   const [events, setEvents] = useState<any[]>([]);
+  const [moments, setMoments] = useState<any[]>([]);
 
   useEffect(() => {
     const fetchEvents = async () => {
@@ -27,7 +28,14 @@ const Community: React.FC<CommunityProps> = ({ openJoinModal }) => {
         setEvents(sorted);
       }
     };
+    const fetchMoments = async () => {
+      const response = await api.getMoments();
+      if (response.data) {
+        setMoments(response.data);
+      }
+    };
     fetchEvents();
+    fetchMoments();
   }, []);
 
   const isEventPassed = (dateStr: string) => {
@@ -180,24 +188,17 @@ const Community: React.FC<CommunityProps> = ({ openJoinModal }) => {
                   style={{ maskImage: 'linear-gradient(to right, transparent 0%, black 15%, black 85%, transparent 100%)', WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 15%, black 85%, transparent 100%)' }}
                 >
                   <CardStack
-                    items={[
+                    items={moments.length > 0 ? moments.map((m: any) => ({
+                      id: m.id,
+                      title: m.title,
+                      description: m.description || '',
+                      imageSrc: m.image_url
+                    })) : [
                       {
-                        id: 1,
-                        title: "PAWIN Meetup",
-                        description: "An incredible start to our journey at Letisia Tower.",
-                        imageSrc: "moment-1.jpeg",
-                      },
-                      {
-                        id: 2,
-                        title: "Innovators Gathering",
-                        description: "Discussing the future of African Tech.",
-                        imageSrc: "moment-2.jpeg",
-                      },
-                      {
-                        id: 3,
-                        title: "Community Outreach",
-                        description: "Building strong foundations together.",
-                        imageSrc: "moment-3.jpeg",
+                        id: 0,
+                        title: "No moments yet",
+                        description: "Check back soon!",
+                        imageSrc: ""
                       }
                     ]}
                     initialIndex={0}

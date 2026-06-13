@@ -1,6 +1,7 @@
 import React from 'react';
 import Animated from './Animated';
 import CountUp from './ui/count-up';
+import { api } from '../services/api';
 
 const StatCard: React.FC<{ value: string; label: string; delay?: number }> = ({ value, label, delay = 0 }) => (
   <Animated delay={delay} className="flex justify-center w-full">
@@ -20,11 +21,30 @@ const StatCard: React.FC<{ value: string; label: string; delay?: number }> = ({ 
 );
 
 const Stats: React.FC = () => {
-  const stats = [
-    { value: '69', label: 'Active Members' },
-    { value: '3', label: 'Projects' },
-    // { value: '0', label: 'Investors' },
-  ];
+  const [stats, setStats] = React.useState<{ value: string; label: string }[]>([]);
+
+  React.useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        const response = await api.getMedia();
+        if (!response.data) return;
+        const statIds = new Set<number>();
+        response.data.forEach((d: any) => {
+          const match = d.id?.match(/^trajectory_stat_(\d+)_label$/);
+          if (match) statIds.add(parseInt(match[1]));
+        });
+        const sortedIds = [...statIds].sort((a, b) => a - b);
+        if (sortedIds.length === 0) return;
+        const result = sortedIds.map((num) => {
+          const label = response.data.find((d: any) => d.id === `trajectory_stat_${num}_label`);
+          const value = response.data.find((d: any) => d.id === `trajectory_stat_${num}_value`);
+          return { value: value?.content_value || '0', label: label?.content_value || `Stat ${num}` };
+        });
+        setStats(result);
+      } catch {}
+    };
+    fetchStats();
+  }, []);
 
   return (
     <section className="py-12 bg-slate-900 overflow-hidden">

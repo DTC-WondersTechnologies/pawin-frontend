@@ -6,13 +6,14 @@ import {
   ChevronRight, LayoutDashboard, Settings, 
   LogOut, Bell, Search, Filter, Home,
   FileText, Activity, ShieldCheck, List, Image, Video,
-  Calendar, MapPin, Plus
+  Calendar, MapPin, Plus, Loader2, Target,
+  TrendingUp, Star, BookOpen
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 
 const AdminDashboard: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'applications' | 'messages' | 'users' | 'logs' | 'settings' | 'media' | 'events'>('applications');
+  const [activeTab, setActiveTab] = useState<'applications' | 'messages' | 'users' | 'logs' | 'settings' | 'media' | 'events' | 'current_trajectory' | 'community_reviews' | 'programs'>('applications');
   const [applications, setApplications] = useState<any[]>([]);
   const [messages, setMessages] = useState<any[]>([]);
   const [users, setUsers] = useState<any[]>([]);
@@ -22,10 +23,20 @@ const AdminDashboard: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
+  const [uploading, setUploading] = useState<string | null>(null);
   const [user, setUser] = useState<any>(null);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [editingEventId, setEditingEventId] = useState<number | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [moments, setMoments] = useState<any[]>([]);
+  const [lightboxMoment, setLightboxMoment] = useState<any>(null);
+  const [heroPreview, setHeroPreview] = useState(false);
+  const [heroPreviewIndex, setHeroPreviewIndex] = useState(0);
+  const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
+  const showToast = (message: string, type: 'success' | 'error' = 'success') => {
+    setToast({ message, type });
+    setTimeout(() => setToast(null), 3000);
+  };
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -48,6 +59,16 @@ const AdminDashboard: React.FC = () => {
     }
   }, [activeTab, authChecked]);
 
+  useEffect(() => {
+    if (!heroPreview) { setHeroPreviewIndex(0); return; }
+    const heroImgs = siteContent.filter((d: any) => d.id?.startsWith('hero_image_') && d.content_value);
+    if (heroImgs.length < 2) return;
+    const interval = setInterval(() => {
+      setHeroPreviewIndex((prev) => (prev + 1) % heroImgs.length);
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [heroPreview, siteContent]);
+
   const fetchData = async () => {
     setLoading(true);
     setError(null);
@@ -63,6 +84,9 @@ const AdminDashboard: React.FC = () => {
       setMessages(msgsRes.data || []);
       setUsers(usersRes.data || []);
       setEvents(eventsRes.data || []);
+
+      const momentsRes = await api.getAdminMoments();
+      setMoments(momentsRes.data || []);
 
       if (activeTab === 'logs') {
         const logsRes = await api.getLogs();
@@ -88,12 +112,15 @@ const AdminDashboard: React.FC = () => {
     let image_url = null;
     const fileInput = form.elements.namedItem('image_file') as HTMLInputElement;
     if (fileInput && fileInput.files && fileInput.files.length > 0) {
+      setUploading('event');
       const uploadResp = await api.uploadFile(fileInput.files[0]);
       if (uploadResp.error) {
-        alert("Failed to upload image: " + uploadResp.error);
+        showToast("Failed to upload image: " + uploadResp.error, 'error');
+        setUploading(null);
         return;
       }
       image_url = uploadResp.data.url;
+      setUploading(null);
     }
 
     const eventData = {
@@ -112,18 +139,18 @@ const AdminDashboard: React.FC = () => {
         const { error } = await api.updateEvent(editingEventId, eventData);
         if (error) throw new Error(error);
         await api.submitLog(user?.email || 'unknown', `Updated event: ${eventData.title}`, 'success');
-        alert('Event updated successfully!');
+        showToast('Event updated successfully!');
         setEditingEventId(null);
       } else {
         const { error } = await api.submitEvent(eventData);
         if (error) throw new Error(error);
         await api.submitLog(user?.email || 'unknown', `Created event: ${eventData.title}`, 'success');
-        alert('Event created successfully!');
+        showToast('Event created successfully!');
       }
       form.reset();
       fetchData();
     } catch (err) {
-      alert(err instanceof Error ? err.message : `Failed to ${editingEventId ? 'update' : 'create'} event`);
+      showToast(err instanceof Error ? err.message : `Failed to ${editingEventId ? 'update' : 'create'} event`, 'error');
       await api.submitLog(user?.email || 'unknown', `Failed to ${editingEventId ? 'update' : 'create'} event`, 'failure');
     }
   };
@@ -155,10 +182,22 @@ const AdminDashboard: React.FC = () => {
       if (error) throw new Error(error);
       
       await api.submitLog(user?.email || 'unknown', `Updated site content: ${id}`, 'success');
-      alert('Content updated successfully!');
+      showToast('Content updated successfully!');
       fetchData();
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Update failed');
+      showToast(err instanceof Error ? err.message : 'Update failed', 'error');
+    }
+  };
+
+  const deleteSiteContent = async (id: string) => {
+    if (!window.confirm(`Remove this media?`)) return;
+    try {
+      const { error } = await api.deleteMedia(id);
+      if (error) throw new Error(error);
+      await api.submitLog(user?.email || 'unknown', `Deleted site content: ${id}`, 'success');
+      fetchData();
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Delete failed', 'error');
     }
   };
 
@@ -175,7 +214,7 @@ const AdminDashboard: React.FC = () => {
       await api.submitLog(user?.email || 'unknown', `Deleted record ${id} from ${table}`, 'success');
       fetchData();
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Delete failed');
+      showToast(err instanceof Error ? err.message : 'Delete failed', 'error');
     }
   };
 
@@ -194,7 +233,12 @@ const AdminDashboard: React.FC = () => {
   }
 
   return (
-    <div className="flex min-h-screen bg-[#0a0c10] text-slate-300 font-sans">
+    <><div className="flex min-h-screen bg-[#0a0c10] text-slate-300 font-sans">
+      {toast && (
+        <div className={`fixed top-4 right-4 z-50 px-5 py-3 rounded-xl shadow-2xl text-sm font-bold transition-all animate-in ${toast.type === 'error' ? 'bg-red-600 text-white' : 'bg-emerald-500 text-white'}`}>
+          {toast.message}
+        </div>
+      )}
       {/* Mobile overlay */}
       {sidebarOpen && (
         <div className="fixed inset-0 bg-black/60 z-30 md:hidden" onClick={() => setSidebarOpen(false)} />
@@ -250,6 +294,30 @@ const AdminDashboard: React.FC = () => {
           >
             <Calendar className={`size-5 ${activeTab === 'events' ? 'text-purple-400' : 'text-slate-500 group-hover:text-slate-300'}`} />
             <span className="font-semibold text-sm">Events</span>
+          </button>
+
+          <button 
+            onClick={() => setActiveTab('current_trajectory')}
+            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all group ${activeTab === 'current_trajectory' ? 'bg-emerald-500/10 text-emerald-400' : 'hover:bg-slate-800/50 text-slate-400 hover:text-white'}`}
+          >
+            <TrendingUp className={`size-5 ${activeTab === 'current_trajectory' ? 'text-emerald-400' : 'text-slate-500 group-hover:text-slate-300'}`} />
+            <span className="font-semibold text-sm">Current Trajectory</span>
+          </button>
+
+          <button 
+            onClick={() => setActiveTab('community_reviews')}
+            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all group ${activeTab === 'community_reviews' ? 'bg-amber-500/10 text-amber-400' : 'hover:bg-slate-800/50 text-slate-400 hover:text-white'}`}
+          >
+            <Star className={`size-5 ${activeTab === 'community_reviews' ? 'text-amber-400' : 'text-slate-500 group-hover:text-slate-300'}`} />
+            <span className="font-semibold text-sm">Community Reviews</span>
+          </button>
+
+          <button 
+            onClick={() => setActiveTab('programs')}
+            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all group ${activeTab === 'programs' ? 'bg-blue-500/10 text-blue-400' : 'hover:bg-slate-800/50 text-slate-400 hover:text-white'}`}
+          >
+            <BookOpen className={`size-5 ${activeTab === 'programs' ? 'text-blue-400' : 'text-slate-500 group-hover:text-slate-300'}`} />
+            <span className="font-semibold text-sm">Programs</span>
           </button>
 
           <div className="pt-8">
@@ -404,7 +472,10 @@ const AdminDashboard: React.FC = () => {
                  activeTab === 'users' ? <Users className="size-5 text-blue-400" /> : 
                  activeTab === 'messages' ? <Mail className="size-5 text-[#fe4f51]" /> : 
                  activeTab === 'events' ? <Calendar className="size-5 text-purple-400" /> :
-                 activeTab === 'logs' ? <List className="size-5 text-emerald-400" /> : 
+                 activeTab === 'logs' ? <List className="size-5 text-emerald-400" /> :
+                 activeTab === 'current_trajectory' ? <TrendingUp className="size-5 text-emerald-400" /> :
+                 activeTab === 'community_reviews' ? <Star className="size-5 text-amber-400" /> :
+                 activeTab === 'programs' ? <BookOpen className="size-5 text-blue-400" /> :
                  <Settings className="size-5 text-[#ffae1f]" />}
               </div>
               <div>
@@ -413,7 +484,10 @@ const AdminDashboard: React.FC = () => {
                    activeTab === 'users' ? 'User Directory' : 
                    activeTab === 'messages' ? 'Support Desk' : 
                    activeTab === 'events' ? 'Event Management' :
-                   activeTab === 'logs' ? 'Security Audit' : 
+                   activeTab === 'logs' ? 'Security Audit' :
+                   activeTab === 'current_trajectory' ? 'Current Trajectory' :
+                   activeTab === 'community_reviews' ? 'Community Reviews' :
+                   activeTab === 'programs' ? 'Programs' :
                    activeTab === 'media' ? 'Media Center' : 'Platform Settings'}
                 </h1>
                 <p className="text-xs text-slate-500 font-medium">
@@ -421,7 +495,10 @@ const AdminDashboard: React.FC = () => {
                    activeTab === 'users' ? 'Manage global PAWIN member accounts and roles' : 
                    activeTab === 'messages' ? 'Review and respond to platform inquiries' : 
                    activeTab === 'events' ? 'Create and manage community meetups and events' :
-                   activeTab === 'logs' ? 'Monitor system actions and security events' : 
+                   activeTab === 'logs' ? 'Monitor system actions and security events' :
+                   activeTab === 'current_trajectory' ? 'Manage growth roadmap and milestones' :
+                   activeTab === 'community_reviews' ? 'Moderate testimonials and community feedback' :
+                   activeTab === 'programs' ? 'Manage PAWIN programs and initiatives' :
                    activeTab === 'media' ? 'Manage homepage video and images' : 'Configure platform-wide administrative controls'}
                 </p>
               </div>            </Animated>
@@ -605,8 +682,8 @@ const AdminDashboard: React.FC = () => {
                         <textarea name="description" rows={3} placeholder="Describe the event..." className="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-white outline-none focus:border-purple-500/50" />
                       </div>
                       <div className="md:col-span-2 flex justify-end">
-                        <button type="submit" className="bg-purple-500 text-white px-8 py-3 rounded-xl font-bold hover:bg-purple-600 transition-all flex items-center gap-2">
-                          <Plus className="size-4" /> {editingEventId ? 'Update Event' : 'Create Event'}
+                        <button type="submit" disabled={uploading !== null} className="bg-purple-500 text-white px-8 py-3 rounded-xl font-bold hover:bg-purple-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2">
+                          {uploading === 'event' ? <><Loader2 className="size-4 animate-spin" /> Uploading...</> : <><Plus className="size-4" /> {editingEventId ? 'Update Event' : 'Create Event'}</>}
                         </button>
                       </div>
                     </form>
@@ -648,20 +725,162 @@ const AdminDashboard: React.FC = () => {
               {/* Media Tab */}
               {activeTab === 'media' && (
                 <div className="grid gap-6 max-w-5xl">
+
+                  {/* Hero Images */}
                   <div className="bg-[#0d1117] border border-slate-800 rounded-2xl p-8">
                     <h3 className="text-lg font-bold text-white mb-6 flex items-center gap-2">
-                      <Video className="size-5 text-[#ffae1f]" /> Homepage Video
+                      <Image className="size-5 text-amber-400" /> Hero Slideshow
+                      <button onClick={() => setHeroPreview(true)} className="ml-auto text-[11px] bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5">
+                        <Image className="size-3.5" /> Preview
+                      </button>
+                    </h3>
+                    <div className="space-y-3 mb-4 p-4 bg-slate-900/30 rounded-xl border border-slate-800/50">
+                      <p className="text-[11px] text-slate-400 font-medium">Requirements for best fit:</p>
+                      <ul className="text-[11px] text-slate-500 space-y-1 list-disc list-inside">
+                        <li>1920×1080px or wider (16:9 landscape)</li>
+                        <li>Minimum 1200px wide</li>
+                        <li>Dark or neutral center area for text readability</li>
+                        <li>Keep file under 500KB for fast loading</li>
+                      </ul>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      {[1, 2, 3, 4].map((num) => {
+                        const currentImage = siteContent.find((d: any) => d.id === `hero_image_${num}`);
+                        return (
+                          <div key={num} className="space-y-3 bg-slate-900/50 p-4 rounded-xl border border-slate-800">
+                            <div className="flex items-center justify-between">
+                              <label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Slide #{num}</label>
+                              {currentImage?.content_value && (
+                                <button onClick={() => deleteSiteContent(`hero_image_${num}`)} className="text-[10px] text-red-400 hover:text-red-300 font-bold flex items-center gap-1">
+                                  <Trash2 className="size-3" /> Remove
+                                </button>
+                              )}
+                            </div>
+                            {currentImage?.content_value ? (
+                              <div className="relative rounded-lg overflow-hidden h-28 bg-slate-900 border border-slate-800">
+                                <img src={currentImage.content_value} alt={`Slide ${num}`} className="w-full h-full object-cover" />
+                              </div>
+                            ) : (
+                              <div className="h-28 rounded-lg bg-slate-900 border border-dashed border-slate-700 flex items-center justify-center">
+                                <p className="text-slate-600 text-xs">No image</p>
+                              </div>
+                            )}
+                            <div className="flex gap-2">
+                              <input id={`hero_image_${num}_file`} type="file" accept="image/*" className="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-amber-500/50" />
+                              <button onClick={async () => {
+                                const fileInput = document.getElementById(`hero_image_${num}_file`) as HTMLInputElement;
+                                if (fileInput.files && fileInput.files.length > 0) {
+                                  const key = `hero_${num}`;
+                                  setUploading(key);
+                                  const uploadResp = await api.uploadFile(fileInput.files[0]);
+                                  if (uploadResp.error) { showToast(uploadResp.error, 'error'); setUploading(null); return; }
+                                  updateSiteContent(`hero_image_${num}`, uploadResp.data.url);
+                                  setUploading(null);
+                                } else {
+                                  showToast("Please select a file first", 'error');
+                                }
+                              }} disabled={uploading !== null} className="bg-amber-500 text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-amber-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1">
+                                {uploading === `hero_${num}` ? <><Loader2 className="size-3 animate-spin" /> Upload</> : 'Upload'}
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Your Path to Success */}
+                  <div className="bg-[#0d1117] border border-slate-800 rounded-2xl p-8">
+                    <h3 className="text-lg font-bold text-white mb-6 flex items-center gap-2">
+                      <Target className="size-5 text-emerald-400" /> Your Path to Success
+                    </h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      {[
+                        { num: 1, title: "Submit Your Idea", desc: "Innovators submit their project proposals, outlining their vision, market potential, and the team behind it. Our process ensures your unique ideas are structured for maximum impact." },
+                        { num: 2, title: "Get Discovered", desc: "Investors browse through a curated list of vetted projects, using advanced filters to find opportunities that match their criteria. Be the one they discover among thousands of potential innovations." },
+                        { num: 3, title: "Secure Funding", desc: "Connect directly with interested investors, pitch your idea, and secure the capital you need to get started. Our platform facilitates direct and transparent financial engagement." },
+                        { num: 4, title: "Build & Grow", desc: "Launch your project with the backing of our community and resources. We're here to support you at every stage of your growth, from initial launch to global scaling." },
+                      ].map((step) => {
+                        const currentTitle = siteContent.find((d: any) => d.id === `success_step_${step.num}_title`);
+                        const currentDesc = siteContent.find((d: any) => d.id === `success_step_${step.num}_desc`);
+                        const currentImage = siteContent.find((d: any) => d.id === `success_step_${step.num}_image`);
+                        return (
+                          <div key={step.num} className="space-y-3 bg-slate-900/50 p-5 rounded-xl border border-slate-800">
+                            <div className="flex items-center justify-between">
+                              <label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Step #{step.num}</label>
+                              {currentImage?.content_value && (
+                                <button onClick={() => deleteSiteContent(`success_step_${step.num}_image`)} className="text-[10px] text-red-400 hover:text-red-300 font-bold flex items-center gap-1">
+                                  <Trash2 className="size-3" /> Remove Image
+                                </button>
+                              )}
+                            </div>
+                            {currentImage?.content_value ? (
+                              <div className="relative rounded-lg overflow-hidden h-24 bg-slate-900 border border-slate-800">
+                                <img src={currentImage.content_value} alt={`Step ${step.num}`} className="w-full h-full object-cover" />
+                              </div>
+                            ) : (
+                              <div className="h-24 rounded-lg bg-slate-900 border border-dashed border-slate-700 flex items-center justify-center">
+                                <p className="text-slate-600 text-xs">No image</p>
+                              </div>
+                            )}
+                            <div className="flex gap-2">
+                              <input id={`success_step_${step.num}_file`} type="file" accept="image/*" className="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-emerald-500/50" />
+                              <button onClick={async () => {
+                                const fileInput = document.getElementById(`success_step_${step.num}_file`) as HTMLInputElement;
+                                if (fileInput.files && fileInput.files.length > 0) {
+                                  const key = `success_img_${step.num}`;
+                                  setUploading(key);
+                                  const uploadResp = await api.uploadFile(fileInput.files[0]);
+                                  if (uploadResp.error) { showToast(uploadResp.error, 'error'); setUploading(null); return; }
+                                  updateSiteContent(`success_step_${step.num}_image`, uploadResp.data.url);
+                                  setUploading(null);
+                                } else {
+                                  showToast("Please select a file first", 'error');
+                                }
+                              }} disabled={uploading !== null} className="bg-emerald-500 text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-emerald-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1">
+                                {uploading === `success_img_${step.num}` ? <><Loader2 className="size-3 animate-spin" /> Upload</> : 'Upload Image'}
+                              </button>
+                            </div>
+                            <input
+                              type="text"
+                              placeholder={step.title}
+                              defaultValue={currentTitle?.content_value || ''}
+                              className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-emerald-500/50"
+                              onChange={(e) => updateSiteContent(`success_step_${step.num}_title`, e.target.value)}
+                            />
+                            <textarea
+                              rows={4}
+                              placeholder={step.desc}
+                              defaultValue={currentDesc?.content_value || ''}
+                              className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-emerald-500/50"
+                              onChange={(e) => updateSiteContent(`success_step_${step.num}_desc`, e.target.value)}
+                            />
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Homepage Video */}
+                  <div className="bg-[#0d1117] border border-slate-800 rounded-2xl p-8">
+                    <h3 className="text-lg font-bold text-white mb-6 flex items-center gap-2">
+                      <Video className="size-5 text-[#ffae1f]" /> Homepage Video <span className="text-sm font-normal text-slate-500">(Experience the Impact)</span>
                     </h3>
                     {/* Current video preview */}
-                    {(() => {
-                      const currentVideo = siteContent.find((d: any) => d.id === 'promo_video_url');
-                      return currentVideo?.content_value ? (
-                        <div className="mb-4 p-3 bg-slate-900/50 rounded-xl border border-slate-800">
-                          <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mb-2">Current Video</p>
-                          <video src={currentVideo.content_value} controls className="w-full max-h-48 rounded-lg object-cover" />
-                        </div>
-                      ) : null;
-                    })()}
+                      {(() => {
+                        const currentVideo = siteContent.find((d: any) => d.id === 'promo_video_url');
+                        return currentVideo?.content_value ? (
+                          <div className="mb-4 p-3 bg-slate-900/50 rounded-xl border border-slate-800">
+                            <div className="flex items-center justify-between mb-2">
+                              <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Current Video</p>
+                              <button onClick={() => deleteSiteContent('promo_video_url')} className="text-[10px] text-red-400 hover:text-red-300 font-bold flex items-center gap-1">
+                                <Trash2 className="size-3" /> Remove
+                              </button>
+                            </div>
+                            <video src={currentVideo.content_value} controls className="w-full rounded-lg object-cover" />
+                          </div>
+                        ) : null;
+                      })()}
                     <div className="flex gap-4">
                       <input 
                         id="promo_video_file"
@@ -673,30 +892,40 @@ const AdminDashboard: React.FC = () => {
                         onClick={async () => {
                           const fileInput = document.getElementById('promo_video_file') as HTMLInputElement;
                           if (fileInput.files && fileInput.files.length > 0) {
+                            setUploading('video');
                             const uploadResp = await api.uploadFile(fileInput.files[0]);
-                            if (uploadResp.error) { alert(uploadResp.error); return; }
+                            if (uploadResp.error) { showToast(uploadResp.error, 'error'); setUploading(null); return; }
                             updateSiteContent('promo_video_url', uploadResp.data.url);
+                            setUploading(null);
                           } else {
-                            alert("Please select a file first");
+                            showToast("Please select a file first", 'error');
                           }
                         }}
-                        className="bg-[#ffae1f] text-slate-950 px-6 py-3 rounded-xl font-bold hover:bg-[#ffbe4d] transition-all"
+                        disabled={uploading !== null}
+                        className="bg-[#ffae1f] text-slate-950 px-6 py-3 rounded-xl font-bold hover:bg-[#ffbe4d] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                       >
-                        Upload Video
+                        {uploading === 'video' ? <><Loader2 className="size-4 animate-spin" /> Uploading...</> : 'Upload Video'}
                       </button>
                     </div>
                   </div>
 
                   <div className="bg-[#0d1117] border border-slate-800 rounded-2xl p-8">
                     <h3 className="text-lg font-bold text-white mb-6 flex items-center gap-2">
-                      <Image className="size-5 text-blue-400" /> Featured Innovation Cards
+                      <Image className="size-5 text-blue-400" /> What We Do
                     </h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                       {[1, 2, 3, 4, 5, 6].map((num) => {
                         const currentImage = siteContent.find((d: any) => d.id === `innovation_${num}_image`);
                         return (
                           <div key={num} className="space-y-3 bg-slate-900/50 p-6 rounded-2xl border border-slate-800">
-                            <label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Card #{num} Image</label>
+                            <div className="flex items-center justify-between">
+                              <label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Card #{num} Image</label>
+                              {currentImage?.content_value && (
+                                <button onClick={() => deleteSiteContent(`innovation_${num}_image`)} className="text-[10px] text-red-400 hover:text-red-300 font-bold flex items-center gap-1">
+                                  <Trash2 className="size-3" /> Remove
+                                </button>
+                              )}
+                            </div>
                             {/* Current image preview */}
                             {currentImage?.content_value ? (
                               <div className="relative rounded-xl overflow-hidden h-32 bg-slate-900 border border-slate-800">
@@ -725,16 +954,20 @@ const AdminDashboard: React.FC = () => {
                                 onClick={async () => {
                                   const fileInput = document.getElementById(`innovation_${num}_file`) as HTMLInputElement;
                                   if (fileInput.files && fileInput.files.length > 0) {
+                                    const key = `innovation_${num}`;
+                                    setUploading(key);
                                     const uploadResp = await api.uploadFile(fileInput.files[0]);
-                                    if (uploadResp.error) { alert(uploadResp.error); return; }
+            if (uploadResp.error) { showToast(uploadResp.error, 'error'); setUploading(null); return; }
                                     updateSiteContent(`innovation_${num}_image`, uploadResp.data.url);
+                                    setUploading(null);
                                   } else {
-                                    alert("Please select a file first");
+                                    showToast("Please select a file first", 'error');
                                   }
                                 }}
-                                className="bg-blue-500 text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-blue-600 transition-all"
+                                disabled={uploading !== null}
+                                className="bg-blue-500 text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-blue-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
                               >
-                                Upload
+                                {uploading === `innovation_${num}` ? <><Loader2 className="size-3 animate-spin" /> Upload</> : 'Upload'}
                               </button>
                             </div>
                           </div>
@@ -742,9 +975,315 @@ const AdminDashboard: React.FC = () => {
                       })}
                     </div>
                   </div>
+
+                  {/* Community Moments */}
+                  <div className="bg-[#0d1117] border border-slate-800 rounded-2xl p-8">
+                    <h3 className="text-lg font-bold text-white mb-6 flex items-center gap-2">
+                      <Image className="size-5 text-emerald-400" /> Community Moments
+                    </h3>
+
+                    {moments.length > 0 ? (
+                      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                        {moments.map((moment: any) => (
+                          <div key={moment.id} className="group relative aspect-[4/3] rounded-xl overflow-hidden border border-slate-800 bg-slate-900/50 cursor-pointer" onClick={() => setLightboxMoment(moment)}>
+                            <img src={moment.image_url} alt={moment.title} className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110" />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col justify-end p-3">
+                              <p className="text-white text-sm font-bold truncate">{moment.title}</p>
+                              {moment.description && <p className="text-slate-400 text-xs truncate">{moment.description}</p>}
+                              <div className="flex items-center gap-2 mt-2">
+                                <button
+                                  onClick={async (e) => {
+                                    e.stopPropagation();
+                                    const newOrder = prompt('New sort order:', String(moment.sort_order));
+                                    if (newOrder !== null) {
+                                      await api.updateMoment(moment.id, { ...moment, sort_order: parseInt(newOrder) });
+                                      fetchData();
+                                    }
+                                  }}
+                                  className="text-[10px] bg-white/10 hover:bg-white/20 text-white px-2 py-1 rounded font-bold"
+                                >
+                                  <FileText className="size-3 inline mr-1" />Reorder
+                                </button>
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    if (!window.confirm('Delete this moment?')) return;
+                                    api.deleteMoment(moment.id);
+                                    fetchData();
+                                  }}
+                                  className="text-[10px] bg-red-500/20 hover:bg-red-500/40 text-red-400 px-2 py-1 rounded font-bold"
+                                >
+                                  <Trash2 className="size-3 inline mr-1" />Delete
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-slate-600 text-sm py-8 text-center">No moments yet</p>
+                    )}
+
+                    {lightboxMoment && (
+                      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4" onClick={() => setLightboxMoment(null)}>
+                        <div className="relative max-w-4xl max-h-[90vh] w-full" onClick={(e) => e.stopPropagation()}>
+                          <button onClick={() => setLightboxMoment(null)} className="absolute -top-10 right-0 text-white/60 hover:text-white text-sm font-bold">
+                            Close ✕
+                          </button>
+                          <img src={lightboxMoment.image_url} alt={lightboxMoment.title} className="w-full h-full object-contain rounded-xl max-h-[85vh]" />
+                          <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/80 rounded-b-xl">
+                            <p className="text-white font-bold">{lightboxMoment.title}</p>
+                            {lightboxMoment.description && <p className="text-slate-300 text-sm">{lightboxMoment.description}</p>}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="mt-8 pt-6 border-t border-slate-800">
+                      <h4 className="text-sm font-bold text-white mb-4">Add New Moment</h4>
+                      <form
+                        onSubmit={async (e) => {
+                          e.preventDefault();
+                          const form = e.target as HTMLFormElement;
+                          const fd = new FormData(form);
+                          const title = fd.get('moment_title') as string;
+                          const description = fd.get('moment_desc') as string;
+                          const fileInput = form.elements.namedItem('moment_file') as HTMLInputElement;
+
+                          if (!fileInput.files || !fileInput.files[0]) {
+                            showToast('Please select an image', 'error');
+                            return;
+                          }
+
+                          setUploading('moment');
+                          const uploadResp = await api.uploadFile(fileInput.files[0]);
+                          if (uploadResp.error) { showToast(uploadResp.error, 'error'); setUploading(null); return; }
+
+                          const { error } = await api.createMoment({
+                            title,
+                            description,
+                            image_url: uploadResp.data.url,
+                            sort_order: moments.length
+                          });
+
+                          if (error) { showToast(error, 'error'); setUploading(null); return; }
+                          setUploading(null);
+                          form.reset();
+                          fetchData();
+                        }}
+                        className="grid grid-cols-1 md:grid-cols-2 gap-4"
+                      >
+                        <input name="moment_title" required placeholder="Moment title" className="bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-white outline-none focus:border-emerald-500/50" />
+                        <input name="moment_desc" placeholder="Short description" className="bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-white outline-none focus:border-emerald-500/50" />
+                        <input name="moment_file" type="file" accept="image/*" required className="bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-white" />
+                        <button type="submit" disabled={uploading !== null} className="bg-emerald-500 text-white px-6 py-3 rounded-xl font-bold hover:bg-emerald-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 justify-center">
+                          {uploading === 'moment' ? <><Loader2 className="size-4 animate-spin" /> Uploading...</> : 'Add Moment'}
+                        </button>
+                      </form>
+                    </div>
+                  </div>
                 </div>
               )}
 
+              {/* Current Trajectory Tab */}
+              {activeTab === 'current_trajectory' && (
+                <div className="grid gap-6 max-w-5xl">
+                  {/* Stats */}
+                  <div className="bg-[#0d1117] border border-slate-800 rounded-2xl p-8">
+                    <div className="flex items-center justify-between mb-6">
+                      <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                        <TrendingUp className="size-5 text-emerald-400" /> Trajectory Stats
+                      </h3>
+                      <button onClick={() => {
+                        const existing = siteContent.filter((d: any) => d.id?.startsWith('trajectory_stat_') && d.id.endsWith('_label'));
+                        const nextNum = existing.length + 1;
+                        updateSiteContent(`trajectory_stat_${nextNum}_label`, 'New Stat');
+                        updateSiteContent(`trajectory_stat_${nextNum}_value`, '0');
+                      }} className="text-[11px] bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5">
+                        <Plus className="size-3.5" /> Add Stat
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      {(() => {
+                        const statIds = new Set<number>();
+                        siteContent.forEach((d: any) => {
+                          const match = d.id?.match(/^trajectory_stat_(\d+)_/);
+                          if (match) statIds.add(parseInt(match[1]));
+                        });
+                        const sortedIds = [...statIds].sort((a, b) => a - b);
+                        if (sortedIds.length === 0) {
+                          return (
+                            <div className="col-span-full p-6 bg-slate-900/30 rounded-xl border border-dashed border-slate-700 text-center">
+                              <TrendingUp className="size-8 text-slate-700 mx-auto mb-2" />
+                              <p className="text-slate-600 text-sm">No stats yet. Click "Add Stat" to create one.</p>
+                            </div>
+                          );
+                        }
+                        return sortedIds.map((num) => {
+                          const label = siteContent.find((d: any) => d.id === `trajectory_stat_${num}_label`);
+                          const value = siteContent.find((d: any) => d.id === `trajectory_stat_${num}_value`);
+                          return (
+                            <div key={num} className="bg-slate-900/50 p-5 rounded-xl border border-slate-800">
+                              <div className="flex items-center justify-between mb-2">
+                                <label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Stat #{num}</label>
+                                <button onClick={() => {
+                                  deleteSiteContent(`trajectory_stat_${num}_label`);
+                                  deleteSiteContent(`trajectory_stat_${num}_value`);
+                                  fetchData();
+                                }} className="text-[10px] text-red-400 hover:text-red-300 font-bold flex items-center gap-1">
+                                  <Trash2 className="size-3" /> Remove
+                                </button>
+                              </div>
+                              <input
+                                type="text"
+                                placeholder="Label (e.g. Active Members)"
+                                defaultValue={label?.content_value || ''}
+                                className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-emerald-500/50 mb-2"
+                                onBlur={(e) => { if (e.target.value) updateSiteContent(`trajectory_stat_${num}_label`, e.target.value); }}
+                              />
+                              <input
+                                type="number"
+                                placeholder="Value"
+                                defaultValue={value?.content_value || ''}
+                                className="w-full bg-slate-950 border border-slate-800 rounded-lg px-4 py-3 text-2xl font-bold text-white outline-none focus:border-emerald-500/50"
+                                onBlur={(e) => { if (e.target.value) updateSiteContent(`trajectory_stat_${num}_value`, e.target.value); }}
+                              />
+                            </div>
+                          );
+                        });
+                      })()}
+                    </div>
+                  </div>
+
+                </div>
+              )}
+
+              {/* Community Reviews Tab */}
+              {activeTab === 'community_reviews' && (
+                <div className="grid gap-6 max-w-5xl">
+                  <div className="bg-[#0d1117] border border-slate-800 rounded-2xl p-8">
+                    <div className="flex items-center justify-between mb-6">
+                      <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                        <Star className="size-5 text-amber-400" /> Community Reviews
+                      </h3>
+                      <button onClick={() => {
+                        const existing = siteContent.filter((d: any) => d.id?.startsWith('review_') && d.id.endsWith('_name'));
+                        const nextNum = existing.length + 1;
+                        updateSiteContent(`review_${nextNum}_name`, 'New Reviewer');
+                        updateSiteContent(`review_${nextNum}_role`, 'Role');
+                        updateSiteContent(`review_${nextNum}_quote`, 'Review text');
+                      }} className="text-[11px] bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5">
+                        <Plus className="size-3.5" /> Add Review
+                      </button>
+                    </div>
+                    {(() => {
+                      const reviewIds = new Set<number>();
+                      siteContent.forEach((d: any) => {
+                        const match = d.id?.match(/^review_(\d+)_/);
+                        if (match) reviewIds.add(parseInt(match[1]));
+                      });
+                      const sortedIds = [...reviewIds].sort((a, b) => a - b);
+                      if (sortedIds.length === 0) {
+                        return (
+                          <div className="p-6 bg-slate-900/30 rounded-xl border border-dashed border-slate-700 text-center">
+                            <Star className="size-8 text-slate-700 mx-auto mb-2" />
+                            <p className="text-slate-600 text-sm">No reviews yet. Click "Add Review" to create one.</p>
+                          </div>
+                        );
+                      }
+                      return (
+                        <div className="space-y-4">
+                          {sortedIds.map((num) => {
+                            const name = siteContent.find((d: any) => d.id === `review_${num}_name`);
+                            const role = siteContent.find((d: any) => d.id === `review_${num}_role`);
+                            const quote = siteContent.find((d: any) => d.id === `review_${num}_quote`);
+                            const avatar = siteContent.find((d: any) => d.id === `review_${num}_avatar`);
+                            return (
+                              <div key={num} className="bg-slate-900/50 p-5 rounded-xl border border-slate-800">
+                                <div className="flex items-center justify-between mb-3">
+                                  <label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Review #{num}</label>
+                                  <button onClick={() => {
+                                    deleteSiteContent(`review_${num}_name`);
+                                    deleteSiteContent(`review_${num}_role`);
+                                    deleteSiteContent(`review_${num}_quote`);
+                                    deleteSiteContent(`review_${num}_avatar`);
+                                    fetchData();
+                                  }} className="text-[10px] text-red-400 hover:text-red-300 font-bold flex items-center gap-1">
+                                    <Trash2 className="size-3" /> Remove
+                                  </button>
+                                </div>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
+                                  <input
+                                    type="text"
+                                    placeholder="Full Name"
+                                    defaultValue={name?.content_value || ''}
+                                    className="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-amber-500/50"
+                                    onBlur={(e) => { if (e.target.value) updateSiteContent(`review_${num}_name`, e.target.value); }}
+                                  />
+                                  <input
+                                    type="text"
+                                    placeholder="Role (e.g. Innovator, GreenCharge)"
+                                    defaultValue={role?.content_value || ''}
+                                    className="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-amber-500/50"
+                                    onBlur={(e) => { if (e.target.value) updateSiteContent(`review_${num}_role`, e.target.value); }}
+                                  />
+                                </div>
+                                <textarea
+                                  rows={3}
+                                  placeholder="Review quote"
+                                  defaultValue={quote?.content_value || ''}
+                                  className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-amber-500/50 mb-3"
+                                  onBlur={(e) => { if (e.target.value) updateSiteContent(`review_${num}_quote`, e.target.value); }}
+                                />
+                                <div className="flex gap-2 items-center">
+                                  <input id={`review_${num}_file`} type="file" accept="image/*" className="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-amber-500/50" />
+                                  <button onClick={async () => {
+                                    const fileInput = document.getElementById(`review_${num}_file`) as HTMLInputElement;
+                                    if (fileInput.files && fileInput.files.length > 0) {
+                                      const key = `review_img_${num}`;
+                                      setUploading(key);
+                                      const uploadResp = await api.uploadFile(fileInput.files[0]);
+                                      if (uploadResp.error) { showToast(uploadResp.error, 'error'); setUploading(null); return; }
+                                      updateSiteContent(`review_${num}_avatar`, uploadResp.data.url);
+                                      setUploading(null);
+                                    } else {
+                                      showToast('Please select an image', 'error');
+                                    }
+                                  }} disabled={uploading !== null} className="bg-amber-500 text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-amber-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1">
+                                    {uploading === `review_img_${num}` ? <><Loader2 className="size-3 animate-spin" /> Upload</> : 'Upload Avatar'}
+                                  </button>
+                                  {avatar?.content_value && (
+                                    <div className="flex items-center gap-2 ml-2">
+                                      <img src={avatar.content_value} alt="avatar" className="w-8 h-8 rounded-full object-cover border border-slate-700" />
+                                      <span className="text-[10px] text-slate-500">✓</span>
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      );
+                    })()}
+                  </div>
+                </div>
+              )}
+
+              {/* Programs Tab */}
+              {activeTab === 'programs' && (
+                <div className="grid gap-6 max-w-5xl">
+                  <div className="bg-[#0d1117] border border-slate-800 rounded-2xl p-8">
+                    <h3 className="text-lg font-bold text-white mb-6 flex items-center gap-2">
+                      <BookOpen className="size-5 text-blue-400" /> Programs
+                    </h3>
+                    <p className="text-slate-400 text-sm">Manage PAWIN programs, initiatives, and their content.</p>
+                    <div className="mt-4 p-6 bg-slate-900/30 rounded-xl border border-dashed border-slate-700 text-center">
+                      <BookOpen className="size-10 text-slate-700 mx-auto mb-3" />
+                      <p className="text-slate-600 text-sm">Programs management coming soon</p>
+                    </div>
+                  </div>
+                </div>
+              )}
 
               {/* Settings Tab */}
               {activeTab === 'settings' && (
@@ -786,9 +1325,9 @@ const AdminDashboard: React.FC = () => {
                         </div>
                         <div className="w-12 h-6 bg-[#ffae1f]/20 rounded-full relative border border-[#ffae1f]/30">
                           <div className="absolute right-1 top-1 w-4 h-4 bg-[#ffae1f] rounded-full"></div>
-                        </div>
-                      </div>
                     </div>
+                  </div>
+                </div>
                   </div>
                 </div>
               )}
@@ -797,7 +1336,36 @@ const AdminDashboard: React.FC = () => {
         </div>
       </main>
     </div>
-  );
+
+    {heroPreview && (
+      <div className="fixed inset-0 z-50 bg-black/90" onClick={() => setHeroPreview(false)}>
+        <div className="relative h-screen min-h-[600px] flex items-center justify-center text-center text-white" onClick={(e) => e.stopPropagation()}>
+          {siteContent.filter((d: any) => d.id?.startsWith('hero_image_') && d.content_value).length > 0
+            ? siteContent.filter((d: any) => d.id?.startsWith('hero_image_') && d.content_value).map((d: any, i: number) => (
+                <div key={i} className="absolute inset-0 bg-cover bg-center transition-opacity duration-1000" style={{ backgroundImage: `url(${d.content_value})`, opacity: i === heroPreviewIndex ? 1 : 0 }} />
+              ))
+            : (
+              <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: 'url(https://res.cloudinary.com/dtrxfs1zd/image/upload/v1779142029/pawin_assets/student_jpg.jpg)' }} />
+            )}
+          <div className="absolute inset-0 bg-black/50" />
+          <div className="absolute bottom-0 left-0 right-0 h-1/3 bg-gradient-to-t from-slate-900 to-transparent" />
+          <button onClick={() => setHeroPreview(false)} className="absolute top-4 right-4 z-30 text-white/50 hover:text-white text-sm font-bold">Close ✕</button>
+          <div className="relative z-20 container mx-auto px-6">
+            <h1 className="text-4xl md:text-6xl font-extrabold leading-tight mb-4 text-transparent bg-clip-text bg-gradient-to-r from-[#ffae1f] to-[#fe4f51]">
+              Transforming Potential into Productivity
+            </h1>
+            <p className="text-lg md:text-xl max-w-3xl mx-auto mb-8 text-slate-200">
+              PAWIN is a youth-led public-impact company in Tanzania, driving innovation, entrepreneurship, and socio-economic transformation.
+            </p>
+            <button className="bg-gradient-to-r from-[#ffae1f] to-[#fe4f51] text-white font-semibold px-8 py-3.5 rounded-lg">
+              Join the Movement
+            </button>
+          </div>
+        </div>
+      </div>
+    )}
+
+  </>);
 };
 
 const StatCard = ({ title, value, icon, color, bgColor }: { title: string, value: string | number, icon: React.ReactNode, color: string, bgColor: string }) => (

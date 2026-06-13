@@ -1,5 +1,6 @@
 import React from 'react';
 import Animated from './Animated';
+import { api } from '../services/api';
 
 interface TestimonialCardProps {
   quote: string;
@@ -24,28 +25,52 @@ const TestimonialCard: React.FC<TestimonialCardProps> = ({ quote, avatar, name, 
 };
 
 const Testimonials: React.FC = () => {
-  const testimonials = [
-    {
-      quote: "PAWIN was the catalyst we needed. The platform connected us with the right investors who believed in our vision for a sustainable future. The community support has been invaluable.",
-      avatar: "https://picsum.photos/id/1027/100/100",
-      name: "Amina Yusuf",
-      role: "Innovator, GreenCharge"
-    },
-    {
-      quote: "As an investor, finding high-quality, vetted startups is my top priority. PAWIN consistently delivers promising opportunities and streamlines the entire due diligence process.",
-      avatar: "https://picsum.photos/id/1005/100/100",
-      name: "David Chen",
-      role: "Venture Capitalist"
-    },
-    {
-      quote: "Being able to contribute my expertise to help young innovators is incredibly rewarding. PAWIN fosters a true sense of collaboration and shared purpose. It's more than a platform; it's a movement.",
-      avatar: "https://picsum.photos/id/1011/100/100",
-      name: "Maria Garcia",
-      role: "Community Mentor"
-    }
-  ];
+  const [testimonials, setTestimonials] = React.useState<TestimonialCardProps[]>([]);
+  const [slideIndex, setSlideIndex] = React.useState(0);
 
-  return (
+  React.useEffect(() => {
+    const fetchReviews = async () => {
+      try {
+        const response = await api.getMedia();
+        if (!response.data) return;
+        const reviewIds = new Set<number>();
+        response.data.forEach((d: any) => {
+          const match = d.id?.match(/^review_(\d+)_name$/);
+          if (match) reviewIds.add(parseInt(match[1]));
+        });
+        const sortedIds = [...reviewIds].sort((a, b) => a - b);
+        if (sortedIds.length === 0) return;
+        const result = sortedIds.map((num) => {
+          const name = response.data.find((d: any) => d.id === `review_${num}_name`);
+          const role = response.data.find((d: any) => d.id === `review_${num}_role`);
+          const quote = response.data.find((d: any) => d.id === `review_${num}_quote`);
+          const avatar = response.data.find((d: any) => d.id === `review_${num}_avatar`);
+          return {
+            name: name?.content_value || 'Reviewer',
+            role: role?.content_value || '',
+            quote: quote?.content_value || '',
+            avatar: avatar?.content_value || `https://picsum.photos/seed/review${num}/100/100`,
+          };
+        });
+        setTestimonials(result);
+      } catch {}
+    };
+    fetchReviews();
+  }, []);
+
+  const totalSlides = Math.ceil(testimonials.length / 3);
+
+  React.useEffect(() => {
+    if (totalSlides < 2) return;
+    const interval = setInterval(() => {
+      setSlideIndex((prev) => (prev + 1) % totalSlides);
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [totalSlides]);
+
+  const goToSlide = (i: number) => setSlideIndex(i);
+
+  return testimonials.length > 0 ? (
     <section className="py-20 bg-slate-900">
       <div className="container mx-auto px-6">
         <Animated className="text-center mb-12">
@@ -54,16 +79,33 @@ const Testimonials: React.FC = () => {
             See what people are saying about their experience with PAWIN.
           </p>
         </Animated>
-        <div className="grid md:grid-cols-1 lg:grid-cols-3 gap-8">
-          {testimonials.map((item, index) => (
-            <Animated key={item.name} delay={index * 150}>
-              <TestimonialCard {...item} />
-            </Animated>
-          ))}
+
+        <div className="relative max-w-6xl mx-auto">
+          <div className="overflow-hidden">
+            <div className="flex transition-transform duration-700 ease-in-out" style={{ transform: `translateX(-${slideIndex * 100}%)` }}>
+              {Array.from({ length: totalSlides }).map((_, pageIdx) => (
+                <div key={pageIdx} className="grid md:grid-cols-1 lg:grid-cols-3 gap-8 min-w-full">
+                  {testimonials.slice(pageIdx * 3, pageIdx * 3 + 3).map((item, i) => (
+                    <Animated key={item.name} delay={i * 100}>
+                      <TestimonialCard {...item} />
+                    </Animated>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {totalSlides > 1 && (
+            <div className="flex justify-center gap-2 mt-8">
+              {Array.from({ length: totalSlides }).map((_, i) => (
+                <button key={i} onClick={() => goToSlide(i)} className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${i === slideIndex ? 'bg-[#ffae1f] w-6' : 'bg-slate-600 hover:bg-slate-500'}`} />
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </section>
-  );
+  ) : null;
 };
 
 export default Testimonials;
