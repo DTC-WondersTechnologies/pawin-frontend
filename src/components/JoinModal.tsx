@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { CheckIcon } from './icons';
 import { api } from '../services/api';
 
@@ -7,9 +8,11 @@ interface JoinModalProps {
   onClose: () => void;
   defaultInterest?: string;
   jobTitle?: string;
+  user?: any;
 }
 
-const JoinModal: React.FC<JoinModalProps> = ({ isOpen, onClose, defaultInterest = 'general', jobTitle = '' }) => {
+const JoinModal: React.FC<JoinModalProps> = ({ isOpen, onClose, defaultInterest = 'general', jobTitle = '', user }) => {
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -66,7 +69,19 @@ const JoinModal: React.FC<JoinModalProps> = ({ isOpen, onClose, defaultInterest 
     e.preventDefault();
     setIsLoading(true);
     setError(null);
-    
+
+    if (!user) {
+      sessionStorage.setItem('pendingJoin', JSON.stringify({
+        name: formData.name,
+        email: formData.email,
+        interest: formData.interest,
+        message: formData.message,
+      }));
+      onClose();
+      navigate('/signup');
+      return;
+    }
+
     try {
       const response = await api.submitApplication({
         full_name: formData.name,
@@ -79,6 +94,8 @@ const JoinModal: React.FC<JoinModalProps> = ({ isOpen, onClose, defaultInterest 
         throw new Error(response.error);
       }
       
+      localStorage.setItem('hasJoined', 'true');
+      window.dispatchEvent(new CustomEvent('joinChange'));
       setIsSubmitted(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred. Please try again.');

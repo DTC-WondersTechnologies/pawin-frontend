@@ -205,17 +205,10 @@ function SignUpForm({ setCurrentPage }: { setCurrentPage: (page: string) => void
     username: "",
     email: "",
     password: "",
-    selection: ""
   });
 
   const handleNext = () => setStep(prev => prev + 1);
   const handleBack = () => setStep(prev => prev - 1);
-
-  const roles = [
-    { id: 'innovator', label: 'Innovator', desc: 'I have a project to build.' },
-    { id: 'investor', label: 'Investor', desc: 'I want to fund innovation.' },
-    { id: 'community', label: 'Community', desc: 'I want to help and grow.' }
-  ];
 
   const updateField = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -228,7 +221,7 @@ function SignUpForm({ setCurrentPage }: { setCurrentPage: (page: string) => void
       email: formData.email,
       password: formData.password,
       full_name: formData.name,
-      role: formData.selection
+      role: 'member'
     });
 
     if (response.error) {
@@ -268,7 +261,7 @@ function SignUpForm({ setCurrentPage }: { setCurrentPage: (page: string) => void
   // Step Indicators
   const StepLabel = () => (
     <div className="flex justify-center gap-1 mb-1">
-      {[0, 1, 2, 3, 4].map((s) => (
+      {[0, 1, 2, 3].map((s) => (
         <div 
           key={s} 
           className={cn(
@@ -421,58 +414,14 @@ function SignUpForm({ setCurrentPage }: { setCurrentPage: (page: string) => void
                 </div>
               )}
 
-              <Button disabled={strength < 2} onClick={handleNext} variant="brand" size="xl" className="h-12 shadow-lg shadow-[#ffae1f]/10">
-                  One last thing
+              <Button disabled={strength < 2 || loading} onClick={handleSignupSubmit} variant="brand" size="xl" className="h-12 shadow-lg shadow-[#ffae1f]/10">
+                  {loading ? "Creating Account..." : "Create Account"}
               </Button>
               <button onClick={handleBack} className="text-xs text-slate-500 hover:text-slate-300">Go Back</button>
             </div>
           </motion.div>
         )}
 
-        {step === 4 && (
-          <motion.div
-            key="step4"
-            variants={variants}
-            initial="initial"
-            animate="animate"
-            exit="exit"
-            transition={{ duration: 0.4, ease: "easeInOut" }}
-            className="flex flex-col gap-4 mt-0"
-          >
-            <div className="flex flex-col items-center gap-2 text-center">
-              <h1 className="text-2xl font-bold tracking-tight text-white">Almost there</h1>
-              <p className="text-sm text-slate-400">Select your primary role in the ecosystem</p>
-            </div>
-            <div className="grid gap-3 mt-2">
-              {roles.map((role) => (
-                <button
-                  key={role.id}
-                  type="button"
-                  onClick={() => updateField('selection', role.id)}
-                  className={cn(
-                    "w-full p-4 rounded-xl border text-left transition-all duration-300 group",
-                    formData.selection === role.id 
-                      ? "border-[#ffae1f] bg-[#ffae1f]/10 ring-1 ring-[#ffae1f]" 
-                      : "border-slate-800 hover:border-slate-700 bg-slate-800/40"
-                  )}
-                >
-                  <p className={cn("font-bold transition-colors", formData.selection === role.id ? "text-white" : "text-slate-300 group-hover:text-white")}>{role.label}</p>
-                  <p className="text-xs text-slate-500">{role.desc}</p>
-                </button>
-              ))}
-              <Button 
-                disabled={!formData.selection || loading}
-                onClick={handleSignupSubmit}
-                variant="brand" 
-                size="xl" 
-                className="mt-4 h-14 shadow-lg shadow-[#ffae1f]/10"
-              >
-                {loading ? "Creating Account..." : "Complete Account Setup"}
-              </Button>
-              <button onClick={handleBack} disabled={loading} className="text-xs text-slate-500 hover:text-slate-300">Go Back</button>
-            </div>
-          </motion.div>
-        )}
       </AnimatePresence>
     </div>
   );

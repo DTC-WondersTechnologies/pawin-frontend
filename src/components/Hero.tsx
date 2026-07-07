@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { TypeAnimation } from 'react-type-animation';
 import { api } from '../services/api';
 
@@ -7,10 +7,17 @@ interface HeroProps {
 }
 
 const Hero: React.FC<HeroProps> = ({ openJoinModal }) => {
+  const [hasJoined, setHasJoined] = useState(() => localStorage.getItem('hasJoined') === 'true');
   const [heroImages, setHeroImages] = React.useState<string[]>([
     'https://res.cloudinary.com/dtrxfs1zd/image/upload/v1779142029/pawin_assets/student_jpg.jpg'
   ]);
   const [currentIndex, setCurrentIndex] = React.useState(0);
+
+  React.useEffect(() => {
+    const handler = () => setHasJoined(localStorage.getItem('hasJoined') === 'true');
+    window.addEventListener('joinChange', handler);
+    return () => window.removeEventListener('joinChange', handler);
+  }, []);
 
   React.useEffect(() => {
     const fetchHero = async () => {
@@ -83,11 +90,13 @@ const Hero: React.FC<HeroProps> = ({ openJoinModal }) => {
         <p className="text-lg md:text-xl max-w-3xl mx-auto mb-8 text-slate-200">
           PAWIN is a youth-led public-impact company in Tanzania, driving innovation, entrepreneurship, and socio-economic transformation.
         </p>
+        {!hasJoined && (
         <button 
           onClick={() => openJoinModal('community')}
           className="bg-gradient-to-r from-[#ffae1f] to-[#fe4f51] text-white font-semibold px-8 py-3.5 rounded-lg transition-all duration-300 transform hover:scale-105 hover:shadow-[0_0_15px_rgba(254,79,81,0.6)]">
           Join the Movement
         </button>
+        )}
       </div>
     </section>
   );

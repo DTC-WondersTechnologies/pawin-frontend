@@ -13,7 +13,7 @@ import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 
 const AdminDashboard: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'applications' | 'messages' | 'users' | 'logs' | 'settings' | 'media' | 'events' | 'current_trajectory' | 'community_reviews' | 'programs'>('applications');
+  const [activeTab, setActiveTab] = useState<'applications' | 'messages' | 'users' | 'logs' | 'settings' | 'media' | 'events' | 'current_trajectory' | 'community_reviews' | 'programs' | 'notifications'>('applications');
   const [applications, setApplications] = useState<any[]>([]);
   const [messages, setMessages] = useState<any[]>([]);
   const [users, setUsers] = useState<any[]>([]);
@@ -320,6 +320,14 @@ const AdminDashboard: React.FC = () => {
             <span className="font-semibold text-sm">Programs</span>
           </button>
 
+          <button 
+            onClick={() => setActiveTab('notifications')}
+            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all group ${activeTab === 'notifications' ? 'bg-pink-500/10 text-pink-400' : 'hover:bg-slate-800/50 text-slate-400 hover:text-white'}`}
+          >
+            <Bell className={`size-5 ${activeTab === 'notifications' ? 'text-pink-400' : 'text-slate-500 group-hover:text-slate-300'}`} />
+            <span className="font-semibold text-sm">Notifications</span>
+          </button>
+
           <div className="pt-8">
             <p className="text-[10px] font-bold uppercase tracking-widest text-slate-600 px-4 mb-4">Security</p>
             <button 
@@ -380,12 +388,16 @@ const AdminDashboard: React.FC = () => {
             </button>
             <div className="h-8 w-px bg-slate-800"></div>
             <div className="flex items-center gap-3 pl-2 relative">
-              <button 
-                onClick={() => setIsProfileOpen(!isProfileOpen)}
-                className="w-10 h-10 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center font-bold text-[#ffae1f] text-sm hover:border-[#ffae1f]/50 transition-all shadow-lg"
-              >
-                {user?.profile?.full_name?.charAt(0).toUpperCase() || user?.email?.charAt(0).toUpperCase() || 'A'}
-              </button>
+                <button 
+                  onClick={() => setIsProfileOpen(!isProfileOpen)}
+                  className="w-10 h-10 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center font-bold text-[#ffae1f] text-sm hover:border-[#ffae1f]/50 transition-all shadow-lg overflow-hidden"
+                >
+                  {user?.profile?.avatar_url ? (
+                    <img src={user.profile.avatar_url} alt="" className="h-full w-full object-cover" />
+                  ) : (
+                    user?.profile?.full_name?.charAt(0).toUpperCase() || user?.email?.charAt(0).toUpperCase() || 'A'
+                  )}
+                </button>
 
               <AnimatePresence>
                 {isProfileOpen && (
@@ -476,6 +488,7 @@ const AdminDashboard: React.FC = () => {
                  activeTab === 'current_trajectory' ? <TrendingUp className="size-5 text-emerald-400" /> :
                  activeTab === 'community_reviews' ? <Star className="size-5 text-amber-400" /> :
                  activeTab === 'programs' ? <BookOpen className="size-5 text-blue-400" /> :
+                 activeTab === 'notifications' ? <Bell className="size-5 text-pink-400" /> :
                  <Settings className="size-5 text-[#ffae1f]" />}
               </div>
               <div>
@@ -488,6 +501,7 @@ const AdminDashboard: React.FC = () => {
                    activeTab === 'current_trajectory' ? 'Current Trajectory' :
                    activeTab === 'community_reviews' ? 'Community Reviews' :
                    activeTab === 'programs' ? 'Programs' :
+                   activeTab === 'notifications' ? 'Notifications' :
                    activeTab === 'media' ? 'Media Center' : 'Platform Settings'}
                 </h1>
                 <p className="text-xs text-slate-500 font-medium">
@@ -499,6 +513,7 @@ const AdminDashboard: React.FC = () => {
                    activeTab === 'current_trajectory' ? 'Manage growth roadmap and milestones' :
                    activeTab === 'community_reviews' ? 'Moderate testimonials and community feedback' :
                    activeTab === 'programs' ? 'Manage PAWIN programs and initiatives' :
+                   activeTab === 'notifications' ? 'Send broadcast notifications to all users' :
                    activeTab === 'media' ? 'Manage homepage video and images' : 'Configure platform-wide administrative controls'}
                 </p>
               </div>            </Animated>
@@ -564,8 +579,12 @@ const AdminDashboard: React.FC = () => {
                           <tr key={u.id} className="border-b border-slate-800/50 hover:bg-slate-800/20 transition-all">
                             <td className="px-6 py-4">
                               <div className="flex items-center gap-3">
-                                <div className="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-blue-400 font-bold text-xs uppercase">
-                                  {u.profile?.full_name?.charAt(0) || u.email?.charAt(0) || 'U'}
+                                <div className="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-blue-400 font-bold text-xs uppercase overflow-hidden">
+                                  {u.profile?.avatar_url ? (
+                                    <img src={u.profile.avatar_url} alt="" className="h-full w-full object-cover" />
+                                  ) : (
+                                    u.profile?.full_name?.charAt(0) || u.email?.charAt(0) || 'U'
+                                  )}
                                 </div>
                                 <div>
                                   <p className="text-sm font-bold text-white">{u.profile?.full_name || 'Anonymous'}</p>
@@ -1363,6 +1382,11 @@ const AdminDashboard: React.FC = () => {
                 </div>
               )}
 
+              {/* Notifications Tab */}
+              {activeTab === 'notifications' && (
+                <NotificationsPanel />
+              )}
+
               {/* Settings Tab */}
               {activeTab === 'settings' && (
                 <div className="grid gap-6 max-w-4xl">
@@ -1444,6 +1468,111 @@ const AdminDashboard: React.FC = () => {
     )}
 
   </>);
+};
+
+const NotificationsPanel = () => {
+  const [notifications, setNotifications] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [title, setTitle] = useState('');
+  const [message, setMessage] = useState('');
+  const [sending, setSending] = useState(false);
+  const [autoWelcomeTitle, setAutoWelcomeTitle] = useState('Welcome to PAWIN!');
+  const [autoWelcomeMessage, setAutoWelcomeMessage] = useState('Thank you for joining the movement. Stay tuned for updates.');
+  const [savingAuto, setSavingAuto] = useState(false);
+
+  const fetchNotifications = async () => {
+    const [notifRes, contentRes] = await Promise.all([
+      api.getNotifications(),
+      api.getMedia()
+    ]);
+    if (notifRes.data) setNotifications(notifRes.data);
+    if (contentRes.data) {
+      const titleEntry = contentRes.data.find((d: any) => d.id === 'auto_notification_welcome_title');
+      const msgEntry = contentRes.data.find((d: any) => d.id === 'auto_notification_welcome_message');
+      if (titleEntry?.content_value) setAutoWelcomeTitle(titleEntry.content_value);
+      if (msgEntry?.content_value) setAutoWelcomeMessage(msgEntry.content_value);
+    }
+    setLoading(false);
+  };
+
+  useEffect(() => { fetchNotifications(); }, []);
+
+  const handleSend = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title.trim() || !message.trim()) return;
+    setSending(true);
+    await api.createNotification({ title: title.trim(), message: message.trim() });
+    setTitle('');
+    setMessage('');
+    setSending(false);
+    fetchNotifications();
+  };
+
+  const handleDelete = async (id: number) => {
+    await api.deleteNotification(id);
+    setNotifications(prev => prev.filter(n => n.id !== id));
+  };
+
+  const handleSaveAuto = async () => {
+    setSavingAuto(true);
+    await Promise.all([
+      api.updateMedia('auto_notification_welcome_title', autoWelcomeTitle),
+      api.updateMedia('auto_notification_welcome_message', autoWelcomeMessage),
+    ]);
+    setSavingAuto(false);
+  };
+
+  if (loading) return <div className="text-center py-16 text-slate-500">Loading...</div>;
+
+  return (
+    <div className="grid gap-6 max-w-4xl">
+      <div className="bg-[#0d1117] border border-slate-800 rounded-2xl p-6">
+        <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2"><Bell className="size-4 text-pink-400" /> Auto Notifications</h3>
+        <p className="text-xs text-slate-500 mb-4">Edit automatic notifications that appear to users.</p>
+        <div className="space-y-3">
+          <div className="bg-slate-900/50 rounded-xl p-4 border border-slate-800/50">
+            <p className="text-[10px] font-bold text-slate-500 uppercase mb-2">Welcome Notification</p>
+            <input type="text" value={autoWelcomeTitle} onChange={e => setAutoWelcomeTitle(e.target.value)} className="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-white outline-none focus:border-[#ffae1f]/50 text-sm mb-2" />
+            <textarea value={autoWelcomeMessage} onChange={e => setAutoWelcomeMessage(e.target.value)} rows={2} className="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-white outline-none focus:border-[#ffae1f]/50 text-sm" />
+          </div>
+          <button onClick={handleSaveAuto} disabled={savingAuto} className="bg-slate-800 text-white font-bold px-4 py-2 rounded-xl hover:bg-slate-700 transition-all text-xs disabled:opacity-50">
+            {savingAuto ? 'Saving...' : 'Save Auto Notifications'}
+          </button>
+        </div>
+      </div>
+      <div className="bg-[#0d1117] border border-slate-800 rounded-2xl p-6">
+        <h3 className="text-lg font-bold text-white mb-4">Send Broadcast</h3>
+        <form onSubmit={handleSend} className="space-y-4">
+          <input type="text" value={title} onChange={e => setTitle(e.target.value)} placeholder="Notification title" className="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-white outline-none focus:border-[#ffae1f]/50 text-sm" />
+          <textarea value={message} onChange={e => setMessage(e.target.value)} placeholder="Notification message" rows={3} className="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-white outline-none focus:border-[#ffae1f]/50 text-sm" />
+          <button type="submit" disabled={sending || !title.trim() || !message.trim()} className="bg-gradient-to-r from-[#ffae1f] to-[#fe4f51] text-white font-bold px-6 py-3 rounded-xl hover:opacity-90 transition-all text-sm disabled:opacity-50">
+            {sending ? 'Sending...' : 'Send to All Users'}
+          </button>
+        </form>
+      </div>
+      <div className="bg-[#0d1117] border border-slate-800 rounded-2xl p-6">
+        <h3 className="text-lg font-bold text-white mb-4">Sent Notifications ({notifications.length})</h3>
+        {notifications.length === 0 ? (
+          <p className="text-slate-500 text-sm">No notifications sent yet.</p>
+        ) : (
+          <div className="space-y-3">
+            {notifications.map((n) => (
+              <div key={n.id} className="flex items-start justify-between bg-slate-900/50 rounded-xl p-4 border border-slate-800/50">
+                <div className="flex-1">
+                  <p className="text-sm font-bold text-white">{n.title}</p>
+                  <p className="text-xs text-slate-400 mt-1">{n.message}</p>
+                  <p className="text-[10px] text-slate-600 mt-2">{new Date(n.created_at).toLocaleString()}</p>
+                </div>
+                <button onClick={() => handleDelete(n.id)} className="p-2 text-slate-600 hover:text-red-400 ml-4">
+                  <Trash2 className="size-4" />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
 };
 
 const StatCard = ({ title, value, icon, color, bgColor }: { title: string, value: string | number, icon: React.ReactNode, color: string, bgColor: string }) => (

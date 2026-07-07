@@ -152,6 +152,10 @@ class ApiClient {
   async createMoment(data: any) { return this.request('/moments', { method: 'POST', body: JSON.stringify(data) }); }
   async updateMoment(id: number, data: any) { return this.request(`/moments/${id}`, { method: 'PUT', body: JSON.stringify(data) }); }
   async deleteMoment(id: number) { return this.request(`/moments/${id}`, { method: 'DELETE' }); }
+  async updateProfile(data: any) { return this.request('/profile', { method: 'PATCH', body: JSON.stringify(data) }); }
+  async getNotifications() { return this.request<any[]>('/notifications'); }
+  async createNotification(data: { title: string; message: string }) { return this.request('/notifications', { method: 'POST', body: JSON.stringify(data) }); }
+  async deleteNotification(id: number) { return this.request(`/notifications/${id}`, { method: 'DELETE' }); }
 
   async uploadFile(file: File) {
     const formData = new FormData();

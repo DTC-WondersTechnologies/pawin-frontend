@@ -47,40 +47,52 @@ const AdminLogin: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#05070a] flex items-center justify-center p-6 relative overflow-hidden">
-      {/* Abstract Background Decor */}
+    <div className="flex items-center justify-center min-h-screen bg-[#05070a] relative overflow-hidden">
+      {/* Abstract Background Decor (kept from original for brand identity) */}
       <div className="absolute top-[-10%] right-[-10%] w-[40%] h-[40%] bg-[#ffae1f]/5 rounded-full blur-[120px]" />
       <div className="absolute bottom-[-10%] left-[-10%] w-[40%] h-[40%] bg-[#fe4f51]/5 rounded-full blur-[120px]" />
 
-      <div className="w-full max-w-md z-10 animate-fade-in-up">
-        <div className="bg-[#0d1117] border border-slate-800 p-10 rounded-[2.5rem] shadow-2xl relative overflow-hidden">
-          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#ffae1f] to-[#fe4f51]" />
+      <div className="flex flex-1 flex-col justify-center px-4 py-10 lg:px-6 z-10 animate-fade-in-up">
+        <div className="sm:mx-auto sm:w-full sm:max-w-sm">
           
-          <div className="flex flex-col items-center mb-10">
-            <div className="w-20 h-20 bg-slate-900 border border-slate-800 rounded-3xl flex items-center justify-center mb-6 shadow-xl group hover:border-[#ffae1f]/50 transition-all duration-500">
-              <ShieldCheck className="size-10 text-[#ffae1f]" />
-            </div>
-            <h1 className="text-3xl font-bold text-white tracking-tight mb-2">Admin Portal</h1>
-            <p className="text-slate-500 text-sm font-medium">Restricted Access Area</p>
+          <div className="flex justify-center mb-2">
+            <img 
+              src="/img/pawin_logo.png" 
+              alt="PAWIN Logo" 
+              className="h-44 w-auto object-contain"
+            />
           </div>
 
+          <h3 className="text-center text-2xl font-semibold text-white">
+            Welcome Back
+          </h3>
+          <p className="text-center text-sm text-slate-500 mt-2">
+            Enter your credentials to access your account.
+          </p>
+
           {error && (
-            <div className="bg-red-500/10 border border-red-500/30 p-4 rounded-2xl text-red-400 text-xs text-center mb-8">
+            <div className="mt-6 bg-red-500/10 border border-red-500/30 p-3 rounded-xl text-red-400 text-xs text-center">
               {error}
             </div>
           )}
 
-          <form onSubmit={handleLogin} className="space-y-5">
-            <div className="space-y-2">
-              <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500 px-1">Admin Email</label>
-              <div className="relative group">
-                <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-600 group-focus-within:text-[#ffae1f] transition-colors">
+          <form onSubmit={handleLogin} className="mt-8 space-y-5">
+            <div>
+              <label
+                htmlFor="email-login"
+                className="text-sm font-medium text-slate-300"
+              >
+                Email
+              </label>
+              <div className="relative group mt-2">
+                <div className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-[#ffae1f] transition-colors">
                   <Mail className="size-4" />
                 </div>
                 <input 
                   type="email" 
+                  id="email-login"
                   required
-                  className="w-full bg-slate-950/50 border border-slate-800 rounded-2xl pl-12 pr-4 py-4 text-white outline-none focus:border-[#ffae1f]/50 focus:bg-slate-950 transition-all shadow-inner"
+                  className="w-full bg-slate-950/50 border border-slate-800 rounded-xl pl-10 pr-4 py-3 text-white text-sm outline-none focus:border-[#ffae1f]/50 focus:bg-slate-950 transition-all shadow-sm"
                   placeholder="admin@pawin.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -88,16 +100,22 @@ const AdminLogin: React.FC = () => {
               </div>
             </div>
 
-            <div className="space-y-2">
-              <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500 px-1">Security Key</label>
-              <div className="relative group">
-                <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-600 group-focus-within:text-[#ffae1f] transition-colors">
+            <div>
+              <label
+                htmlFor="password-login"
+                className="text-sm font-medium text-slate-300"
+              >
+                Password
+              </label>
+              <div className="relative group mt-2">
+                <div className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-[#ffae1f] transition-colors">
                   <Lock className="size-4" />
                 </div>
                 <input 
                   type="password" 
+                  id="password-login"
                   required
-                  className="w-full bg-slate-950/50 border border-slate-800 rounded-2xl pl-12 pr-4 py-4 text-white outline-none focus:border-[#ffae1f]/50 focus:bg-slate-950 transition-all shadow-inner"
+                  className="w-full bg-slate-950/50 border border-slate-800 rounded-xl pl-10 pr-4 py-3 text-white text-sm outline-none focus:border-[#ffae1f]/50 focus:bg-slate-950 transition-all shadow-sm"
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -108,23 +126,33 @@ const AdminLogin: React.FC = () => {
             <button 
               type="submit"
               disabled={loading}
-              className="w-full bg-gradient-to-r from-[#ffae1f] to-[#fe4f51] text-white font-bold py-5 rounded-2xl hover:opacity-90 transition-all mt-4 shadow-xl shadow-[#ffae1f]/20 flex items-center justify-center gap-3 group"
+              className="mt-6 w-full bg-gradient-to-r from-[#ffae1f] to-[#fe4f51] text-white font-medium py-3 rounded-xl hover:opacity-90 transition-all shadow-lg shadow-[#ffae1f]/20 flex items-center justify-center gap-2 group"
             >
               {loading ? (
-                <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
               ) : (
                 <>
-                  Verify Credentials
-                  <ChevronRight className="size-5 group-hover:translate-x-1 transition-transform" />
+                  Sign in
+                  <ChevronRight className="size-4 group-hover:translate-x-1 transition-transform" />
                 </>
               )}
             </button>
           </form>
 
-          <div className="mt-12 pt-8 border-t border-slate-800/50 flex justify-center">
+          <p className="mt-8 text-center text-sm text-slate-500">
+            Forgot your password?{" "}
+            <a
+              href="#"
+              className="font-medium text-[#ffae1f] hover:text-[#ffae1f]/80 transition-colors"
+            >
+              Reset password
+            </a>
+          </p>
+          
+          <div className="mt-8 pt-6 border-t border-slate-800/50 flex justify-center">
             <button 
               onClick={() => navigate('/')}
-              className="flex items-center gap-2 text-slate-500 hover:text-white transition-colors text-xs font-bold uppercase tracking-widest"
+              className="flex items-center gap-2 text-slate-500 hover:text-white transition-colors text-xs font-medium"
             >
               <ArrowLeft className="size-4" />
               Return to Website
@@ -132,13 +160,14 @@ const AdminLogin: React.FC = () => {
           </div>
         </div>
       </div>
+
        <style>{`
           @keyframes fade-in-up {
-            0% { opacity: 0; transform: translateY(20px); }
+            0% { opacity: 0; transform: translateY(10px); }
             100% { opacity: 1; transform: translateY(0); }
           }
           .animate-fade-in-up {
-            animation: fade-in-up 0.5s ease-out forwards;
+            animation: fade-in-up 0.4s ease-out forwards;
           }
         `}</style>
     </div>

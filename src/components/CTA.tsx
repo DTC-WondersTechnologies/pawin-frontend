@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Animated from './Animated';
 
 interface CTAProps {
@@ -6,6 +6,13 @@ interface CTAProps {
 }
 
 const CTA: React.FC<CTAProps> = ({ openJoinModal }) => {
+  const [hasJoined, setHasJoined] = useState(() => localStorage.getItem('hasJoined') === 'true');
+
+  useEffect(() => {
+    const handler = () => setHasJoined(localStorage.getItem('hasJoined') === 'true');
+    window.addEventListener('joinChange', handler);
+    return () => window.removeEventListener('joinChange', handler);
+  }, []);
   return (
     <section className="py-20">
       <div className="container mx-auto px-6">
@@ -15,11 +22,13 @@ const CTA: React.FC<CTAProps> = ({ openJoinModal }) => {
             <p className="text-lg text-white/90 max-w-2xl mx-auto mb-8">
               Whether you're an innovator with a big idea, an investor seeking the next big thing, or a community member ready to make an impact, your journey begins here.
             </p>
+            {!hasJoined && (
             <button 
               onClick={() => openJoinModal('community')}
               className="bg-white text-[#fe4f51] font-semibold px-8 py-3 rounded-lg hover:bg-slate-100 transition-all duration-300 transform hover:scale-105">
               Join the Movement
             </button>
+            )}
           </div>
         </Animated>
       </div>

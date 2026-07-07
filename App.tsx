@@ -44,6 +44,33 @@ const App: React.FC = () => {
       if (response.data) {
         setUser(response.data);
         setProfile(response.data.profile);
+        const pendingInterest = sessionStorage.getItem('pendingInterest');
+        if (pendingInterest) {
+          sessionStorage.removeItem('pendingInterest');
+          const pendingJobTitle = sessionStorage.getItem('pendingJobTitle') || undefined;
+          sessionStorage.removeItem('pendingJobTitle');
+          setJoinModalConfig({ interest: pendingInterest, jobTitle: pendingJobTitle });
+          setIsJoinModalOpen(true);
+        }
+        const pendingJoin = sessionStorage.getItem('pendingJoin');
+        if (pendingJoin) {
+          sessionStorage.removeItem('pendingJoin');
+          try {
+            const data = JSON.parse(pendingJoin);
+            await api.submitApplication({
+              full_name: data.name,
+              email: data.email,
+              interest_type: data.interest,
+              ...(data.message ? { message: data.message } : {}),
+            });
+            localStorage.setItem('hasJoined', 'true');
+            window.dispatchEvent(new CustomEvent('joinChange'));
+            setJoinModalConfig({ interest: data.interest });
+            setIsJoinModalOpen(true);
+          } catch (e) {
+            // silent fail - form data was invalid
+          }
+        }
       } else {
         setUser(null);
         setProfile(null);
@@ -52,7 +79,6 @@ const App: React.FC = () => {
 
     fetchUserAndProfile();
 
-    // Listen for auth changes (login/logout) dispatched from api.ts
     window.addEventListener('authChange', fetchUserAndProfile);
     return () => window.removeEventListener('authChange', fetchUserAndProfile);
   }, [location.pathname]);
@@ -146,6 +172,7 @@ const App: React.FC = () => {
           onClose={closeJoinModal} 
           interest={joinModalConfig.interest}
           jobTitle={joinModalConfig.jobTitle}
+          user={user}
         />
         <ScrollToTop />
       </div>
