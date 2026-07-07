@@ -29,9 +29,14 @@ const defaultContent = `<h2>1. Introduction</h2>
 <h2>5. Contact Us</h2>
 <p>If you have any questions about this privacy policy or our privacy practices, please contact us at: <a href="mailto:privacy@pawin.co.tz">privacy@pawin.co.tz</a></p>`;
 
+const formatDate = (d: string | null | undefined) => {
+  if (!d) return 'N/A';
+  return new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+};
+
 const PrivacyPolicy: React.FC = () => {
   const [html, setHtml] = useState(defaultContent);
-  const [lastUpdated, setLastUpdated] = useState('March 24, 2026');
+  const [lastUpdated, setLastUpdated] = useState('N/A');
 
   useEffect(() => {
     (async () => {
@@ -40,6 +45,7 @@ const PrivacyPolicy: React.FC = () => {
         if (response.data) {
           const entry = response.data.find((d: any) => d.id === 'legal_privacy_policy');
           if (entry?.content_value) setHtml(entry.content_value);
+          if (entry?.updated_at) setLastUpdated(formatDate(entry.updated_at));
         }
       } catch {}
     })();

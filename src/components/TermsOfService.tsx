@@ -20,9 +20,14 @@ const defaultContent = `<h2>1. Acceptance of Terms</h2>
 <h2>6. Governing Law</h2>
 <p>These terms are governed by the laws of the United Republic of Tanzania and any disputes will be subject to the exclusive jurisdiction of the Tanzanian courts.</p>`;
 
+const formatDate = (d: string | null | undefined) => {
+  if (!d) return 'N/A';
+  return new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+};
+
 const TermsOfService: React.FC = () => {
   const [html, setHtml] = useState(defaultContent);
-  const [lastUpdated, setLastUpdated] = useState('March 24, 2026');
+  const [lastUpdated, setLastUpdated] = useState('N/A');
 
   useEffect(() => {
     (async () => {
@@ -31,6 +36,7 @@ const TermsOfService: React.FC = () => {
         if (response.data) {
           const entry = response.data.find((d: any) => d.id === 'legal_terms_of_service');
           if (entry?.content_value) setHtml(entry.content_value);
+          if (entry?.updated_at) setLastUpdated(formatDate(entry.updated_at));
         }
       } catch {}
     })();
