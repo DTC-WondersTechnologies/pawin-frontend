@@ -135,14 +135,14 @@ const App: React.FC = () => {
           <Routes>
             <Route path="/" element={
               <>
-                <Hero openJoinModal={openJoinModal} />
+                <Hero openJoinModal={openJoinModal} user={user} />
                 <Nexus />
                 <Stats />
                 <PathToSuccess />
                 <FeaturedInnovations />
                 <PromoVideo />
                 <Testimonials />
-                <CTA openJoinModal={openJoinModal} />
+                <CTA openJoinModal={openJoinModal} user={user} />
               </>
             } />
             <Route path="/signin" element={<SignIn setCurrentPage={setCurrentPage} />} />

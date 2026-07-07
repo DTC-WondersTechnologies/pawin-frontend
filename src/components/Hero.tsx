@@ -4,9 +4,10 @@ import { api } from '../services/api';
 
 interface HeroProps {
   openJoinModal: (interest?: string) => void;
+  user?: any;
 }
 
-const Hero: React.FC<HeroProps> = ({ openJoinModal }) => {
+const Hero: React.FC<HeroProps> = ({ openJoinModal, user }) => {
   const [hasJoined, setHasJoined] = useState(() => localStorage.getItem('hasJoined') === 'true');
   const [heroImages, setHeroImages] = React.useState<string[]>([
     'https://res.cloudinary.com/dtrxfs1zd/image/upload/v1779142029/pawin_assets/student_jpg.jpg'
@@ -90,7 +91,7 @@ const Hero: React.FC<HeroProps> = ({ openJoinModal }) => {
         <p className="text-lg md:text-xl max-w-3xl mx-auto mb-8 text-slate-200">
           PAWIN is a youth-led public-impact company in Tanzania, driving innovation, entrepreneurship, and socio-economic transformation.
         </p>
-        {!hasJoined && (
+        {!hasJoined && !user && (
         <button 
           onClick={() => openJoinModal('community')}
           className="bg-gradient-to-r from-[#ffae1f] to-[#fe4f51] text-white font-semibold px-8 py-3.5 rounded-lg transition-all duration-300 transform hover:scale-105 hover:shadow-[0_0_15px_rgba(254,79,81,0.6)]">

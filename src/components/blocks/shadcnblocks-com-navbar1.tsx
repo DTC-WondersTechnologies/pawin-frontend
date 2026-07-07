@@ -118,6 +118,7 @@ const Navbar1 = ({
   };
 
   const [isSignOutOpen, setIsSignOutOpen] = useState(false);
+  const [mobileView, setMobileView] = useState<'main' | 'notifications'>('main');
 
   const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
   const [notificationCount, setNotificationCount] = useState(0);
@@ -302,7 +303,7 @@ const Navbar1 = ({
                         initial={{ opacity: 0, y: 15, scale: 0.95 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                        className={`absolute right-0 mt-3 bg-[#0d1117] border border-slate-800 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.5)] z-[70] overflow-hidden ${dropdownView === 'notifications' ? 'w-[500px]' : 'w-72'}`}
+                        className={`absolute right-0 mt-3 bg-[#0d1117] border border-slate-800 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.5)] z-[70] overflow-y-auto max-h-[calc(100vh-80px)] ${dropdownView === 'notifications' ? 'sm:w-[500px] w-[calc(100vw-2rem)]' : 'w-72'}`}
                       >
                         {/* Header Section */}
                         <div className="p-5 bg-slate-900/50 border-b border-slate-800/50">
@@ -424,7 +425,7 @@ const Navbar1 = ({
                 alt="PAWIN Logo"
               />
             </button>
-            <Sheet>
+            <Sheet onOpenChange={(open) => { if (!open) setMobileView('main'); }}>
               <SheetTrigger asChild>
                 <Button variant="outline" size="icon" className="border-slate-700 bg-slate-800 text-white hover:bg-[#ffae1f] hover:border-[#ffae1f] transition-all">
                   <Menu className="size-5" />
@@ -505,9 +506,34 @@ const Navbar1 = ({
                       >
                         {user ? (
                           <div className="flex flex-col gap-3">
+                            {mobileView === 'notifications' ? (
+                              <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
+                                <button onClick={() => setMobileView('main')} className="flex items-center gap-2 px-2 py-2 text-sm font-bold text-slate-400 hover:text-white transition-all">
+                                  <ChevronLeft className="size-4" />
+                                  Back
+                                </button>
+                                <div className="mt-2 space-y-2">
+                                  <div className="bg-slate-900/50 rounded-xl p-4 border border-slate-800/50">
+                                    <p className="text-xs font-bold text-[#ffae1f] mb-1">{welcomeTitle}</p>
+                                    <p className="text-[11px] text-slate-400">{welcomeMessage}</p>
+                                    <p className="text-[10px] text-slate-600 mt-2">2 hours ago</p>
+                                  </div>
+                                  <div className="bg-slate-900/50 rounded-xl p-4 border border-slate-800/50">
+                                    <p className="text-xs font-bold text-white mb-1">Profile Updated</p>
+                                    <p className="text-[11px] text-slate-400">Your profile information has been updated successfully.</p>
+                                    <p className="text-[10px] text-slate-600 mt-2">1 day ago</p>
+                                  </div>
+                                  <div className="bg-slate-900/50 rounded-xl p-4 border border-slate-800/50">
+                                    <p className="text-xs font-bold text-white mb-1">New Opportunity</p>
+                                    <p className="text-[11px] text-slate-400">Check out the latest investment opportunities in the community.</p>
+                                    <p className="text-[10px] text-slate-600 mt-2">3 days ago</p>
+                                  </div>
+                                </div>
+                              </div>
+                            ) : (
                             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
                               <div className="flex items-center gap-4 mb-4 pb-4 border-b border-slate-800/50">
-                                <div className="h-12 w-12 bg-slate-800 border border-slate-700 rounded-full flex items-center justify-center text-white font-bold text-lg overflow-hidden">
+                                <div className="h-12 w-12 bg-slate-800 border border-slate-700 rounded-full flex items-center justify-center text-white font-bold text-lg overflow-hidden relative">
                                   {profile?.avatar_url ? (
                                     <img src={profile.avatar_url} alt="" className="h-full w-full object-cover" />
                                   ) : (
@@ -523,15 +549,34 @@ const Navbar1 = ({
                                   </p>
                                 </div>
                               </div>
-                              <Button 
-                                variant="outline" 
-                                size="lg" 
-                                className="h-12 w-full font-bold rounded-xl border-slate-800 text-red-400 hover:bg-red-500/10 hover:border-red-500/20" 
-                            onClick={() => setIsSignOutOpen(true)}
-                              >
-                                Sign Out
-                              </Button>
+                              <div className="space-y-2">
+                                <SheetClose asChild>
+                                  <button onClick={openEditProfile} className="w-full flex items-center gap-3 px-4 py-3 text-sm font-bold text-slate-300 hover:bg-slate-800 rounded-xl transition-all">
+                                    <User className="size-4" />
+                                    Edit Profile
+                                  </button>
+                                </SheetClose>
+                                <button onClick={() => { setMobileView('notifications'); setNotificationCount(0); localStorage.setItem('lastViewedNotifications', new Date().toISOString()); }} className="w-full flex items-center gap-3 px-4 py-3 text-sm font-bold text-slate-300 hover:bg-slate-800 rounded-xl transition-all">
+                                  <div className="relative">
+                                    <Bell className="size-4" />
+                                    {notificationCount > 0 && (
+                                      <span className="absolute -top-2 -right-2 h-4 min-w-[14px] bg-red-500 rounded-full flex items-center justify-center text-[8px] font-bold text-white px-1">{notificationCount}</span>
+                                    )}
+                                  </div>
+                                  <div className="flex items-center justify-between w-full">
+                                    <span>Notifications</span>
+                                    {notificationCount > 0 && (
+                                    <span className="bg-[#ffae1f] text-[10px] font-bold text-black px-1.5 py-0.5 rounded-full">{notificationCount}</span>
+                                    )}
+                                  </div>
+                                </button>
+                                <button onClick={() => setIsSignOutOpen(true)} className="w-full flex items-center gap-3 px-4 py-3 text-sm font-bold text-red-400 hover:bg-red-500/10 rounded-xl transition-all">
+                                  <LogOut className="size-4" />
+                                  Sign Out Account
+                                </button>
+                              </div>
                             </div>
+                            )}
                           </div>
                         ) : (
                           <SheetClose asChild>
