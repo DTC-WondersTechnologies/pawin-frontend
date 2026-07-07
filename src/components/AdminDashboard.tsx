@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { api } from '../services/api';
 import Animated from './Animated';
 import { 
@@ -13,7 +13,7 @@ import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 
 const AdminDashboard: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'applications' | 'messages' | 'users' | 'logs' | 'settings' | 'media' | 'events' | 'current_trajectory' | 'community_reviews' | 'programs' | 'notifications'>('applications');
+  const [activeTab, setActiveTab] = useState<'applications' | 'messages' | 'users' | 'logs' | 'settings' | 'media' | 'events' | 'current_trajectory' | 'community_reviews' | 'programs' | 'notifications' | 'legal'>('applications');
   const [applications, setApplications] = useState<any[]>([]);
   const [messages, setMessages] = useState<any[]>([]);
   const [users, setUsers] = useState<any[]>([]);
@@ -328,6 +328,14 @@ const AdminDashboard: React.FC = () => {
             <span className="font-semibold text-sm">Notifications</span>
           </button>
 
+          <button 
+            onClick={() => setActiveTab('legal')}
+            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all group ${activeTab === 'legal' ? 'bg-slate-800/80 text-white border border-slate-700' : 'hover:bg-slate-800/50 text-slate-400 hover:text-white'}`}
+          >
+            <ShieldCheck className={`size-5 ${activeTab === 'legal' ? 'text-[#ffae1f]' : 'text-slate-500 group-hover:text-slate-300'}`} />
+            <span className="font-semibold text-sm">Legal</span>
+          </button>
+
           <div className="pt-8">
             <p className="text-[10px] font-bold uppercase tracking-widest text-slate-600 px-4 mb-4">Security</p>
             <button 
@@ -489,6 +497,7 @@ const AdminDashboard: React.FC = () => {
                  activeTab === 'community_reviews' ? <Star className="size-5 text-amber-400" /> :
                  activeTab === 'programs' ? <BookOpen className="size-5 text-blue-400" /> :
                  activeTab === 'notifications' ? <Bell className="size-5 text-pink-400" /> :
+                 activeTab === 'legal' ? <ShieldCheck className="size-5 text-[#ffae1f]" /> :
                  <Settings className="size-5 text-[#ffae1f]" />}
               </div>
               <div>
@@ -502,6 +511,7 @@ const AdminDashboard: React.FC = () => {
                    activeTab === 'community_reviews' ? 'Community Reviews' :
                    activeTab === 'programs' ? 'Programs' :
                    activeTab === 'notifications' ? 'Notifications' :
+                   activeTab === 'legal' ? 'Legal Documents' :
                    activeTab === 'media' ? 'Media Center' : 'Platform Settings'}
                 </h1>
                 <p className="text-xs text-slate-500 font-medium">
@@ -514,6 +524,7 @@ const AdminDashboard: React.FC = () => {
                    activeTab === 'community_reviews' ? 'Moderate testimonials and community feedback' :
                    activeTab === 'programs' ? 'Manage PAWIN programs and initiatives' :
                    activeTab === 'notifications' ? 'Send broadcast notifications to all users' :
+                   activeTab === 'legal' ? 'Manage privacy policy and terms of service' :
                    activeTab === 'media' ? 'Manage homepage video and images' : 'Configure platform-wide administrative controls'}
                 </p>
               </div>            </Animated>
@@ -1387,6 +1398,11 @@ const AdminDashboard: React.FC = () => {
                 <NotificationsPanel />
               )}
 
+              {/* Legal Tab */}
+              {activeTab === 'legal' && (
+                <LegalPanel siteContent={siteContent} updateSiteContent={updateSiteContent} deleteSiteContent={deleteSiteContent} />
+              )}
+
               {/* Settings Tab */}
               {activeTab === 'settings' && (
                 <div className="grid gap-6 max-w-4xl">
@@ -1570,6 +1586,238 @@ const NotificationsPanel = () => {
             ))}
           </div>
         )}
+      </div>
+    </div>
+  );
+};
+
+const privacyPolicyTemplate = `<h2>1. Introduction</h2>
+<p>Welcome to PAWIN PLC. We respect your privacy and are committed to protecting your personal data. This privacy policy will inform you about how we look after your personal data when you visit our website and tell you about your privacy rights and how the law protects you.</p>
+
+<h2>2. The Data We Collect</h2>
+<p>We may collect, use, store and transfer different kinds of personal data about you which we have grouped together as follows:</p>
+<ul>
+<li>Identity Data (name, username or similar identifier)</li>
+<li>Contact Data (email address and telephone numbers)</li>
+<li>Technical Data (IP address, browser type and version, time zone setting and location)</li>
+<li>Usage Data (information about how you use our website)</li>
+</ul>
+
+<h2>3. How We Use Your Data</h2>
+<p>We will only use your personal data when the law allows us to. Most commonly, we will use your personal data in the following circumstances:</p>
+<ul>
+<li>To register you as a new member or partner.</li>
+<li>To manage our relationship with you.</li>
+<li>To improve our website, services, and marketing.</li>
+<li>To comply with a legal or regulatory obligation.</li>
+</ul>
+
+<h2>4. Data Security</h2>
+<p>We have put in place appropriate security measures to prevent your personal data from being accidentally lost, used or accessed in an unauthorized way, altered or disclosed.</p>
+
+<h2>5. Contact Us</h2>
+<p>If you have any questions about this privacy policy or our privacy practices, please contact us at: <a href="mailto:privacy@pawin.co.tz">privacy@pawin.co.tz</a></p>`;
+
+const termsOfServiceTemplate = `<h2>1. Acceptance of Terms</h2>
+<p>By accessing and using PAWIN PLC's platforms, services, and websites, you agree to comply with and be bound by the following terms and conditions. If you do not agree, please do not use our services.</p>
+
+<h2>2. Use of Our Services</h2>
+<p>You agree not to misuse our services. For example, do not interfere with our services or try to access them using a method other than the interface and instructions that we provide.</p>
+
+<h2>3. Intellectual Property</h2>
+<p>All content on our website and platforms, including graphics, text, logos, and software, is the property of PAWIN PLC or its content suppliers and is protected by international copyright laws.</p>
+
+<h2>4. Limitation of Liability</h2>
+<p>PAWIN PLC shall not be liable for any direct, indirect, incidental, special or consequential damages resulting from the use or inability to use our services.</p>
+
+<h2>5. Modifications</h2>
+<p>We reserve the right to change these terms from time to time as we see fit and your continued use of the site will signify your acceptance of any adjustment to these terms.</p>
+
+<h2>6. Governing Law</h2>
+<p>These terms are governed by the laws of the United Republic of Tanzania and any disputes will be subject to the exclusive jurisdiction of the Tanzanian courts.</p>`;
+
+const CodeEditor = ({ value, onChange, onBlur }: { value: string, onChange: (val: string) => void, onBlur: () => void }) => {
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const lineNumbersRef = useRef<HTMLDivElement>(null);
+  const [activeLine, setActiveLine] = useState(1);
+  const lines = value.split('\n');
+
+  const handleScroll = () => {
+    if (textareaRef.current && lineNumbersRef.current) {
+      lineNumbersRef.current.scrollTop = textareaRef.current.scrollTop;
+    }
+  };
+
+  const handleKeyUp = () => {
+    if (textareaRef.current) {
+      const pos = textareaRef.current.selectionStart;
+      setActiveLine(value.substring(0, pos).split('\n').length);
+    }
+  };
+
+  const handleClick = () => {
+    if (textareaRef.current) {
+      const pos = textareaRef.current.selectionStart;
+      setActiveLine(value.substring(0, pos).split('\n').length);
+    }
+  };
+
+  const handleLineNumberClick = (line: number) => {
+    if (textareaRef.current) {
+      const lines = value.split('\n');
+      let offset = 0;
+      for (let i = 0; i < line - 1; i++) {
+        offset += lines[i].length + 1;
+      }
+      textareaRef.current.focus();
+      textareaRef.current.setSelectionRange(offset, offset);
+      setActiveLine(line);
+    }
+  };
+
+  return (
+    <div className="flex border border-slate-800 rounded-xl overflow-hidden bg-slate-950 flex-1">
+      <div ref={lineNumbersRef} className="select-none text-right font-mono overflow-y-auto scrollbar-none" style={{ paddingTop: '14px', paddingBottom: '14px', minWidth: `${Math.max(String(lines.length).length * 10 + 32, 44)}px` }}>
+        {lines.map((_, i) => (
+          <div
+            key={i}
+            onClick={() => handleLineNumberClick(i + 1)}
+            className={`text-xs leading-6 px-2 cursor-pointer transition-colors ${i + 1 === activeLine ? 'text-[#ffae1f] bg-amber-500/10' : 'text-slate-600 hover:text-slate-400'}`}
+          >
+            {i + 1}
+          </div>
+        ))}
+      </div>
+      <textarea
+        ref={textareaRef}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        onBlur={onBlur}
+        onScroll={handleScroll}
+        onKeyUp={handleKeyUp}
+        onClick={handleClick}
+        className="flex-1 bg-transparent p-4 text-sm text-slate-300 font-mono outline-none leading-6 border-l border-slate-800 resize-none"
+        spellCheck={false}
+        wrap="off"
+      />
+    </div>
+  );
+};
+
+const previewStyles = `
+  h2 { font-size: 1.5rem; font-weight: 700; color: #f8fafc; margin-top: 1.5rem; margin-bottom: 0.75rem; }
+  h3 { font-size: 1.25rem; font-weight: 600; color: #e2e8f0; margin-top: 1.25rem; margin-bottom: 0.5rem; }
+  p { color: #94a3b8; line-height: 1.75; margin-bottom: 0.75rem; font-size: 0.875rem; }
+  a { color: #ffae1f; text-decoration: underline; }
+  a:hover { color: #fbbf24; }
+  ul { list-style: disc; margin-left: 1.25rem; }
+  ol { list-style: decimal; margin-left: 1.25rem; }
+  li { color: #94a3b8; font-size: 0.875rem; line-height: 1.75; }
+  strong { color: #f8fafc; font-weight: 600; }
+  em { color: #cbd5e1; font-style: italic; }
+  code { background: #1e293b; color: #f472b6; padding: 0.125rem 0.375rem; border-radius: 0.25rem; font-size: 0.8125rem; font-family: 'JetBrains Mono', 'Fira Code', monospace; }
+  pre { background: #0f172a; border: 1px solid #1e293b; border-radius: 0.5rem; padding: 1rem; overflow-x: auto; margin-bottom: 1rem; }
+  pre code { background: none; padding: 0; color: #e2e8f0; }
+  blockquote { border-left: 3px solid #ffae1f; padding-left: 1rem; color: #94a3b8; font-style: italic; margin: 1rem 0; }
+  hr { border-color: #1e293b; margin: 1.5rem 0; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; }
+  th { color: #f8fafc; font-weight: 600; text-align: left; padding: 0.5rem 0.75rem; border-bottom: 2px solid #334155; }
+  td { color: #94a3b8; padding: 0.5rem 0.75rem; border-bottom: 1px solid #1e293b; }
+  img { max-width: 100%; border-radius: 0.5rem; margin: 1rem 0; }
+`;
+
+const formatDate = (d: string | null | undefined) => {
+  if (!d) return 'Not yet saved';
+  const date = new Date(d);
+  return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+};
+
+const PreviewBox = ({ html, updatedAt }: { html: string, updatedAt?: string | null }) => (
+  <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden flex-1 flex flex-col">
+    <div className="flex-1 p-6 overflow-y-auto" style={{ fontFamily: "'Inter', system-ui, sans-serif" }}>
+      <style>{previewStyles}</style>
+      <p className="text-xs text-slate-500 italic mb-6">Last Updated: {formatDate(updatedAt)}</p>
+      <div dangerouslySetInnerHTML={{ __html: html || '<p class="text-slate-600 italic">No content to preview</p>' }} />
+    </div>
+  </div>
+);
+
+const LegalPanel = ({ siteContent, updateSiteContent, deleteSiteContent }: { siteContent: any[], updateSiteContent: (id: string, value: string) => void, deleteSiteContent: (id: string) => void }) => {
+  const [privacyDraft, setPrivacyDraft] = useState(siteContent.find((d: any) => d.id === 'legal_privacy_policy')?.content_value || privacyPolicyTemplate);
+  const [termsDraft, setTermsDraft] = useState(siteContent.find((d: any) => d.id === 'legal_terms_of_service')?.content_value || termsOfServiceTemplate);
+  const privacyContent = siteContent.find((d: any) => d.id === 'legal_privacy_policy');
+  const termsContent = siteContent.find((d: any) => d.id === 'legal_terms_of_service');
+
+  useEffect(() => {
+    setPrivacyDraft(siteContent.find((d: any) => d.id === 'legal_privacy_policy')?.content_value || privacyPolicyTemplate);
+    setTermsDraft(siteContent.find((d: any) => d.id === 'legal_terms_of_service')?.content_value || termsOfServiceTemplate);
+  }, [siteContent]);
+
+  const privacyUpdated = privacyContent?.updated_at;
+  const termsUpdated = termsContent?.updated_at;
+
+  return (
+    <div className="grid gap-8 max-w-7xl">
+      {/* Privacy Policy */}
+      <div className="bg-[#0d1117] border border-slate-800 rounded-2xl p-6">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-lg font-bold text-white flex items-center gap-2">
+            <ShieldCheck className="size-5 text-[#ffae1f]" /> Privacy Policy
+          </h3>
+          {privacyContent && (
+            <button onClick={() => deleteSiteContent('legal_privacy_policy')} className="text-[11px] text-red-400 hover:text-red-300 font-bold flex items-center gap-1">
+              <Trash2 className="size-3" /> Reset to Default
+            </button>
+          )}
+        </div>
+        <div className="flex gap-4 items-stretch">
+          <div className="flex-1 flex flex-col min-h-[320px]">
+            <div className="flex items-center justify-between mb-2">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-600">Editor</div>
+              <span className="text-[10px] text-slate-500 italic">Last Updated: {formatDate(privacyUpdated)}</span>
+            </div>
+            <CodeEditor
+              value={privacyDraft}
+              onChange={setPrivacyDraft}
+              onBlur={() => { if (privacyDraft) updateSiteContent('legal_privacy_policy', privacyDraft); }}
+            />
+          </div>
+          <div className="flex-1 flex flex-col min-h-[320px]">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-slate-600 mb-2">Preview</div>
+            <PreviewBox html={privacyDraft} updatedAt={privacyUpdated} />
+          </div>
+        </div>
+      </div>
+
+      {/* Terms of Service */}
+      <div className="bg-[#0d1117] border border-slate-800 rounded-2xl p-6">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-lg font-bold text-white flex items-center gap-2">
+            <FileText className="size-5 text-[#ffae1f]" /> Terms of Service
+          </h3>
+          {termsContent && (
+            <button onClick={() => deleteSiteContent('legal_terms_of_service')} className="text-[11px] text-red-400 hover:text-red-300 font-bold flex items-center gap-1">
+              <Trash2 className="size-3" /> Reset to Default
+            </button>
+          )}
+        </div>
+        <div className="flex gap-4 items-stretch">
+          <div className="flex-1 flex flex-col min-h-[320px]">
+            <div className="flex items-center justify-between mb-2">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-600">Editor</div>
+              <span className="text-[10px] text-slate-500 italic">Last Updated: {formatDate(termsUpdated)}</span>
+            </div>
+            <CodeEditor
+              value={termsDraft}
+              onChange={setTermsDraft}
+              onBlur={() => { if (termsDraft) updateSiteContent('legal_terms_of_service', termsDraft); }}
+            />
+          </div>
+          <div className="flex-1 flex flex-col min-h-[320px]">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-slate-600 mb-2">Preview</div>
+            <PreviewBox html={termsDraft} updatedAt={termsUpdated} />
+          </div>
+        </div>
       </div>
     </div>
   );

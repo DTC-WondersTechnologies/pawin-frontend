@@ -1,32 +1,10 @@
 import React from 'react';
 import Animated from './Animated';
 import { api } from '../services/api';
-
-interface TestimonialCardProps {
-  quote: string;
-  avatar: string;
-  name: string;
-  role: string;
-}
-
-const TestimonialCard: React.FC<TestimonialCardProps> = ({ quote, avatar, name, role }) => {
-  return (
-    <div className="bg-accent/10 dark:bg-slate-800/40 p-8 rounded-xl border border-border h-full transition-all duration-300 hover:shadow-lg backdrop-blur-sm">
-      <p className="text-muted-foreground mb-6 italic leading-relaxed">"{quote}"</p>
-      <div className="flex items-center">
-        <img src={avatar} alt={name} className="w-12 h-12 rounded-full mr-4 border border-border" />
-        <div>
-          <p className="font-bold text-foreground">{name}</p>
-          <p className="text-sm font-semibold text-primary">{role}</p>
-        </div>
-      </div>
-    </div>
-  );
-};
+import { CircularTestimonials } from './ui/circular-testimonials';
 
 const Testimonials: React.FC = () => {
-  const [testimonials, setTestimonials] = React.useState<TestimonialCardProps[]>([]);
-  const [slideIndex, setSlideIndex] = React.useState(0);
+  const [testimonials, setTestimonials] = React.useState<{ quote: string; name: string; designation: string; src: string }[]>([]);
 
   React.useEffect(() => {
     const fetchReviews = async () => {
@@ -47,9 +25,9 @@ const Testimonials: React.FC = () => {
           const avatar = response.data.find((d: any) => d.id === `review_${num}_avatar`);
           return {
             name: name?.content_value || 'Reviewer',
-            role: role?.content_value || '',
+            designation: role?.content_value || '',
             quote: quote?.content_value || '',
-            avatar: avatar?.content_value || `https://picsum.photos/seed/review${num}/100/100`,
+            src: avatar?.content_value || `https://picsum.photos/seed/review${num}/400/400`,
           };
         });
         setTestimonials(result);
@@ -57,18 +35,6 @@ const Testimonials: React.FC = () => {
     };
     fetchReviews();
   }, []);
-
-  const totalSlides = Math.ceil(testimonials.length / 3);
-
-  React.useEffect(() => {
-    if (totalSlides < 2) return;
-    const interval = setInterval(() => {
-      setSlideIndex((prev) => (prev + 1) % totalSlides);
-    }, 5000);
-    return () => clearInterval(interval);
-  }, [totalSlides]);
-
-  const goToSlide = (i: number) => setSlideIndex(i);
 
   return testimonials.length > 0 ? (
     <section className="py-20 bg-slate-900">
@@ -80,28 +46,24 @@ const Testimonials: React.FC = () => {
           </p>
         </Animated>
 
-        <div className="relative max-w-6xl mx-auto">
-          <div className="overflow-hidden">
-            <div className="flex transition-transform duration-700 ease-in-out" style={{ transform: `translateX(-${slideIndex * 100}%)` }}>
-              {Array.from({ length: totalSlides }).map((_, pageIdx) => (
-                <div key={pageIdx} className="grid md:grid-cols-1 lg:grid-cols-3 gap-8 min-w-full">
-                  {testimonials.slice(pageIdx * 3, pageIdx * 3 + 3).map((item, i) => (
-                    <Animated key={item.name} delay={i * 100}>
-                      <TestimonialCard {...item} />
-                    </Animated>
-                  ))}
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {totalSlides > 1 && (
-            <div className="flex justify-center gap-2 mt-8">
-              {Array.from({ length: totalSlides }).map((_, i) => (
-                <button key={i} onClick={() => goToSlide(i)} className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${i === slideIndex ? 'bg-[#ffae1f] w-6' : 'bg-slate-600 hover:bg-slate-500'}`} />
-              ))}
-            </div>
-          )}
+        <div className="flex justify-center">
+          <CircularTestimonials
+            testimonials={testimonials}
+            autoplay={true}
+            colors={{
+              name: "#f7f7ff",
+              designation: "#94a3b8",
+              testimony: "#e2e8f0",
+              arrowBackground: "#1e293b",
+              arrowForeground: "#f1f1f7",
+              arrowHoverBackground: "#ffae1f",
+            }}
+            fontSizes={{
+              name: "28px",
+              designation: "18px",
+              quote: "18px",
+            }}
+          />
         </div>
       </div>
     </section>
