@@ -122,6 +122,7 @@ const Navbar1 = ({
 
   const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
   const [notificationCount, setNotificationCount] = useState(0);
+  const [notifications, setNotifications] = useState<any[]>([]);
   const [welcomeTitle, setWelcomeTitle] = useState('Welcome to PAWIN!');
   const [welcomeMessage, setWelcomeMessage] = useState('Thank you for joining the movement. Stay tuned for updates.');
 
@@ -137,15 +138,50 @@ const Navbar1 = ({
         if (titleEntry?.content_value) setWelcomeTitle(titleEntry.content_value);
         if (msgEntry?.content_value) setWelcomeMessage(msgEntry.content_value);
       }
-      const lastViewed = localStorage.getItem('lastViewedNotifications');
       if (notifRes.data && Array.isArray(notifRes.data)) {
+        setNotifications(notifRes.data);
+        const lastViewed = localStorage.getItem('lastViewedNotifications');
         let count = notifRes.data.filter((n: any) => !lastViewed || new Date(n.created_at) > new Date(lastViewed)).length;
-        if (!lastViewed) count += 1; // unread welcome notification
+        if (!lastViewed) count += 1;
         setNotificationCount(count);
       }
     };
+
     fetchAuto();
+
+    const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8000/api';
+    const SSE_BASE = API_BASE.replace('/api', '');
+    const es = new EventSource(`${SSE_BASE}/api/notifications/stream`);
+    es.onmessage = (event) => {
+      try {
+        const data = JSON.parse(event.data);
+        setNotifications(prev => [data, ...prev]);
+        const lastViewed = localStorage.getItem('lastViewedNotifications');
+        if (!lastViewed || new Date(data.created_at) > new Date(lastViewed)) {
+          setNotificationCount(prev => prev + 1);
+        }
+      } catch {}
+    };
+    es.onerror = () => {};
+
+    return () => es.close();
   }, []);
+
+  useEffect(() => {
+    if (isProfileOpen) {
+      const refresh = async () => {
+        const notifRes = await api.getNotifications();
+        if (notifRes.data && Array.isArray(notifRes.data)) {
+          setNotifications(notifRes.data);
+          const lastViewed = localStorage.getItem('lastViewedNotifications');
+          let count = notifRes.data.filter((n: any) => !lastViewed || new Date(n.created_at) > new Date(lastViewed)).length;
+          if (!lastViewed) count += 1;
+          setNotificationCount(count);
+        }
+      };
+      refresh();
+    }
+  }, [isProfileOpen]);
   const [editProfileLoading, setEditProfileLoading] = useState(false);
   const [editProfileData, setEditProfileData] = useState({
     full_name: '',
@@ -382,16 +418,16 @@ const Navbar1 = ({
                               <p className="text-[11px] text-slate-400">{welcomeMessage}</p>
                               <p className="text-[10px] text-slate-600 mt-2">2 hours ago</p>
                             </div>
-                            <div className="bg-slate-900/50 rounded-xl p-4 border border-slate-800/50">
-                              <p className="text-xs font-bold text-white mb-1">Profile Updated</p>
-                              <p className="text-[11px] text-slate-400">Your profile information has been updated successfully.</p>
-                              <p className="text-[10px] text-slate-600 mt-2">1 day ago</p>
-                            </div>
-                            <div className="bg-slate-900/50 rounded-xl p-4 border border-slate-800/50">
-                              <p className="text-xs font-bold text-white mb-1">New Opportunity</p>
-                              <p className="text-[11px] text-slate-400">Check out the latest investment opportunities in the community.</p>
-                              <p className="text-[10px] text-slate-600 mt-2">3 days ago</p>
-                            </div>
+                            {notifications.map((n) => (
+                              <div key={n.id} className="bg-slate-900/50 rounded-xl p-4 border border-slate-800/50">
+                                <p className="text-xs font-bold text-white mb-1">{n.title}</p>
+                                <p className="text-[11px] text-slate-400">{n.message}</p>
+                                <p className="text-[10px] text-slate-600 mt-2">{new Date(n.created_at).toLocaleString()}</p>
+                              </div>
+                            ))}
+                            {notifications.length === 0 && (
+                              <p className="text-[11px] text-slate-500 text-center py-4">No new notifications</p>
+                            )}
                           </div>
                         </div>
                         )}
@@ -518,16 +554,16 @@ const Navbar1 = ({
                                     <p className="text-[11px] text-slate-400">{welcomeMessage}</p>
                                     <p className="text-[10px] text-slate-600 mt-2">2 hours ago</p>
                                   </div>
-                                  <div className="bg-slate-900/50 rounded-xl p-4 border border-slate-800/50">
-                                    <p className="text-xs font-bold text-white mb-1">Profile Updated</p>
-                                    <p className="text-[11px] text-slate-400">Your profile information has been updated successfully.</p>
-                                    <p className="text-[10px] text-slate-600 mt-2">1 day ago</p>
-                                  </div>
-                                  <div className="bg-slate-900/50 rounded-xl p-4 border border-slate-800/50">
-                                    <p className="text-xs font-bold text-white mb-1">New Opportunity</p>
-                                    <p className="text-[11px] text-slate-400">Check out the latest investment opportunities in the community.</p>
-                                    <p className="text-[10px] text-slate-600 mt-2">3 days ago</p>
-                                  </div>
+                                  {notifications.map((n) => (
+                                    <div key={n.id} className="bg-slate-900/50 rounded-xl p-4 border border-slate-800/50">
+                                      <p className="text-xs font-bold text-white mb-1">{n.title}</p>
+                                      <p className="text-[11px] text-slate-400">{n.message}</p>
+                                      <p className="text-[10px] text-slate-600 mt-2">{new Date(n.created_at).toLocaleString()}</p>
+                                    </div>
+                                  ))}
+                                  {notifications.length === 0 && (
+                                    <p className="text-[11px] text-slate-500 text-center py-4">No new notifications</p>
+                                  )}
                                 </div>
                               </div>
                             ) : (
