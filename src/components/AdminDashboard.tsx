@@ -33,6 +33,7 @@ const AdminDashboard: React.FC = () => {
   const [heroPreview, setHeroPreview] = useState(false);
   const [heroPreviewIndex, setHeroPreviewIndex] = useState(0);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
+  const [confirmRemove, setConfirmRemove] = useState<{ type: string; num: number } | null>(null);
   const showToast = (message: string, type: 'success' | 'error' = 'success') => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3000);
@@ -237,6 +238,26 @@ const AdminDashboard: React.FC = () => {
       {toast && (
         <div className={`fixed top-4 right-4 z-50 px-5 py-3 rounded-xl shadow-2xl text-sm font-bold transition-all animate-in ${toast.type === 'error' ? 'bg-red-600 text-white' : 'bg-emerald-500 text-white'}`}>
           {toast.message}
+        </div>
+      )}
+      {confirmRemove && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70" onClick={() => setConfirmRemove(null)}>
+          <div className="bg-[#0d1117] border border-slate-800 rounded-2xl p-8 max-w-sm w-full mx-4 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <p className="text-white font-bold text-lg mb-6">Remove this media?</p>
+            <div className="flex gap-3 justify-end">
+              <button onClick={() => setConfirmRemove(null)} className="px-5 py-2.5 rounded-xl text-sm font-bold text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 transition-all">Cancel</button>
+              <button onClick={async () => {
+                const { type, num } = confirmRemove;
+                setConfirmRemove(null);
+                if (type === 'team_member') {
+                  for (const key of ['name', 'role', 'bio', 'avatar', 'linkedin', 'x', 'instagram']) {
+                    await api.deleteMedia(`team_member_${num}_${key}`);
+                  }
+                }
+                fetchData();
+              }} className="px-5 py-2.5 rounded-xl text-sm font-bold bg-red-600 hover:bg-red-500 text-white transition-all">Remove</button>
+            </div>
+          </div>
         </div>
       )}
       {/* Mobile overlay */}
@@ -525,7 +546,7 @@ const AdminDashboard: React.FC = () => {
                    activeTab === 'programs' ? 'Manage PAWIN programs and initiatives' :
                    activeTab === 'notifications' ? 'Send broadcast notifications to all users' :
                    activeTab === 'legal' ? 'Manage privacy policy and terms of service' :
-                   activeTab === 'media' ? 'Manage homepage video and images' : 'Configure platform-wide administrative controls'}
+                    activeTab === 'media' ? 'Manage media content' : 'Configure platform-wide administrative controls'}
                 </p>
               </div>            </Animated>
             
@@ -1132,6 +1153,167 @@ const AdminDashboard: React.FC = () => {
                         </button>
                       </form>
                     </div>
+                  </div>
+                  {/* Team Members */}
+                  <div className="bg-[#0d1117] border border-slate-800 rounded-2xl p-8">
+                    <div className="flex items-center justify-between mb-6">
+                      <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                        <Users className="size-5 text-emerald-400" /> Our Dedicated Team
+                      </h3>
+                      <button onClick={() => {
+                        const existing = siteContent.filter((d: any) => d.id?.startsWith('team_member_') && d.id.endsWith('_name'));
+                        const nextNum = existing.length + 1;
+                        updateSiteContent(`team_member_${nextNum}_name`, 'New Member');
+                        updateSiteContent(`team_member_${nextNum}_role`, 'Role');
+                        updateSiteContent(`team_member_${nextNum}_bio`, 'Bio');
+                      }} className="text-[11px] bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5">
+                        <Plus className="size-3.5" /> Add Member
+                      </button>
+                    </div>
+
+                    {/* Group Photo */}
+                    <div className="mb-8 p-5 bg-slate-900/50 rounded-xl border border-slate-800">
+                      <div className="flex items-center justify-between mb-3">
+                        <label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Group Photo</label>
+                        {(() => {
+                          const gp = siteContent.find((d: any) => d.id === 'team_group_photo');
+                          return gp?.content_value ? (
+                            <div className="flex items-center gap-3">
+                              <img src={gp.content_value} alt="team group" className="h-12 rounded-lg object-cover border border-slate-700" />
+                              <span className="text-[10px] text-slate-500">✓</span>
+                              <button onClick={() => deleteSiteContent('team_group_photo')} className="text-[10px] text-red-400 hover:text-red-300 font-bold">Remove</button>
+                            </div>
+                          ) : null;
+                        })()}
+                      </div>
+                      <div className="flex gap-2 items-center">
+                        <input id="team_group_photo_file" type="file" accept="image/*" className="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-amber-500/50" />
+                        <button onClick={async () => {
+                          const fileInput = document.getElementById('team_group_photo_file') as HTMLInputElement;
+                          if (fileInput.files && fileInput.files.length > 0) {
+                            setUploading('team_group_photo');
+                            const uploadResp = await api.uploadFile(fileInput.files[0]);
+                            if (uploadResp.error) { showToast(uploadResp.error, 'error'); setUploading(null); return; }
+                            updateSiteContent('team_group_photo', uploadResp.data.url);
+                            setUploading(null);
+                          } else {
+                            showToast('Please select an image', 'error');
+                          }
+                        }} disabled={uploading !== null} className="bg-amber-500 text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-amber-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1">
+                          {uploading === 'team_group_photo' ? <><Loader2 className="size-3 animate-spin" /> Upload</> : 'Upload Photo'}
+                        </button>
+                      </div>
+                    </div>
+
+                    {(() => {
+                      const memberIds = new Set<number>();
+                      siteContent.forEach((d: any) => {
+                        const match = d.id?.match(/^team_member_(\d+)_/);
+                        if (match) memberIds.add(parseInt(match[1]));
+                      });
+                      const sortedIds = [...memberIds].sort((a, b) => a - b);
+                      if (sortedIds.length === 0) {
+                        return (
+                          <div className="p-6 bg-slate-900/30 rounded-xl border border-dashed border-slate-700 text-center">
+                            <Users className="size-8 text-slate-700 mx-auto mb-2" />
+                            <p className="text-slate-600 text-sm">No team members yet. Click "Add Member" to create one.</p>
+                          </div>
+                        );
+                      }
+                      return (
+                        <div className="space-y-4">
+                          {sortedIds.map((num) => {
+                            const name = siteContent.find((d: any) => d.id === `team_member_${num}_name`);
+                            const role = siteContent.find((d: any) => d.id === `team_member_${num}_role`);
+                            const bio = siteContent.find((d: any) => d.id === `team_member_${num}_bio`);
+                            const avatar = siteContent.find((d: any) => d.id === `team_member_${num}_avatar`);
+                            const linkedin = siteContent.find((d: any) => d.id === `team_member_${num}_linkedin`);
+                            const x = siteContent.find((d: any) => d.id === `team_member_${num}_x`);
+                            const instagram = siteContent.find((d: any) => d.id === `team_member_${num}_instagram`);
+                            return (
+                              <div key={num} className="bg-slate-900/50 p-5 rounded-xl border border-slate-800">
+                                <div className="flex items-center justify-between mb-3">
+                                  <label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Member #{num}</label>
+                                  <button onClick={() => setConfirmRemove({ type: 'team_member', num })} className="text-[10px] text-red-400 hover:text-red-300 font-bold flex items-center gap-1">
+                                    <Trash2 className="size-3" /> Remove
+                                  </button>
+                                </div>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
+                                  <input
+                                    type="text"
+                                    placeholder="Full Name"
+                                    defaultValue={name?.content_value || ''}
+                                    className="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-amber-500/50"
+                                    onBlur={(e) => { if (e.target.value) updateSiteContent(`team_member_${num}_name`, e.target.value); }}
+                                  />
+                                  <input
+                                    type="text"
+                                    placeholder="Role (e.g. Founder & CEO)"
+                                    defaultValue={role?.content_value || ''}
+                                    className="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-amber-500/50"
+                                    onBlur={(e) => { if (e.target.value) updateSiteContent(`team_member_${num}_role`, e.target.value); }}
+                                  />
+                                </div>
+                                <textarea
+                                  rows={3}
+                                  placeholder="Short bio"
+                                  defaultValue={bio?.content_value || ''}
+                                  className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-amber-500/50 mb-3"
+                                  onBlur={(e) => { if (e.target.value) updateSiteContent(`team_member_${num}_bio`, e.target.value); }}
+                                />
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
+                                  <input
+                                    type="url"
+                                    placeholder="LinkedIn URL"
+                                    defaultValue={linkedin?.content_value || ''}
+                                    className="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-amber-500/50"
+                                    onBlur={(e) => { if (e.target.value) updateSiteContent(`team_member_${num}_linkedin`, e.target.value); }}
+                                  />
+                                  <input
+                                    type="url"
+                                    placeholder="X / Twitter URL"
+                                    defaultValue={x?.content_value || ''}
+                                    className="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-amber-500/50"
+                                    onBlur={(e) => { if (e.target.value) updateSiteContent(`team_member_${num}_x`, e.target.value); }}
+                                  />
+                                  <input
+                                    type="url"
+                                    placeholder="Instagram URL"
+                                    defaultValue={instagram?.content_value || ''}
+                                    className="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-amber-500/50"
+                                    onBlur={(e) => { if (e.target.value) updateSiteContent(`team_member_${num}_instagram`, e.target.value); }}
+                                  />
+                                </div>
+                                <div className="flex gap-2 items-center">
+                                  <input id={`team_member_${num}_file`} type="file" accept="image/*" className="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-amber-500/50" />
+                                  <button onClick={async () => {
+                                    const fileInput = document.getElementById(`team_member_${num}_file`) as HTMLInputElement;
+                                    if (fileInput.files && fileInput.files.length > 0) {
+                                      const key = `team_member_img_${num}`;
+                                      setUploading(key);
+                                      const uploadResp = await api.uploadFile(fileInput.files[0]);
+                                      if (uploadResp.error) { showToast(uploadResp.error, 'error'); setUploading(key); return; }
+                                      updateSiteContent(`team_member_${num}_avatar`, uploadResp.data.url);
+                                      setUploading(null);
+                                    } else {
+                                      showToast('Please select an image', 'error');
+                                    }
+                                  }} disabled={uploading !== null} className="bg-amber-500 text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-amber-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1">
+                                    {uploading === `team_member_img_${num}` ? <><Loader2 className="size-3 animate-spin" /> Upload</> : 'Upload Avatar'}
+                                  </button>
+                                  {avatar?.content_value && (
+                                    <div className="flex items-center gap-2 ml-2">
+                                      <img src={avatar.content_value} alt="avatar" className="w-8 h-8 rounded-full object-cover border border-slate-700" />
+                                      <span className="text-[10px] text-slate-500">✓</span>
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      );
+                    })()}
                   </div>
                 </div>
               )}

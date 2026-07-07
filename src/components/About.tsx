@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { TargetIcon, EyeIcon, HeartIcon, LinkedInIcon, XIcon, InstagramIcon } from './icons';
 import Animated from './Animated';
+import { api } from '../services/api';
 
 interface TeamMember {
   avatar: string;
@@ -15,8 +16,7 @@ interface TeamMember {
   }
 }
 
-
-const teamMembers: TeamMember[] = [
+const defaultMembers: TeamMember[] = [
     {
         avatar: "ceo.jpeg",
         name: "Christopher Sinkamba",
@@ -279,6 +279,42 @@ const ValueCard: React.FC<{ icon: React.ReactNode; title: string; children: Reac
 
 const About: React.FC = () => {
   const [selectedMember, setSelectedMember] = useState<TeamMember | null>(null);
+  const [teamMembers, setTeamMembers] = useState<TeamMember[]>(defaultMembers);
+  const [groupPhoto, setGroupPhoto] = useState('about_image.jpeg');
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const response = await api.getMedia();
+        if (response.data) {
+          const gp = response.data.find((d: any) => d.id === 'team_group_photo');
+          if (gp?.content_value) setGroupPhoto(gp.content_value);
+
+          const memberIds = new Set<number>();
+          response.data.forEach((d: any) => {
+            const match = d.id?.match(/^team_member_(\d+)_/);
+            if (match) memberIds.add(parseInt(match[1]));
+          });
+          const sortedIds = [...memberIds].sort((a, b) => a - b);
+          const members: TeamMember[] = sortedIds.map((num) => {
+            const findVal = (suffix: string) => response.data.find((d: any) => d.id === `team_member_${num}_${suffix}`)?.content_value || '';
+            return {
+              name: findVal('name'),
+              role: findVal('role'),
+              bio: findVal('bio'),
+              avatar: findVal('avatar') || 'ceo.jpeg',
+              socials: {
+                linkedin: findVal('linkedin') || '#',
+                x: findVal('x') || '#',
+                instagram: findVal('instagram') || '#',
+              }
+            };
+          });
+          if (members.length > 0) setTeamMembers(members);
+        }
+      } catch {}
+    })();
+  }, []);
 
   const openModal = (member: TeamMember) => {
     setSelectedMember(member);
@@ -403,7 +439,7 @@ const About: React.FC = () => {
             viewport={{ once: true }}
           >
             <img 
-              src="about_image.jpeg" 
+              src={groupPhoto}
               alt="The PAWIN Team at our Headquarters" 
               className="w-full h-full object-cover object-top"
             />
