@@ -113,6 +113,7 @@ const Navbar1 = ({
   }, [lastScrollY]);
 
   const handleSignOut = async () => {
+    setIsSignOutOpen(false);
     await api.logout();
     setCurrentPage('home');
   };
