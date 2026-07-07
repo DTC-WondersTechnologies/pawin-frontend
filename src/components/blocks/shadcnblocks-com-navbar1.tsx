@@ -162,7 +162,6 @@ const Navbar1 = ({
         }
       } catch {}
     };
-    es.onerror = () => {};
 
     return () => es.close();
   }, []);
