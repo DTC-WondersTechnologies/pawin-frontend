@@ -124,6 +124,9 @@ const Navbar1 = ({
   const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
   const [notificationCount, setNotificationCount] = useState(0);
   const [notifications, setNotifications] = useState<any[]>([]);
+  const [applicationStatus, setApplicationStatus] = useState<any>(null);
+  const userEmailRef = useRef(user?.email || '');
+  userEmailRef.current = user?.email || '';
   const [welcomeTitle, setWelcomeTitle] = useState('Welcome to PAWIN!');
   const [welcomeMessage, setWelcomeMessage] = useState('Thank you for joining the movement. Stay tuned for updates.');
 
@@ -156,6 +159,12 @@ const Navbar1 = ({
     es.onmessage = (event) => {
       try {
         const data = JSON.parse(event.data);
+        if (data.type === 'application_status') {
+          if (userEmailRef.current && data.email === userEmailRef.current) {
+            setApplicationStatus(data);
+          }
+          return;
+        }
         setNotifications(prev => [data, ...prev]);
         const lastViewed = localStorage.getItem('lastViewedNotifications');
         if (!lastViewed || new Date(data.created_at) > new Date(lastViewed)) {
@@ -166,6 +175,19 @@ const Navbar1 = ({
 
     return () => es.close();
   }, []);
+
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    const load = async () => {
+      const res = await api.getMyApplication();
+      if (!cancelled && res.data && res.data.length > 0) {
+        setApplicationStatus(res.data[res.data.length - 1]);
+      }
+    };
+    load();
+    return () => { cancelled = true; };
+  }, [user?.email]);
 
   useEffect(() => {
     if (isProfileOpen) {
@@ -361,6 +383,15 @@ const Navbar1 = ({
                               <span className="inline-block mt-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#ffae1f]/10 text-[#ffae1f]">
                                 {user.role || 'member'}
                               </span>
+                              {applicationStatus && (
+                                <span className={`inline-block ml-1.5 mt-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                                  applicationStatus.status === 'approved' ? 'bg-emerald-500/10 text-emerald-400' :
+                                  applicationStatus.status === 'rejected' ? 'bg-red-500/10 text-red-400' :
+                                  'bg-amber-500/10 text-amber-400'
+                                }`}>
+                                  {applicationStatus.interest_type} · {applicationStatus.status}
+                                </span>
+                              )}
                             </div>
                           </div>
                         </div>

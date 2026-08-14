@@ -115,6 +115,7 @@ class ApiClient {
       body: JSON.stringify(data),
     });
   }
+  async getMyApplication() { return this.request<any[]>('/applications/me'); }
 
   async getApplications() {
     return this.request<any[]>('/applications');
