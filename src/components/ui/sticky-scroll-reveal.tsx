@@ -67,7 +67,7 @@ export const StickyScroll = ({
       <div
         style={{ background: backgroundGradient }}
         className={cn(
-          "block lg:hidden h-[250px] w-full rounded-2xl bg-white sticky top-[100px] z-20 overflow-hidden shadow-xl transition-all duration-500 border border-slate-800",
+          "block lg:hidden h-[220px] w-full rounded-2xl bg-white sticky top-[64px] z-20 overflow-hidden shadow-xl transition-all duration-500 border border-slate-800",
           contentClassName
         )}
       >
@@ -85,7 +85,7 @@ export const StickyScroll = ({
       <div className="div relative flex items-start px-4 z-10">
         <div className="max-w-2xl">
           {content.map((item, index) => (
-            <div key={item.title + index} className="my-40 lg:my-60 first:mt-20 lg:first:mt-0 last:mb-60">
+            <div key={item.title + index} className="my-16 lg:my-60 first:mt-12 lg:first:mt-0 last:mb-24 lg:last:mb-60">
               <motion.h2
                 initial={{
                   opacity: 0,

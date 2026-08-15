@@ -53,7 +53,6 @@
   --radius: 1rem;
   --accent: oklch(0.89 0 0);
   --destructive-foreground: oklch(0.985 0 0);
-  
   --hu-font-geist: var(--font-geist);
   --hu-font-jetbrains: var(--font-jetbrains-mono);
   --card-radius: 1rem;
@@ -108,8 +107,7 @@
   .custom-scrollbar {
     scrollbar-width: thin;
     scrollbar-color: #334155 transparent;
-  }
-  .custom-scrollbar::-webkit-scrollbar {
+  }  .custom-scrollbar::-webkit-scrollbar {
     width: 6px;
   }
   .custom-scrollbar::-webkit-scrollbar-track {
@@ -122,4 +120,9 @@
   .custom-scrollbar::-webkit-scrollbar-thumb:hover {
     background: #475569;
   }
+}
+
+html,
+body {
+  overflow-x: clip;
 }

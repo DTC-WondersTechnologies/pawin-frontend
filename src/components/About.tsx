@@ -272,7 +272,7 @@ const ValueCard: React.FC<{ icon: React.ReactNode; title: string; children: Reac
         {icon}
       </div>
       <h3 className="text-base md:text-xl font-bold text-white mb-2 md:mb-3">{title}</h3>
-      <p className="text-slate-400 leading-relaxed text-[11px] md:text-base line-clamp-4 md:line-clamp-none">{children}</p>
+      <p className="text-slate-400 leading-relaxed text-xs md:text-base line-clamp-4 md:line-clamp-none">{children}</p>
     </div>
   )
 }

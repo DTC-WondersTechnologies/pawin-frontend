@@ -492,18 +492,18 @@ export function AuthUI({ isSignInInitial = true, setCurrentPage }: AuthUIProps) 
   };
 
   return (
-    <div className="w-full min-h-screen h-screen flex items-center justify-center bg-slate-900 text-slate-300 overflow-hidden relative">
+    <div className="w-full min-h-screen flex items-center justify-center bg-slate-900 text-slate-300 overflow-x-hidden overflow-y-auto relative">
       <DottedSurface />
       <style>{`
         input[type="password"]::-ms-reveal,
         input[type="password"]::-ms-clear {
           display: none;
         }
-        body { overflow: hidden; }
+        input, textarea, select { font-size: 16px !important; }
       `}</style>
       
       {/* Centered Form Container */}
-      <div className="w-full max-w-lg p-8 md:p-12 relative z-50">
+      <div className="w-full max-w-lg p-8 md:p-12 relative z-50 py-16">
         <AuthFormContainer isSignIn={isSignIn} onToggle={toggleForm} setCurrentPage={setCurrentPage} />
       </div>
 

@@ -488,7 +488,7 @@ const Navbar1 = ({
             >
               <img
                 src="https://res.cloudinary.com/dtrxfs1zd/image/upload/v1779142033/pawin_assets/pawin_logo_png.png"
-                className="h-28 w-auto absolute top-1/2 -translate-y-1/2 left-0 max-w-none z-50"
+                className="h-12 w-auto max-w-[180px] object-contain"
                 alt="PAWIN Logo"
               />
             </button>
@@ -498,7 +498,7 @@ const Navbar1 = ({
                   <Menu className="size-5" />
                 </Button>
               </SheetTrigger>
-              <SheetContent side="right" className="bg-slate-950 border-slate-800 text-slate-100 p-0 overflow-hidden w-[300px] sm:w-[400px]">
+              <SheetContent side="right" className="bg-slate-950 border-slate-800 text-slate-100 p-0 overflow-hidden w-4/5 max-w-[400px]">
                 <div className="h-full flex flex-col relative">
                   {/* Decorative Background Elements */}
                   <div className="absolute inset-0 overflow-hidden pointer-events-none">

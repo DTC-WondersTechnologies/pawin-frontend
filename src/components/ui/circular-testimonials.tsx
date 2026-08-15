@@ -32,13 +32,14 @@ interface CircularTestimonialsProps {
 }
 
 function calculateGap(width: number) {
-  const minWidth = 1024;
-  const maxWidth = 1456;
-  const minGap = 60;
-  const maxGap = 86;
+  const minWidth = 640;
+  const maxWidth = 1024;
+  const minGap = 28;
+  const maxGap = 60;
   if (width <= minWidth) return minGap;
+  if (width >= 1456) return 86 + 0.06018 * (width - 1456);
   if (width >= maxWidth)
-    return Math.max(minGap, maxGap + 0.06018 * (width - maxWidth));
+    return maxGap + (86 - maxGap) * ((width - maxWidth) / (1456 - maxWidth));
   return minGap + (maxGap - minGap) * ((width - minWidth) / (maxWidth - minWidth));
 }
 
@@ -167,7 +168,7 @@ export const CircularTestimonials = ({
   };
 
   return (
-    <div className="w-full max-w-4xl p-8">
+    <div className="w-full max-w-4xl p-8 overflow-hidden">
       <div className="grid gap-20 md:grid-cols-2">
         <div className="relative w-full h-96" style={{ perspective: "1000px" }} ref={imageContainerRef}>
           {testimonials.map((testimonial, index) => (

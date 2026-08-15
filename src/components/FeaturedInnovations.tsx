@@ -16,11 +16,11 @@ const InnovationCard: React.FC<InnovationCardProps> = ({ image, category, title,
       <img src={image} alt={title} className="w-full h-48 md:h-80 object-cover group-hover:scale-110 transition-transform duration-700 ease-out" />
       <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-transparent"></div>
       <div className="absolute bottom-0 left-0 p-3 md:p-6 text-white w-full">
-        <span className={`text-[8px] md:text-sm font-semibold px-2 py-0.5 rounded-full ${categoryColor} inline-block mb-1 md:mb-2`}>
+        <span className={`text-[10px] md:text-sm font-semibold px-2 py-0.5 rounded-full ${categoryColor} inline-block mb-1 md:mb-2`}>
           {category}
         </span>
         <h3 className="text-sm md:text-2xl font-bold leading-tight line-clamp-2">{title}</h3>
-        <p className="text-slate-300 mt-1 text-[10px] md:text-base opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-all duration-500 max-h-40 md:max-h-0 md:group-hover:max-h-40 overflow-hidden leading-snug md:leading-relaxed line-clamp-3 md:line-clamp-none">
+        <p className="text-slate-300 mt-1 text-[11px] md:text-base opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-all duration-500 max-h-40 md:max-h-0 md:group-hover:max-h-40 overflow-hidden leading-snug md:leading-relaxed line-clamp-3 md:line-clamp-none">
           {description}
         </p>
       </div>
