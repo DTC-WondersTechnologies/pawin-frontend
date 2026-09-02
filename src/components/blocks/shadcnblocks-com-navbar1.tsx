@@ -206,6 +206,7 @@ const Navbar1 = ({
   }, [isProfileOpen]);
   const [editProfileLoading, setEditProfileLoading] = useState(false);
   const [editProfileData, setEditProfileData] = useState({
+    username: '',
     full_name: '',
     phone_number: '',
     bio: '',
@@ -216,6 +217,7 @@ const Navbar1 = ({
 
   const openEditProfile = () => {
     setEditProfileData({
+      username: user?.username || '',
       full_name: profile?.full_name || '',
       phone_number: profile?.phone_number || '',
       bio: profile?.bio || '',
@@ -230,13 +232,14 @@ const Navbar1 = ({
   useEffect(() => {
     if (!isEditProfileOpen) return;
     setEditProfileData({
+      username: user?.username || '',
       full_name: profile?.full_name || '',
       phone_number: profile?.phone_number || '',
       bio: profile?.bio || '',
       interest_area: profile?.interest_area || '',
       avatar_url: profile?.avatar_url || '',
     });
-  }, [profile, isEditProfileOpen]);
+  }, [profile, user, isEditProfileOpen]);
 
   const handleUploadAvatar = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -701,6 +704,10 @@ const Navbar1 = ({
                 <div>
                   <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Full Name</label>
                   <input type="text" value={editProfileData.full_name} onChange={e => setEditProfileData(p => ({...p, full_name: e.target.value}))} className="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-white outline-none focus:border-[#ffae1f]/50 text-sm" />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Username</label>
+                  <input type="text" value={editProfileData.username} onChange={e => setEditProfileData(p => ({...p, username: e.target.value}))} className="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-white outline-none focus:border-[#ffae1f]/50 text-sm" placeholder="@username" />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Phone Number</label>

@@ -221,6 +221,7 @@ function SignUpForm({ setCurrentPage }: { setCurrentPage: (page: string) => void
       email: formData.email,
       password: formData.password,
       full_name: formData.name,
+      username: formData.username,
       role: 'member'
     });
 
@@ -457,7 +458,7 @@ function AuthFormContainer({ isSignIn, onToggle, setCurrentPage }: { isSignIn: b
                   variant="outline" 
                   type="button" 
                   className="h-12 w-12 rounded-full border-slate-800 text-white p-0 hover:bg-slate-800 transition-all group shadow-lg shadow-black/20"
-                  onClick={() => console.log("Google Login")}
+                  onClick={() => { window.location.href = '/api/auth/google'; }}
               >
                   <img src="https://www.svgrepo.com/show/475656/google-color.svg" className="h-5 w-5 group-hover:scale-110 transition-transform" alt="" aria-hidden="true" />
               </Button>

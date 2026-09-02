@@ -108,6 +108,18 @@ class ApiClient {
     window.dispatchEvent(new CustomEvent('authChange'));
   }
 
+  setToken(token: string) {
+    this.token = token;
+    localStorage.setItem('auth_token', token);
+  }
+
+  async setPassword(password: string) {
+    return this.request('/auth/set-password', {
+      method: 'POST',
+      body: JSON.stringify({ password }),
+    });
+  }
+
   // Applications (Join Modal)
   async submitApplication(data: { full_name: string; email: string; interest_type: string; message?: string }) {
     return this.request('/applications', {
