@@ -2,21 +2,24 @@ import React from 'react';
 import Animated from './Animated';
 import CountUp from './ui/count-up';
 import { api } from '../services/api';
+import { TiltCard } from './ui/tilt-card';
 
 const StatCard: React.FC<{ value: string; label: string; delay?: number }> = ({ value, label, delay = 0 }) => (
   <Animated delay={delay} className="flex justify-center w-full">
-    <div className="flex flex-col items-center justify-center p-4 md:p-8 w-full min-h-[140px] md:min-h-[160px] bg-slate-800/40 border border-slate-700/50 rounded-xl backdrop-blur-md shadow-sm transition-all duration-300 hover:shadow-md hover:bg-slate-800/60">
-      <div className="text-3xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-[#ffae1f] to-[#fe4f51] mb-1 md:mb-2 tracking-tighter">
-        <CountUp 
-          from={0}
-          to={parseInt(value) || 0} 
-          duration={3}
-        />
+    <TiltCard effect="gravitate" className="w-full rounded-xl h-full">
+      <div className="flex flex-col items-center justify-center p-4 md:p-8 w-full min-h-[140px] md:min-h-[160px] bg-slate-800/40 border border-slate-700/50 rounded-xl backdrop-blur-md shadow-sm transition-all duration-300 hover:shadow-md hover:bg-slate-800/60 h-full">
+        <div className="text-3xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-[#ffae1f] to-[#fe4f51] mb-1 md:mb-2 tracking-tighter">
+          <CountUp 
+            from={0}
+            to={parseInt(value) || 0} 
+            duration={3}
+          />
+        </div>
+        <span className="text-[10px] md:text-sm font-bold uppercase tracking-[0.1em] md:tracking-[0.2em] text-slate-400 text-center">
+          {label}
+        </span>
       </div>
-      <span className="text-[10px] md:text-sm font-bold uppercase tracking-[0.1em] md:tracking-[0.2em] text-slate-400 text-center">
-        {label}
-      </span>
-    </div>
+    </TiltCard>
   </Animated>
 );
 
