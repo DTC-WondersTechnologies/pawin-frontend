@@ -149,6 +149,7 @@ const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
 PasswordInput.displayName = "PasswordInput";
 
 import { api } from "../../services/api";
+import { useNavigate } from "react-router-dom";
 
 function SignInForm({ setCurrentPage }: { setCurrentPage: (page: string) => void }) {
   const [error, setError] = useState("");
@@ -197,6 +198,7 @@ function SignInForm({ setCurrentPage }: { setCurrentPage: (page: string) => void
 import { AnimatePresence, motion } from "framer-motion";
 
 function SignUpForm({ setCurrentPage }: { setCurrentPage: (page: string) => void }) {
+  const navigate = useNavigate();
   const [step, setStep] = useState(0);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -205,6 +207,7 @@ function SignUpForm({ setCurrentPage }: { setCurrentPage: (page: string) => void
     username: "",
     email: "",
     password: "",
+    heard_about_us: "Prefer not to say",
   });
 
   const handleNext = () => setStep(prev => prev + 1);
@@ -214,24 +217,14 @@ function SignUpForm({ setCurrentPage }: { setCurrentPage: (page: string) => void
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
-  const handleSignupSubmit = async () => {
-    setError("");
-    setLoading(true);
-    const response = await api.register({
+  const goToTellUsMore = () => {
+    sessionStorage.setItem('pawin_pending_signup', JSON.stringify({
       email: formData.email,
       password: formData.password,
-      full_name: formData.name,
+      name: formData.name,
       username: formData.username,
-      role: 'member'
-    });
-
-    if (response.error) {
-      setError(response.error);
-      setLoading(false);
-    } else {
-      await api.login(formData.email, formData.password);
-      setCurrentPage('home');
-    }
+    }));
+    navigate('/signup/tell-us-more?flow=signup');
   };
 
   const variants = {
@@ -261,7 +254,7 @@ function SignUpForm({ setCurrentPage }: { setCurrentPage: (page: string) => void
 
   // Step Indicators
   const StepLabel = () => (
-    <div className="flex justify-center gap-1 mb-1">
+    <div className="flex justify-center gap-1 mb-12">
       {[0, 1, 2, 3].map((s) => (
         <div 
           key={s} 
@@ -320,8 +313,7 @@ function SignUpForm({ setCurrentPage }: { setCurrentPage: (page: string) => void
             className="flex flex-col gap-4 mt-0"
           >
             <div className="flex flex-col items-center gap-1 text-center">
-              <h1 className="text-2xl font-bold tracking-tight text-white">Create Account</h1>
-              <p className="text-sm text-slate-400">Now, pick a unique username</p>
+              <h1 className="text-2xl font-bold tracking-tight text-white">Now, pick a unique username</h1>
             </div>
             <div className="grid gap-4">
               <Input 
@@ -351,8 +343,7 @@ function SignUpForm({ setCurrentPage }: { setCurrentPage: (page: string) => void
             className="flex flex-col gap-4 mt-0"
           >
             <div className="flex flex-col items-center gap-1 text-center">
-              <h1 className="text-2xl font-bold tracking-tight text-white">Create Account</h1>
-              <p className="text-sm text-slate-400">Great! What is your email address?</p>
+              <h1 className="text-2xl font-bold tracking-tight text-white">Great! What is your email address?</h1>
             </div>
             <div className="grid gap-4">
               <Input 
@@ -382,8 +373,7 @@ function SignUpForm({ setCurrentPage }: { setCurrentPage: (page: string) => void
             className="flex flex-col gap-4 mt-0"
           >
             <div className="flex flex-col items-center gap-1 text-center">
-              <h1 className="text-2xl font-bold tracking-tight text-white">Create Account</h1>
-              <p className="text-sm text-slate-400">Secure your account with a password</p>
+              <h1 className="text-2xl font-bold tracking-tight text-white">Secure your account with a password</h1>
             </div>
             <div className="grid gap-4 mt-2">
               <PasswordInput 
@@ -415,8 +405,8 @@ function SignUpForm({ setCurrentPage }: { setCurrentPage: (page: string) => void
                 </div>
               )}
 
-              <Button disabled={strength < 2 || loading} onClick={handleSignupSubmit} variant="brand" size="xl" className="h-12 shadow-lg shadow-[#ffae1f]/10">
-                  {loading ? "Creating Account..." : "Create Account"}
+              <Button disabled={strength < 2 || !formData.name || !formData.email.includes('@')} onClick={goToTellUsMore} variant="brand" size="xl" className="h-12 shadow-lg shadow-[#ffae1f]/10">
+                  Next Step
               </Button>
               <button onClick={handleBack} className="text-xs text-slate-500 hover:text-slate-300">Go Back</button>
             </div>

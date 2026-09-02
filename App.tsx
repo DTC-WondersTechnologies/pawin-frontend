@@ -22,6 +22,7 @@ import ScrollToTop from './src/components/ScrollToTop';
 import SignIn from './src/components/SignIn';
 import SignUp from './src/components/SignUp';
 import AuthCallback from './src/components/AuthCallback';
+import TellUsMore from './src/components/TellUsMore';
 import Stats from './src/components/Stats';
 import ProjectDetail from './src/components/ProjectDetail';
 import PrivacyPolicy from './src/components/PrivacyPolicy';
@@ -91,7 +92,7 @@ const App: React.FC = () => {
   };
 
   const currentPage = location.pathname === '/' ? 'home' : location.pathname.substring(1);
-  const isAuthPage = location.pathname === '/signin' || location.pathname === '/signup' || location.pathname.startsWith('/auth/callback');
+  const isAuthPage = location.pathname === '/signin' || location.pathname === '/signup' || location.pathname.startsWith('/auth/callback') || location.pathname.startsWith('/signup/');
   const isAdminPage = location.pathname === '/admin' || location.pathname === '/admin-login';
   const hideLayout = isAuthPage || isAdminPage;
 
@@ -149,6 +150,7 @@ const App: React.FC = () => {
             <Route path="/signin" element={<SignIn setCurrentPage={setCurrentPage} />} />
             <Route path="/signup" element={<SignUp setCurrentPage={setCurrentPage} />} />
             <Route path="/auth/callback" element={<AuthCallback />} />
+            <Route path="/signup/tell-us-more" element={<TellUsMore />} />
             <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/admin-login" element={<AdminLogin />} />
             <Route path="/projects/:name" element={<ProjectDetail />} />

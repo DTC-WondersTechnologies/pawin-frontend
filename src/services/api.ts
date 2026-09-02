@@ -46,8 +46,16 @@ class ApiClient {
       const data = await response.json();
 
       if (!response.ok) {
+        let message = data.detail;
+        if (Array.isArray(message)) {
+          message = message
+            .map((e: any) => e.msg || JSON.stringify(e))
+            .join('; ');
+        } else if (message && typeof message !== 'string') {
+          message = JSON.stringify(message);
+        }
         return {
-          error: data.detail || `HTTP error! status: ${response.status}`,
+          error: message || `HTTP error! status: ${response.status}`,
           message: data.message,
         };
       }

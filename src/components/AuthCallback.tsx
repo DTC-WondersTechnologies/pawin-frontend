@@ -62,7 +62,6 @@ const AuthCallback: React.FC = () => {
   const [step, setStep] = useState(0);
   const [onboarding, setOnboarding] = useState({ username: '', full_name: '', email: '' });
   const [password, setPassword] = useState('');
-  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     const token = searchParams.get('token');
@@ -99,28 +98,14 @@ const AuthCallback: React.FC = () => {
     })();
   }, [searchParams, navigate]);
 
-  const finishOnboarding = async () => {
-    setSaving(true);
-    const patch: any = {};
-    if (onboarding.username !== user?.username) patch.username = onboarding.username;
-    if (onboarding.full_name !== user?.profile?.full_name) patch.full_name = onboarding.full_name;
-    if (Object.keys(patch).length > 0) {
-      const resp = await api.updateProfile(patch);
-      if (resp.error) {
-        setError(resp.error);
-        setSaving(false);
-        setStep(0);
-        return;
-      }
-    }
-    const pwResp = await api.setPassword(password);
-    if (pwResp.error) {
-      setError(pwResp.error);
-      setSaving(false);
-      return;
-    }
-    window.dispatchEvent(new CustomEvent('authChange'));
-    navigate('/', { replace: true });
+  const goToTellUsMore = () => {
+    sessionStorage.setItem('pawin_pending_google', JSON.stringify({
+      username: onboarding.username,
+      full_name: onboarding.full_name,
+      email: onboarding.email,
+      password,
+    }));
+    navigate('/signup/tell-us-more?flow=google');
   };
 
   const strength = getPasswordStrength(password);
@@ -187,15 +172,16 @@ const AuthCallback: React.FC = () => {
     );
   }
 
-  return (
-    <div className="w-full min-h-screen flex items-center justify-center bg-slate-900 text-slate-300 overflow-x-hidden overflow-y-auto relative">
-      <DottedSurface />
-      <style>{`input, textarea, select { font-size: 16px !important; }`}</style>
-      <div className="w-full max-w-lg p-8 md:p-12 relative z-50 py-16">
-        <div className="mx-auto grid w-full max-w-[360px] gap-0">
-          <div className="flex justify-center -mt-8 -mb-8 transition-all duration-500 relative z-10">
-            <img src="https://res.cloudinary.com/dtrxfs1zd/image/upload/v1779142033/pawin_assets/pawin_logo_png.png" className="h-40 w-auto brightness-110" alt="" aria-hidden="true" />
-          </div>
+  if (step === 1) {
+    return (
+      <div className="w-full min-h-screen flex items-center justify-center bg-slate-900 text-slate-300 overflow-x-hidden overflow-y-auto relative">
+        <DottedSurface />
+        <style>{`input, textarea, select { font-size: 16px !important; }`}</style>
+        <div className="w-full max-w-lg p-8 md:p-12 relative z-50 py-16">
+          <div className="mx-auto grid w-full max-w-[360px] gap-0">
+            <div className="flex justify-center -mt-8 -mb-8 transition-all duration-500 relative z-10">
+              <img src="https://res.cloudinary.com/dtrxfs1zd/image/upload/v1779142033/pawin_assets/pawin_logo_png.png" className="h-40 w-auto brightness-110" alt="" aria-hidden="true" />
+            </div>
           <AnimatePresence mode="wait">
             <motion.div key="onb1" variants={variants} initial="initial" animate="animate" exit="exit" transition={{ duration: 0.4, ease: "easeInOut" }} className="flex flex-col gap-4">
               <div className="flex flex-col items-center gap-1 text-center">
@@ -218,8 +204,8 @@ const AuthCallback: React.FC = () => {
                   </div>
                 )}
                 {error && <p className="text-red-400 text-xs text-center">{error}</p>}
-                <Button disabled={strength < 2 || saving} onClick={finishOnboarding} variant="brand" size="xl" className="h-12 shadow-lg shadow-[#ffae1f]/10">
-                  {saving ? "Finishing..." : "Finish"}
+                <Button disabled={strength < 2} onClick={goToTellUsMore} variant="brand" size="xl" className="h-12 shadow-lg shadow-[#ffae1f]/10">
+                  Continue
                 </Button>
                 <button onClick={() => setStep(0)} className="text-xs text-slate-500 hover:text-slate-300">Go Back</button>
               </div>
@@ -228,7 +214,8 @@ const AuthCallback: React.FC = () => {
         </div>
       </div>
     </div>
-  );
+    );
+  }
 };
 
 export default AuthCallback;
