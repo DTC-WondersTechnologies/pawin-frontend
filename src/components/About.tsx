@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { TargetIcon, EyeIcon, HeartIcon, LinkedInIcon, XIcon, InstagramIcon } from './icons';
 import Animated from './Animated';
 import { api } from '../services/api';
+import { TiltCard } from './ui/tilt-card';
+import { FlippingCard } from './ui/flipping-card';
 
 interface TeamMember {
   avatar: string;
@@ -30,7 +32,7 @@ const defaultMembers: TeamMember[] = [
 const TeamMemberCard: React.FC<{ member: TeamMember; onReadMore: () => void; index: number }> = ({ member, onReadMore, index }) => {
   return (
     <motion.div 
-      className="text-center bg-slate-800 rounded-xl p-6 border border-slate-700 flex flex-col items-center h-full relative overflow-hidden group"
+      className="w-full h-96"
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ 
         opacity: 1, 
@@ -42,132 +44,43 @@ const TeamMemberCard: React.FC<{ member: TeamMember; onReadMore: () => void; ind
           damping: 15
         }
       }}
-      whileHover={{
-        y: -8,
-        transition: { 
-          type: 'spring',
-          stiffness: 300,
-          damping: 15
-        }
-      }}
     >
-      {/* Glow effect on hover */}
-      <motion.div 
-        className="absolute inset-0 bg-gradient-to-br from-amber-500/10 to-transparent opacity-0 group-hover:opacity-100"
-        initial={{ opacity: 0 }}
-        transition={{ duration: 0.3 }}
+      <FlippingCard
+frontContent={
+  <div className="relative flex h-full w-full flex-col items-center justify-center p-6 text-center">
+    <div className="relative mb-4">
+      <img 
+        src={member.avatar} 
+        alt={member.name} 
+        className="w-32 h-32 rounded-full border-4 border-slate-600 object-cover"
       />
-      
-      <motion.div
-        className="relative z-10"
-        whileHover="hover"
-        variants={{
-          hover: {
-            y: -5,
-            transition: {
-              duration: 0.3
-            }
-          }
-        }}
-      >
-        <motion.div
-          className="relative"
-          variants={{
-            hover: {
-              scale: 1.05,
-              transition: {
-                type: 'spring',
-                stiffness: 500,
-                damping: 15
-              }
-            }
-          }}
-        >
-          <img 
-            src={member.avatar} 
-            alt={member.name} 
-            className="w-32 h-32 rounded-full mx-auto mb-4 border-4 border-slate-600 object-cover relative z-10"
-          />
-          <motion.div 
-            className="absolute inset-0 bg-[#ffae1f] rounded-full blur-md opacity-0 group-hover:opacity-70"
-            initial={{ scale: 0.8 }}
-            variants={{
-              hover: {
-                scale: 1.1,
-                opacity: 0.7,
-                transition: {
-                  duration: 0.4
-                }
-              }
-            }}
-          />
-        </motion.div>
-      </motion.div>
-      
-      <motion.div
-        variants={{
-          hover: {
-            y: -5,
-            transition: {
-              duration: 0.3
-            }
-          }
-        }}
-      >
-        <h4 className="text-xl font-bold text-white">{member.name}</h4>
-        <p className="text-[#fe4f51] mb-4">{member.role}</p>
-      </motion.div>
-      
-      <motion.button 
-        onClick={onReadMore} 
-        className="mt-auto relative z-10 bg-gradient-to-r from-[#ffae1f] to-[#fe4f51] text-white font-semibold px-6 py-2 rounded-lg overflow-hidden group"
-        whileHover={{
-          scale: 1.05,
-          transition: { 
-            type: 'spring',
-            stiffness: 400,
-            damping: 10
-          }
-        }}
-        whileTap={{ 
-          scale: 0.98,
-          transition: {
-            type: 'spring',
-            stiffness: 500,
-            damping: 30
-          }
-        }}
-      >
-        <span className="relative z-10 flex items-center gap-2">
-          <motion.span
-            initial={{ x: -20, opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
-            transition={{ delay: 0.2 }}
-            className="inline-block"
-          >
-            Read Bio
-          </motion.span>
-          <motion.span
-            initial={{ x: -20, opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
-            transition={{ delay: 0.3 }}
-            className="inline-block"
-          >
-            →
-          </motion.span>
-        </span>
-        <motion.div 
-          className="absolute inset-0 bg-gradient-to-r from-[#ffae1f] to-[#fe4f51] opacity-0 group-hover:opacity-100"
-          initial={{ x: '-100%' }}
-          whileHover={{ 
-            x: '0%',
-            transition: {
-              duration: 0.4,
-              ease: [0.4, 0, 0.2, 1]
-            }
-          }}
-        />
-      </motion.button>
+    </div>
+    <h4 className="text-xl font-bold text-white">{member.name}</h4>
+    <p className="text-[#fe4f51]">{member.role}</p>
+    <p className="absolute bottom-4 text-sm text-slate-400 text-center">
+      Hover to read the bio
+    </p>
+  </div>
+}
+        backContent={
+          <div className="flex h-full w-full flex-col items-center justify-center p-5 sm:p-6 text-center">
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed line-clamp-7 overflow-hidden relative z-10 mb-4">
+              {member.bio}
+            </p>
+            <div className="flex justify-center space-x-4 relative z-10">
+              <a href={member.socials.linkedin} target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-[#ffae1f] transition-colors">
+                <LinkedInIcon />
+              </a>
+              <a href={member.socials.x} target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-[#ffae1f] transition-colors">
+                <XIcon />
+              </a>
+              <a href={member.socials.instagram} target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-[#ffae1f] transition-colors">
+                <InstagramIcon />
+              </a>
+            </div>
+          </div>
+        }
+      />
     </motion.div>
   );
 };
@@ -349,7 +262,9 @@ const About: React.FC = () => {
         <div className="container mx-auto px-6">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <Animated className="relative group">
-              <img src="https://res.cloudinary.com/dtrxfs1zd/image/upload/v1779142044/pawin_assets/Pawin%20banner_jpg.jpg" alt="PAWIN Logo" className="rounded-xl shadow-2xl w-full h-auto" />
+              <TiltCard effect="gravitate" className="rounded-xl">
+                <img src="https://res.cloudinary.com/dtrxfs1zd/image/upload/v1779142044/pawin_assets/Pawin%20banner_jpg.jpg" alt="PAWIN Logo" className="rounded-xl shadow-2xl w-full h-auto" />
+              </TiltCard>
             </Animated> 
             <Animated>
               <h2 className="text-3xl md:text-4xl font-bold text-white mb-6">Our Story</h2>
@@ -369,20 +284,26 @@ const About: React.FC = () => {
         <div className="container mx-auto px-6">
           <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-8 text-left">
             <Animated delay={100}>
-              <ValueCard icon={<TargetIcon className="w-6 h-6 md:w-8 md:h-8 text-[#ffae1f]" />} title="Our Mission">
-                To empower African innovators by providing them with the resources, capital, and community needed to transform their ideas into successful, impactful ventures.
-              </ValueCard>
+              <TiltCard effect="gravitate" className="h-full rounded-xl">
+                <ValueCard icon={<TargetIcon className="w-6 h-6 md:w-8 md:h-8 text-[#ffae1f]" />} title="Our Mission">
+                  To empower African innovators by providing them with the resources, capital, and community needed to transform their ideas into successful, impactful ventures.
+                </ValueCard>
+              </TiltCard>
             </Animated>
             <Animated delay={200}>
-              <ValueCard icon={<EyeIcon className="w-6 h-6 md:w-8 md:h-8 text-[#fe4f51]" />} title="Our Vision">
-                To be the leading catalyst for innovation and entrepreneurship in Africa, fostering a future where technology and local talent drive sustainable development.
-              </ValueCard>
+              <TiltCard effect="gravitate" className="h-full rounded-xl">
+                <ValueCard icon={<EyeIcon className="w-6 h-6 md:w-8 md:h-8 text-[#fe4f51]" />} title="Our Vision">
+                  To be the leading catalyst for innovation and entrepreneurship in Africa, fostering a future where technology and local talent drive sustainable development.
+                </ValueCard>
+              </TiltCard>
             </Animated>
             <Animated delay={300} className="col-span-2 md:col-span-1 flex justify-center">
               <div className="w-full max-w-none">
-                <ValueCard icon={<HeartIcon className="w-6 h-6 md:w-8 md:h-8 text-[#ffae1f]" />} title="Our Values">
-                  We are guided by collaboration, integrity, and a relentless belief in the power of innovation to create a better world for all.
-                </ValueCard>
+                <TiltCard effect="gravitate" className="h-full rounded-xl">
+                  <ValueCard icon={<HeartIcon className="w-6 h-6 md:w-8 md:h-8 text-[#ffae1f]" />} title="Our Values">
+                    We are guided by collaboration, integrity, and a relentless belief in the power of innovation to create a better world for all.
+                  </ValueCard>
+                </TiltCard>
               </div>
             </Animated>
           </div>
