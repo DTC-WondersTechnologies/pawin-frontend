@@ -1,6 +1,7 @@
 import React from 'react';
 import { InnovatorIcon, InvestorIcon, CommunityIcon } from './icons';
 import Animated from './Animated';
+import { TiltCard } from './ui/tilt-card';
 
 const NexusCard: React.FC<{ icon: React.ReactNode; title: string; children: React.ReactNode }> = ({ icon, title, children }) => {
   return (
@@ -26,20 +27,26 @@ const Nexus: React.FC = () => {
         </Animated>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-8 text-left">
           <Animated delay={100}>
-            <NexusCard icon={<InnovatorIcon />} title="For Innovators">
-              Bring your vision to life. Get access to funding, mentorship, and a vibrant community to help you build, launch, and scale your project.
-            </NexusCard>
+            <TiltCard effect="gravitate" className="h-full rounded-xl">
+              <NexusCard icon={<InnovatorIcon />} title="For Innovators">
+                Bring your vision to life. Get access to funding, mentorship, and a vibrant community to help you build, launch, and scale your project.
+              </NexusCard>
+            </TiltCard>
           </Animated>
           <Animated delay={200}>
-            <NexusCard icon={<InvestorIcon />} title="For Investors">
-              Discover and invest in the most promising tech and innovation startups. Our curated platform provides you with vetted opportunities and valuable insights.
-            </NexusCard>
+            <TiltCard effect="gravitate" className="h-full rounded-xl">
+              <NexusCard icon={<InvestorIcon />} title="For Investors">
+                Discover and invest in the most promising tech and innovation startups. Our curated platform provides you with vetted opportunities and valuable insights.
+              </NexusCard>
+            </TiltCard>
           </Animated>
           <Animated delay={300} className="col-span-2 md:col-span-1 flex justify-center">
             <div className="w-full md:w-full max-w-none md:max-w-none">
-              <NexusCard icon={<CommunityIcon />} title="For the Community">
-                Collaborate, learn, and grow. Engage with projects, find a mentor, contribute your skills, and be part of a movement that drives positive change.
-              </NexusCard>
+              <TiltCard effect="gravitate" className="h-full rounded-xl">
+                <NexusCard icon={<CommunityIcon />} title="For the Community">
+                  Collaborate, learn, and grow. Engage with projects, find a mentor, contribute your skills, and be part of a movement that drives positive change.
+                </NexusCard>
+              </TiltCard>
             </div>
           </Animated>
         </div>

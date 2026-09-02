@@ -23,6 +23,7 @@ import SignIn from './src/components/SignIn';
 import SignUp from './src/components/SignUp';
 import AuthCallback from './src/components/AuthCallback';
 import TellUsMore from './src/components/TellUsMore';
+import { TiltCardDemo } from './src/components/TiltCardDemo';
 import Stats from './src/components/Stats';
 import ProjectDetail from './src/components/ProjectDetail';
 import PrivacyPolicy from './src/components/PrivacyPolicy';
@@ -151,6 +152,7 @@ const App: React.FC = () => {
             <Route path="/signup" element={<SignUp setCurrentPage={setCurrentPage} />} />
             <Route path="/auth/callback" element={<AuthCallback />} />
             <Route path="/signup/tell-us-more" element={<TellUsMore />} />
+            <Route path="/tilt-demo" element={<TiltCardDemo />} />
             <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/admin-login" element={<AdminLogin />} />
             <Route path="/projects/:name" element={<ProjectDetail />} />
