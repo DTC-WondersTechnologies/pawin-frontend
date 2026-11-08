@@ -1,11 +1,11 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { MapPin, X, CheckCircle, Calendar as CalendarIconAlt } from 'lucide-react';
+import { X, Calendar as CalendarIconAlt } from 'lucide-react';
 import { CalendarIcon, ChatIcon, LinkedInIcon, XIcon, FintechIcon, HealthtechIcon, CleanTechIcon } from './icons';
 import Animated from './Animated';
 import { api } from '../services/api';
-import { Timeline, type TimelineItem } from '@/components/ui/timeline';
+import { CommunityEventTimeline, type CommunityEvent } from '@/components/ui/community-event-timeline';
 import { CardStack, type CardStackItem } from '@/components/ui/card-stack';
 
 interface CommunityProps {
@@ -17,7 +17,7 @@ const Community: React.FC<CommunityProps> = ({ openJoinModal }) => {
   const [activeTab, setActiveTab] = useState<'events' | 'moments'>('events');
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [winWidth, setWinWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 1200);
-  const [events, setEvents] = useState<any[]>([]);
+  const [events, setEvents] = useState<CommunityEvent[]>([]);
   const [moments, setMoments] = useState<any[]>([]);
 
   useEffect(() => {
@@ -37,13 +37,6 @@ const Community: React.FC<CommunityProps> = ({ openJoinModal }) => {
     fetchEvents();
     fetchMoments();
   }, []);
-
-  const isEventPassed = (dateStr: string) => {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const eventDate = new Date(dateStr);
-    return eventDate < today;
-  };
 
   useEffect(() => {
     const handleResize = () => setWinWidth(window.innerWidth);
@@ -89,7 +82,7 @@ const Community: React.FC<CommunityProps> = ({ openJoinModal }) => {
             </div>
           </Animated>
 
-          <div className="max-w-4xl mx-auto px-4 md:px-8 py-4 min-h-[400px] overflow-hidden">
+          <div className="mx-auto w-full px-0 py-4 min-h-[400px] overflow-visible">
             <AnimatePresence mode="wait">
               {activeTab === 'events' ? (
                 <motion.div 
@@ -98,75 +91,11 @@ const Community: React.FC<CommunityProps> = ({ openJoinModal }) => {
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: 20 }}
                   transition={{ duration: 0.3 }}
-                  className="relative space-y-6"
+                  className="relative"
                 >
               
                   {events.length > 0 ? (
-                    events.map((event) => {
-                      const passed = isEventPassed(event.event_date);
-                      return (
-                        <div key={event.id} className={`relative flex gap-4 md:gap-8 items-start group transition-all duration-700 ${passed ? 'opacity-40 blur-[0.5px]' : 'opacity-100'}`}>
-                          {/* Left side: Date & Time */}
-                          <div className="hidden md:flex w-32 shrink-0 flex-col items-end text-right pt-3">
-                            <span className={`text-xl font-bold ${passed ? 'text-slate-500' : 'text-slate-200'}`}>
-                              {new Date(event.event_date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}
-                            </span>
-                            <span className={`text-xs font-medium ${passed ? 'text-slate-600' : 'text-slate-400'} mt-1`}>
-                              {event.event_time} {new Date(event.event_date).getFullYear()}
-                            </span>
-                          </div>
-
-                          {/* Center: Line & Icon */}
-                          <div className="relative flex flex-col items-center self-stretch">
-                            <div className={`absolute top-10 bottom-[-1.5rem] w-px ${passed ? 'bg-slate-700' : 'bg-amber-500/30 group-hover:bg-amber-500/60'} transition-colors`} />
-                            
-                            <div className={`relative z-10 w-10 h-10 rounded-full bg-slate-900 border-2 flex items-center justify-center shrink-0 transition-all duration-500 ${passed ? 'border-slate-600 shadow-none' : 'border-amber-500 shadow-[0_0_15px_rgba(245,158,11,0.4)]'}`}>
-                              {passed ? (
-                                <CheckCircle className="w-5 h-5 text-slate-500" />
-                              ) : (
-                                <div className="w-3 h-3 rounded-full bg-amber-500 animate-pulse" />
-                              )}
-                            </div>
-                          </div>
-
-                          {/* Right side: Card Content */}
-                          <div className="flex-1 pb-4">
-                            <div className={`bg-slate-800/40 border rounded-xl p-5 shadow-lg transition-all duration-300 ${passed ? 'border-slate-700 grayscale-[0.5]' : 'border-amber-500/50 hover:border-amber-400 hover:-translate-y-1 hover:bg-slate-800/60'}`}>
-                              <div className="md:hidden text-xs text-amber-400 font-semibold mb-2">
-                                {new Date(event.event_date).toLocaleDateString()} • {event.event_time}
-                              </div>
-                              <div className="flex justify-between items-start gap-4">
-                                <div>
-                                  <h3 className={`text-xl font-bold mb-2 ${passed ? 'text-slate-400 line-through decoration-slate-600' : 'text-white'}`}>{event.title}</h3>
-                                  <p className={`leading-relaxed mb-4 text-sm md:text-base ${passed ? 'text-slate-500' : 'text-slate-300'}`}>
-                                    {event.description}
-                                  </p>
-                                </div>
-                                {event.image_url && (
-                                  <img src={event.image_url} alt={event.title} className={`w-20 h-20 rounded-lg object-cover border border-slate-700 ${passed ? 'opacity-50' : 'opacity-100'}`} />
-                                )}
-                              </div>
-                              
-                              <div className="flex items-center gap-1.5 text-sm text-slate-400">
-                                <MapPin className={`w-4 h-4 shrink-0 ${passed ? 'text-slate-600' : 'text-amber-500'}`} />
-                                {event.maps_url ? (
-                                  <a 
-                                    href={event.maps_url}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className={`transition-colors ${passed ? 'text-slate-500' : 'hover:text-amber-400 hover:underline'}`}
-                                  >
-                                    {event.location_name} {event.venue && `• ${event.venue}`}
-                                  </a>
-                                ) : (
-                                  <span>{event.location_name} {event.venue && `• ${event.venue}`}</span>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })
+                    <CommunityEventTimeline events={events} />
                   ) : (
                     <div className="text-center py-20">
                       <CalendarIconAlt className="size-12 text-slate-700 mx-auto mb-4" />
