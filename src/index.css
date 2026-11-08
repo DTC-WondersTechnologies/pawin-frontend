@@ -16,6 +16,24 @@
   }
 }
 
+@keyframes pawin-testimonials-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.pawin-testimonials-marquee {
+  animation: pawin-testimonials-marquee 40s linear infinite;
+}
+
+.pawin-testimonials-marquee-container:hover .pawin-testimonials-marquee,
+.pawin-testimonials-marquee-container:focus-within .pawin-testimonials-marquee {
+  animation-play-state: paused;
+}
+
 .gradient-border-auto {
   animation: gradient-rotate var(--animation-duration, 5s) linear infinite;
 }
