@@ -56,7 +56,7 @@ const Contact: React.FC = () => {
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-start">
           {/* Left Side: Contact Form */}
           <Animated>
-            <div className="bg-slate-800/50 p-8 rounded-xl border border-slate-700/50 backdrop-blur-sm">
+            <div className="rounded-lg border-t border-slate-700 bg-gradient-to-b from-slate-800/70 to-slate-800/20 p-5 shadow-sm transition-all duration-300 hover:from-slate-800 hover:to-slate-800/40 hover:shadow-md sm:p-7">
               <h3 className="text-2xl font-bold text-white mb-6">Send us a Message</h3>
               
               {isSubmitted ? (
@@ -159,7 +159,7 @@ const Contact: React.FC = () => {
           {/* Right Side: Info and Map */}
           <div className="space-y-8">
              <Animated delay={100}>
-               <div className="bg-slate-800/50 p-8 rounded-xl border border-slate-700/50 backdrop-blur-sm">
+               <div className="rounded-lg border-t border-slate-700 bg-gradient-to-b from-slate-800/70 to-slate-800/20 p-5 shadow-sm transition-all duration-300 hover:from-slate-800 hover:to-slate-800/40 hover:shadow-md sm:p-7">
                    <h3 className="text-2xl font-bold text-white mb-6">Contact Information</h3>
                    <ul className="space-y-4">
                       <li className="flex items-start">
@@ -195,7 +195,7 @@ const Contact: React.FC = () => {
              
              {/* Follow Us Section */}
              <Animated delay={200}>
-              <div className="bg-slate-800/50 p-8 rounded-xl border border-slate-700/50 backdrop-blur-sm">
+              <div className="rounded-lg border-t border-slate-700 bg-gradient-to-b from-slate-800/70 to-slate-800/20 p-5 shadow-sm transition-all duration-300 hover:from-slate-800 hover:to-slate-800/40 hover:shadow-md sm:p-7">
                   <h3 className="text-2xl font-bold text-white mb-4">Follow Our Journey</h3>
                   <p className="text-slate-400 mb-6">Stay updated with our latest news and success stories.</p>
                   <div className="flex space-x-4">
@@ -203,7 +203,7 @@ const Contact: React.FC = () => {
                       href="https://www.instagram.com/pamoja_winners" 
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-12 h-12 rounded-full bg-slate-700/50 flex items-center justify-center text-slate-300 hover:bg-gradient-to-r hover:from-[#ffae1f] hover:to-[#fe4f51] hover:text-white transition-all duration-200" 
+                      className="flex h-12 w-12 items-center justify-center rounded-full border border-slate-700 bg-gradient-to-b from-slate-700/70 to-slate-800/40 text-slate-300 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#ffae1f]/50 hover:from-slate-700 hover:to-slate-700/70 hover:text-white hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffae1f]" 
                       aria-label="Instagram"
                     >
                       <InstagramIcon className="w-5 h-5" />
@@ -212,7 +212,7 @@ const Contact: React.FC = () => {
                       href="https://www.tiktok.com/@pawincompany8?_t=ZM-8yalx2ArFO1&_r=1" 
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-12 h-12 rounded-full bg-slate-700/50 flex items-center justify-center text-slate-300 hover:bg-gradient-to-r hover:from-[#ffae1f] hover:to-[#fe4f51] hover:text-white transition-all duration-200" 
+                      className="flex h-12 w-12 items-center justify-center rounded-full border border-slate-700 bg-gradient-to-b from-slate-700/70 to-slate-800/40 text-slate-300 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#ffae1f]/50 hover:from-slate-700 hover:to-slate-700/70 hover:text-white hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffae1f]" 
                       aria-label="TikTok"
                     >
                       <TikTokIcon className="w-5 h-5" />
@@ -221,7 +221,7 @@ const Contact: React.FC = () => {
                       href="https://www.linkedin.com/in/pawin247365" 
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-12 h-12 rounded-full bg-slate-700/50 flex items-center justify-center text-slate-300 hover:bg-gradient-to-r hover:from-[#ffae1f] hover:to-[#fe4f51] hover:text-white transition-all duration-200" 
+                      className="flex h-12 w-12 items-center justify-center rounded-full border border-slate-700 bg-gradient-to-b from-slate-700/70 to-slate-800/40 text-slate-300 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#ffae1f]/50 hover:from-slate-700 hover:to-slate-700/70 hover:text-white hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffae1f]" 
                       aria-label="LinkedIn"
                     >
                       <LinkedInIcon className="w-5 h-5" />

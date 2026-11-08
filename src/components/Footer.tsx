@@ -47,7 +47,7 @@ const Footer: React.FC<FooterProps> = ({ setCurrentPage }) => {
               href="https://www.instagram.com/pamoja_winners" 
               target="_blank"
               rel="noopener noreferrer"
-              className="w-10 h-10 rounded-full bg-slate-700/50 flex items-center justify-center text-slate-300 hover:bg-gradient-to-r hover:from-[#ffae1f] hover:to-[#fe4f51] hover:text-white transition-all duration-200" 
+              className="flex h-12 w-12 items-center justify-center rounded-full border border-slate-700 bg-gradient-to-b from-slate-700/70 to-slate-800/40 text-slate-300 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#ffae1f]/50 hover:from-slate-700 hover:to-slate-700/70 hover:text-white hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffae1f]" 
               aria-label="Instagram"
             >
               <InstagramIcon className="w-5 h-5" />
@@ -56,7 +56,7 @@ const Footer: React.FC<FooterProps> = ({ setCurrentPage }) => {
               href="https://www.tiktok.com/@pawincompany8" 
               target="_blank"
               rel="noopener noreferrer"
-              className="w-10 h-10 rounded-full bg-slate-700/50 flex items-center justify-center text-slate-300 hover:bg-gradient-to-r hover:from-[#ffae1f] hover:to-[#fe4f51] hover:text-white transition-all duration-200" 
+              className="flex h-12 w-12 items-center justify-center rounded-full border border-slate-700 bg-gradient-to-b from-slate-700/70 to-slate-800/40 text-slate-300 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#ffae1f]/50 hover:from-slate-700 hover:to-slate-700/70 hover:text-white hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffae1f]" 
               aria-label="TikTok"
             >
               <TikTokIcon className="w-5 h-5" />
@@ -65,7 +65,7 @@ const Footer: React.FC<FooterProps> = ({ setCurrentPage }) => {
               href="https://www.linkedin.com/in/pawin247365" 
               target="_blank"
               rel="noopener noreferrer"
-              className="w-10 h-10 rounded-full bg-slate-700/50 flex items-center justify-center text-slate-300 hover:bg-gradient-to-r hover:from-[#ffae1f] hover:to-[#fe4f51] hover:text-white transition-all duration-200" 
+              className="flex h-12 w-12 items-center justify-center rounded-full border border-slate-700 bg-gradient-to-b from-slate-700/70 to-slate-800/40 text-slate-300 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#ffae1f]/50 hover:from-slate-700 hover:to-slate-700/70 hover:text-white hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffae1f]" 
               aria-label="LinkedIn"
             >
               <LinkedInIcon className="w-5 h-5" />

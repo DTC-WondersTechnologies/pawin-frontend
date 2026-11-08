@@ -5,12 +5,12 @@ import { TiltCard } from './ui/tilt-card';
 
 const NexusCard: React.FC<{ icon: React.ReactNode; title: string; children: React.ReactNode }> = ({ icon, title, children }) => {
   return (
-    <div className="bg-slate-800/40 p-4 md:p-8 rounded-xl border border-slate-800 hover:border-[#ffae1f] transition-all duration-300 transform hover:-translate-y-2 h-full backdrop-blur-sm shadow-sm hover:shadow-md flex flex-col">
-      <div className="bg-slate-700/50 rounded-lg w-10 h-10 md:w-12 md:h-12 flex items-center justify-center mb-4 md:mb-6 text-[#ffae1f] shrink-0">
+    <div className="h-full rounded-lg border-t border-slate-700 bg-gradient-to-b from-slate-800/70 to-slate-800/20 p-5 text-left shadow-sm transition-all duration-300 hover:-translate-y-2 hover:from-slate-800 hover:to-slate-800/40 hover:shadow-md md:p-7 flex flex-col">
+      <div className="mb-5 flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-slate-700/70 text-[#ffae1f]">
         {icon}
       </div>
-      <h3 className="text-base md:text-xl font-bold text-white mb-2 md:mb-3">{title}</h3>
-      <p className="text-slate-400 leading-relaxed text-xs md:text-base line-clamp-4 md:line-clamp-none">{children}</p>
+      <h3 className="mb-2 text-base font-semibold leading-tight text-slate-100 md:text-lg">{title}</h3>
+      <p className="mt-2 text-sm leading-relaxed text-slate-300 sm:text-base">{children}</p>
     </div>
   );
 };

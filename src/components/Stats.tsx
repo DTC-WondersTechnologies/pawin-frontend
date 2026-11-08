@@ -7,7 +7,7 @@ import { TiltCard } from './ui/tilt-card';
 const StatCard: React.FC<{ value: string; label: string; delay?: number }> = ({ value, label, delay = 0 }) => (
   <Animated delay={delay} className="flex justify-center w-full">
     <TiltCard effect="gravitate" className="w-full rounded-xl h-full">
-      <div className="flex flex-col items-center justify-center p-4 md:p-8 w-full min-h-[140px] md:min-h-[160px] bg-slate-800/40 border border-slate-700/50 rounded-xl backdrop-blur-md shadow-sm transition-all duration-300 hover:shadow-md hover:bg-slate-800/60 h-full">
+      <div className="flex h-full w-full min-h-[140px] flex-col items-center justify-center rounded-lg border-t border-slate-700 bg-gradient-to-b from-slate-800/70 to-slate-800/20 p-5 text-center shadow-sm transition-all duration-300 hover:-translate-y-1 hover:from-slate-800 hover:to-slate-800/40 hover:shadow-md md:min-h-[160px] md:p-7">
         <div className="text-3xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-[#ffae1f] to-[#fe4f51] mb-1 md:mb-2 tracking-tighter">
           <CountUp 
             from={0}
