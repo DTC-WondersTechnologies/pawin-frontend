@@ -56,10 +56,10 @@ const jobs: Job[] = [
 ];
 
 const PerkCard: React.FC<{ icon: React.ReactNode; title: string; children: React.ReactNode }> = ({ icon, title, children }) => (
-  <div className="bg-slate-800 p-6 rounded-xl border border-slate-700 h-full">
-    <div className="bg-slate-700/50 rounded-lg w-12 h-12 flex items-center justify-center mb-4">{icon}</div>
-    <h3 className="text-xl font-bold text-white mb-2">{title}</h3>
-    <p className="text-slate-400">{children}</p>
+  <div className="flex h-full flex-col rounded-lg border-t border-slate-700 bg-gradient-to-b from-slate-800/70 to-slate-800/20 p-5 text-left shadow-sm transition-all duration-300 hover:-translate-y-1 hover:from-slate-800 hover:to-slate-800/40 hover:shadow-md sm:p-7">
+    <div className="mb-5 flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-slate-700/70 text-[#ffae1f]">{icon}</div>
+    <h3 className="mb-2 text-base font-semibold leading-tight text-slate-100 md:text-lg">{title}</h3>
+    <p className="mt-2 text-sm leading-relaxed text-slate-300 sm:text-base">{children}</p>
   </div>
 );
 
@@ -71,8 +71,8 @@ interface JobListingProps {
 }
 
 const JobListing: React.FC<JobListingProps> = ({ job, isOpen, onClick, openJoinModal }) => (
-    <div className="bg-slate-800 border border-slate-700 rounded-xl">
-        <button onClick={onClick} className="w-full text-left p-6 hover:bg-slate-700/50 transition-colors duration-200 rounded-t-xl">
+    <div className="rounded-lg border-t border-slate-700 bg-gradient-to-b from-slate-800/70 to-slate-800/20 shadow-sm transition-all duration-300 hover:from-slate-800 hover:to-slate-800/40 hover:shadow-md">
+        <button onClick={onClick} className="w-full rounded-t-lg p-5 text-left transition-colors duration-200 hover:bg-slate-800/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#ffae1f] sm:p-7">
             <div className="flex justify-between items-center">
                 <div>
                     <h4 className="text-xl font-bold text-white">{job.title}</h4>
@@ -82,7 +82,7 @@ const JobListing: React.FC<JobListingProps> = ({ job, isOpen, onClick, openJoinM
             </div>
         </button>
         {isOpen && (
-            <div className="p-6 border-t border-slate-700">
+            <div className="border-t border-slate-700/80 p-5 sm:p-7">
                 <p className="text-slate-300 mb-6">{job.description}</p>
                 <h5 className="text-lg font-semibold text-white mb-2">Responsibilities</h5>
                 <ul className="list-disc list-inside text-slate-400 space-y-1 mb-6">

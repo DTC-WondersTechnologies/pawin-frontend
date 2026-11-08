@@ -9,12 +9,12 @@ interface InnovatorsProps {
 
 // Section 1: Feature Highlights
 const FeatureHighlight: React.FC<{ icon: React.ReactNode; title: string; children: React.ReactNode }> = ({ icon, title, children }) => (
-  <div className="bg-slate-800/50 p-6 rounded-xl border border-slate-700 text-center transform transition-all duration-300 hover:bg-slate-800 hover:-translate-y-2 h-full">
-    <div className="bg-gradient-to-r from-amber-500/20 to-orange-500/20 text-amber-400 rounded-lg w-14 h-14 flex items-center justify-center mx-auto mb-5">
+  <div className="flex h-full flex-col rounded-lg border-t border-slate-700 bg-gradient-to-b from-slate-800/70 to-slate-800/20 p-5 text-center shadow-sm transition-all duration-300 hover:-translate-y-1 hover:from-slate-800 hover:to-slate-800/40 hover:shadow-md sm:p-7">
+    <div className="mx-auto mb-5 flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-slate-700/70 text-[#ffae1f]">
       {icon}
     </div>
-    <h3 className="text-xl font-bold text-white mb-3">{title}</h3>
-    <p className="text-slate-400 leading-relaxed">{children}</p>
+    <h3 className="mb-2 text-base font-semibold leading-tight text-slate-100 md:text-lg">{title}</h3>
+    <p className="mt-2 text-sm leading-relaxed text-slate-300 sm:text-base">{children}</p>
   </div>
 );
 
@@ -48,30 +48,30 @@ const innovatorsData = [
 
 const InnovatorProfileCard: React.FC<{ innovator: typeof innovatorsData[0] }> = ({ innovator }) => {
     return (
-        <div className="bg-slate-800 rounded-2xl border border-slate-700 overflow-hidden flex flex-col">
-            <div className="p-8">
+        <div className="flex h-full flex-col overflow-hidden rounded-lg border-t border-slate-700 bg-gradient-to-b from-slate-800/70 to-slate-800/20 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:from-slate-800 hover:to-slate-800/40 hover:shadow-md">
+            <div className="p-5 sm:p-7">
                 <div className="flex items-center gap-6 mb-6">
-                    <img src={innovator.avatar} alt={innovator.name} className="w-24 h-24 rounded-full object-cover border-4 border-slate-600" />
+                    <img src={innovator.avatar} alt={innovator.name} className="h-20 w-20 rounded-full border-2 border-slate-600 object-cover sm:h-24 sm:w-24" />
                     <div>
                         <h3 className="text-2xl font-bold text-white">{innovator.name}</h3>
                         <p className="text-amber-400 font-semibold">{innovator.project}</p>
                     </div>
                 </div>
 
-                <blockquote className="text-slate-300 italic border-l-4 border-amber-500 pl-6 mb-6">
+                <blockquote className="mb-6 border-l-4 border-amber-500 pl-5 text-sm italic leading-relaxed text-slate-300 sm:pl-6 sm:text-base">
                     {innovator.quote}
                 </blockquote>
                 
                 <div className="mb-6">
                     <h4 className="font-bold text-white mb-2">The Idea</h4>
-                    <p className="text-slate-400 text-sm leading-relaxed">{innovator.idea}</p>
+                    <p className="text-sm leading-relaxed text-slate-300">{innovator.idea}</p>
                 </div>
                 
                 <div>
                     <h4 className="font-bold text-white mb-3">Key Impact</h4>
                     <div className="grid grid-cols-3 gap-4 text-center">
                         {innovator.achievements.map((ach) => (
-                          <div key={ach.label} className="bg-slate-700/50 p-3 rounded-lg">
+                          <div key={ach.label} className="rounded-lg border-t border-slate-600/70 bg-gradient-to-b from-slate-700/70 to-slate-800/40 p-3 shadow-sm">
                             <p className="text-xl font-bold text-green-400">{ach.metric}</p>
                             <p className="text-xs text-slate-400">{ach.label}</p>
                           </div>

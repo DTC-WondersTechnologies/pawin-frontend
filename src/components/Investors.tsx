@@ -184,19 +184,19 @@ const testimonials = [
 ];
 
 const StatCard: React.FC<{ value: string; label: string; }> = ({ value, label }) => (
-    <div className="bg-slate-800/50 p-6 rounded-xl border border-slate-700 text-center">
-        <p className="text-4xl font-bold text-amber-400 mb-2">{value}</p>
-        <p className="text-slate-400">{label}</p>
+    <div className="flex h-full min-h-[140px] flex-col items-center justify-center rounded-lg border-t border-slate-700 bg-gradient-to-b from-slate-800/70 to-slate-800/20 p-5 text-center shadow-sm transition-all duration-300 hover:-translate-y-1 hover:from-slate-800 hover:to-slate-800/40 hover:shadow-md sm:p-7">
+        <p className="mb-2 bg-gradient-to-r from-[#ffae1f] to-[#fe4f51] bg-clip-text text-4xl font-bold text-transparent">{value}</p>
+        <p className="text-sm leading-relaxed text-slate-300">{label}</p>
     </div>
 );
 
 const AdvantageCard: React.FC<{ icon: React.ReactNode; title: string; children: React.ReactNode }> = ({ icon, title, children }) => (
-  <div className="bg-slate-800 p-8 rounded-xl border border-slate-700 h-full">
-    <div className="bg-slate-700/50 rounded-lg w-12 h-12 flex items-center justify-center mb-5 text-amber-400">
+  <div className="flex h-full flex-col rounded-lg border-t border-slate-700 bg-gradient-to-b from-slate-800/70 to-slate-800/20 p-5 text-left shadow-sm transition-all duration-300 hover:-translate-y-1 hover:from-slate-800 hover:to-slate-800/40 hover:shadow-md sm:p-7">
+    <div className="mb-5 flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-slate-700/70 text-[#ffae1f]">
       {icon}
     </div>
-    <h3 className="text-xl font-bold text-white mb-3">{title}</h3>
-    <p className="text-slate-400 leading-relaxed">{children}</p>
+    <h3 className="mb-2 text-base font-semibold leading-tight text-slate-100 md:text-lg">{title}</h3>
+    <p className="mt-2 text-sm leading-relaxed text-slate-300 sm:text-base">{children}</p>
   </div>
 );
 
@@ -208,7 +208,7 @@ const DealCard: React.FC<DealCardProps> = ({ deal, onClick }) => {
     const sectorStyles = getSectorStyles(deal.sector);
 
     return (
-    <button onClick={onClick} className="bg-slate-800 p-6 rounded-xl border border-slate-700 space-y-4 transition-all duration-300 hover:border-amber-500 hover:bg-slate-800/80 flex flex-col text-left w-full h-full">
+    <button onClick={onClick} className="flex h-full w-full flex-col space-y-4 rounded-lg border-t border-slate-700 bg-gradient-to-b from-slate-800/70 to-slate-800/20 p-5 text-left shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-amber-500/70 hover:from-slate-800 hover:to-slate-800/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffae1f] sm:p-7">
         <div className="flex justify-between items-start">
             <div>
                 <div className={`inline-flex items-center gap-x-2 rounded-full px-3 py-1 text-sm font-semibold ${sectorStyles.background} ${sectorStyles.text} ring-1 ring-inset ${sectorStyles.ring}`}>
@@ -225,7 +225,7 @@ const DealCard: React.FC<DealCardProps> = ({ deal, onClick }) => {
         <p className="text-slate-400 leading-relaxed flex-grow">{deal.summary}</p>
         <div>
              <p className="text-sm font-semibold text-white mb-2">Key Traction</p>
-             <p className="text-sm text-slate-300 bg-slate-700/50 p-3 rounded-lg">{deal.traction}</p>
+             <p className="rounded-lg border-t border-slate-600/70 bg-gradient-to-b from-slate-700/70 to-slate-800/40 p-3 text-sm text-slate-300 shadow-sm">{deal.traction}</p>
         </div>
         <div className="pt-4 mt-auto border-t border-slate-700 flex justify-between items-center">
             <div>
@@ -242,8 +242,8 @@ const DealCard: React.FC<DealCardProps> = ({ deal, onClick }) => {
 
 
 const TestimonialCard: React.FC<typeof testimonials[0]> = ({ quote, avatar, name, role }) => (
-    <div className="bg-slate-800 p-8 rounded-xl border border-slate-700 h-full">
-      <p className="text-slate-300 mb-6 italic">"{quote}"</p>
+    <div className="flex h-full flex-col rounded-lg border-t border-slate-700 bg-gradient-to-b from-slate-800/70 to-slate-800/20 p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:from-slate-800 hover:to-slate-800/40 hover:shadow-md sm:p-7">
+      <p className="mb-6 flex-1 text-sm italic leading-relaxed text-slate-300 sm:text-base">"{quote}"</p>
       <div className="flex items-center">
         <img src={avatar} alt={name} className="w-12 h-12 rounded-full mr-4" />
         <div>

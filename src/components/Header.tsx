@@ -66,7 +66,7 @@ const Header: React.FC<HeaderProps> = ({ setCurrentPage, openJoinModal, currentP
             <div className="md:hidden">
               <button
                 onClick={() => setIsMenuOpen(true)}
-                className="text-white focus:outline-none"
+                className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-700 bg-gradient-to-b from-slate-800/70 to-slate-800/20 text-white shadow-sm transition-all duration-300 hover:border-[#ffae1f]/50 hover:from-slate-800 hover:to-slate-800/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffae1f]"
                 aria-label="Open menu"
               >
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -91,11 +91,11 @@ const Header: React.FC<HeaderProps> = ({ setCurrentPage, openJoinModal, currentP
           aria-hidden="true"
         />
         <div
-          className={`absolute top-0 right-0 h-full w-4/5 max-w-xs bg-slate-900 shadow-2xl transition-transform duration-300 ease-in-out transform ${
+          className={`absolute top-0 right-0 h-full w-4/5 max-w-xs border-l border-slate-700 bg-gradient-to-b from-slate-800/95 via-slate-900 to-slate-900 shadow-2xl transition-transform duration-300 ease-in-out transform ${
             isMenuOpen ? 'translate-x-0' : 'translate-x-full'
           }`}
         >
-          <div className="flex justify-between items-center p-6 border-b border-slate-800">
+          <div className="flex justify-between items-center border-b border-slate-700/80 p-6">
             <button
               onClick={() => handleNavClick('home')}
               className="focus:outline-none"
@@ -105,7 +105,7 @@ const Header: React.FC<HeaderProps> = ({ setCurrentPage, openJoinModal, currentP
             </button>
             <button
               onClick={() => setIsMenuOpen(false)}
-              className="text-white focus:outline-none"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-700 bg-gradient-to-b from-slate-700/70 to-slate-800/40 text-slate-200 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-[#ffae1f]/50 hover:text-white hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffae1f]"
               aria-label="Close menu"
             >
               <svg
@@ -123,21 +123,21 @@ const Header: React.FC<HeaderProps> = ({ setCurrentPage, openJoinModal, currentP
               </svg>
             </button>
           </div>
-          <nav className="flex flex-col p-4">
+          <nav className="flex flex-col gap-3 p-4">
             {navLinks.map(link => (
               <button
                 key={link.name}
                 onClick={() => handleNavClick(link.page)}
-                className={`text-slate-300 hover:bg-slate-800 hover:text-white transition-colors duration-200 text-left text-lg py-3 px-4 rounded-lg ${
+                className={`w-full rounded-lg border-t p-4 text-left text-base font-medium shadow-sm transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffae1f] ${
                   currentPage === link.page 
-                    ? 'bg-slate-800 text-white' 
-                    : ''
+                    ? 'border-[#ffae1f]/60 bg-gradient-to-b from-slate-800 to-slate-800/60 text-[#ffae1f] shadow-md'
+                    : 'border-slate-700 bg-gradient-to-b from-slate-800/70 to-slate-800/20 text-slate-300 hover:-translate-y-0.5 hover:from-slate-800 hover:to-slate-800/40 hover:text-white hover:shadow-md'
                 }`}>
                 {link.name}
               </button>
             ))}
           </nav>
-          <div className="absolute bottom-0 w-full p-6">
+          <div className="absolute bottom-0 w-full border-t border-slate-700/80 bg-gradient-to-t from-slate-900 to-transparent p-6">
             <button
               onClick={() => openJoinModal('general')}
               className="w-full bg-gradient-to-r from-[#ffae1f] to-[#fe4f51] text-white font-semibold px-5 py-3 rounded-lg hover:from-[#ffb733] hover:to-[#ff6b6d] transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-[#fe4f51]/30"
