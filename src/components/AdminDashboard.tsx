@@ -941,6 +941,7 @@ const AdminDashboard: React.FC = () => {
                     {/* Current video preview */}
                       {(() => {
                         const currentVideo = siteContent.find((d: any) => d.id === 'promo_video_url');
+                        const isYouTube = currentVideo?.content_value && /(youtube\.com|youtu\.?be)/.test(currentVideo.content_value);
                         return currentVideo?.content_value ? (
                           <div className="mb-4 p-3 bg-slate-900/50 rounded-xl border border-slate-800">
                             <div className="flex items-center justify-between mb-2">
@@ -949,28 +950,60 @@ const AdminDashboard: React.FC = () => {
                                 <Trash2 className="size-3" /> Remove
                               </button>
                             </div>
-                            <video src={currentVideo.content_value} controls className="w-full rounded-lg object-cover" />
+                            {isYouTube ? (
+                              <iframe 
+                                width="100%" 
+                                height="180" 
+                                src={currentVideo.content_value + (currentVideo.content_value.includes('?') ? '&' : '?') + 'enablejsapi=1'}
+                                title="PAWIN homepage video"
+                                frameBorder="0"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                allowFullScreen
+                                className="w-full rounded-lg object-cover"
+                              />
+                            ) : (
+                              <video src={currentVideo.content_value} controls className="w-full rounded-lg object-cover" />
+                            )}
                           </div>
                         ) : null;
                       })()}
                     <div className="flex gap-4">
                       <input 
                         id="promo_video_file"
-                        type="file" 
-                        accept="video/*"
-                        className="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-white outline-none focus:border-[#ffae1f]/50" 
+                        type="text" 
+                        value={siteContent.find((d: any) => d.id === 'promo_video_url')?.content_value || ''}
+                        onChange={(e) => {
+                          const val = e.target.value.trim();
+                          if (val && /(youtube\.com|youtu\.?be)/.test(val)) {
+                            updateSiteContent('promo_video_url', val);
+                          }
+                        }}
+                        className="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-white outline-none focus:border-[#ffae1f]/50 placeholder-slate-400 text-sm transition-colors disabled:opacity-50"
+                        placeholder="Enter YouTube URL (e.g., https://youtu.be/VIDEO_ID or https://www.youtube.com/embed/VIDEO_ID)"
                       />
                       <button 
                         onClick={async () => {
                           const fileInput = document.getElementById('promo_video_file') as HTMLInputElement;
+                          const urlInput = document.getElementById('promo_video_url_input') as HTMLInputElement;
+                          const urlValue = urlInput?.value.trim();
+                          
+                          // If YouTube URL entered, save directly
+                          if (urlValue && /(youtube\.com|youtu\.?be)/.test(urlValue)) {
+                            updateSiteContent('promo_video_url', urlValue);
+                            showToast("YouTube URL updated successfully", 'success');
+                            return;
+                          }
+                          
+                          // Otherwise, upload MP4 file
                           if (fileInput.files && fileInput.files.length > 0) {
                             setUploading('video');
                             const uploadResp = await api.uploadFile(fileInput.files[0]);
                             if (uploadResp.error) { showToast(uploadResp.error, 'error'); setUploading(null); return; }
                             updateSiteContent('promo_video_url', uploadResp.data.url);
                             setUploading(null);
+                            showToast("Video uploaded successfully", 'success');
                           } else {
-                            showToast("Please select a file first", 'error');
+                            showToast("Please select a file or enter a YouTube URL first", 'error');
                           }
                         }}
                         disabled={uploading !== null}
@@ -978,6 +1011,15 @@ const AdminDashboard: React.FC = () => {
                       >
                         {uploading === 'video' ? <><Loader2 className="size-4 animate-spin" /> Uploading...</> : 'Upload Video'}
                       </button>
+                      {/* YouTube URL helper */}
+                      {(() => {
+                        const ytUrl = siteContent.find((d: any) => d.id === 'promo_video_url');
+                        return ytUrl?.content_value && /(youtube\.com|youtu\.?be)/.test(ytUrl.content_value) ? (
+                          <div className="text-[10px] text-slate-500 mt-2">
+                            <span>Tip:</span> Accepted formats: <kbd className="bg-slate-800/50 px-2 rounded text-xs ms-1">youtu.be/VIDEO_ID</kbd> or <kbd className="bg-slate-800/50 px-2 rounded text-xs ms-1">youtube.com/embed/VIDEO_ID</kbd>
+                          </div>
+                        ) : null;
+                      })()}
                     </div>
                   </div>
 
