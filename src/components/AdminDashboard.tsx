@@ -941,7 +941,19 @@ const AdminDashboard: React.FC = () => {
                     {/* Current video preview */}
                       {(() => {
                         const currentVideo = siteContent.find((d: any) => d.id === 'promo_video_url');
-                        const isYouTube = currentVideo?.content_value && /(youtube\.com|youtu\.?be)/.test(currentVideo.content_value);
+                        
+                        // Extract YouTube URL from iframe HTML if needed
+                        let videoUrl = currentVideo?.content_value;
+                        const hasIframe = videoUrl && videoUrl.includes('<iframe');
+                        if (hasIframe) {
+                          const iframeMatch = videoUrl.match(/<iframe[^>]+src="([^"]+)"[^>]*>/i);
+                          if (iframeMatch && iframeMatch[1]) {
+                            videoUrl = iframeMatch[1];
+                          }
+                        }
+                        
+                        // Check if it's a YouTube URL (now definitely a URL, not iframe HTML)
+                        const isYouTube = videoUrl && /(youtube\.com|youtu\.?be)\/.+/.test(videoUrl);
                         return currentVideo?.content_value ? (
                           <div className="mb-4 p-3 bg-slate-900/50 rounded-xl border border-slate-800">
                             <div className="flex items-center justify-between mb-2">
@@ -954,7 +966,7 @@ const AdminDashboard: React.FC = () => {
                               <iframe 
                                 width="100%" 
                                 height="180" 
-                                src={currentVideo.content_value + (currentVideo.content_value.includes('?') ? '&' : '?') + 'enablejsapi=1'}
+                                src={videoUrl + (videoUrl.includes('?') ? '&' : '?') + 'enablejsapi=1'}
                                 title="PAWIN homepage video"
                                 frameBorder="0"
                                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
@@ -962,35 +974,61 @@ const AdminDashboard: React.FC = () => {
                                 className="w-full rounded-lg object-cover"
                               />
                             ) : (
-                              <video src={currentVideo.content_value} controls className="w-full rounded-lg object-cover" />
+                              <video src={videoUrl} controls className="w-full rounded-lg object-cover" />
                             )}
                           </div>
                         ) : null;
                       })()}
-                    <div className="flex gap-4">
-                      <input 
+                    <div className="w-full">
+                      {/* YouTube URL or Iframe Textarea */}
+                      <textarea 
                         id="promo_video_file"
-                        type="text" 
+                        rows={2}
                         value={siteContent.find((d: any) => d.id === 'promo_video_url')?.content_value || ''}
                         onChange={(e) => {
                           const val = e.target.value.trim();
-                          if (val && /(youtube\.com|youtu\.?be)/.test(val)) {
+                          
+                          // Check if it's a YouTube URL
+                          const youtubeUrlPattern = /(youtube\.com|youtu\.?be)\/.+/;
+                          if (val && youtubeUrlPattern.test(val)) {
+                            // It's a direct URL - save as-is
                             updateSiteContent('promo_video_url', val);
+                            return;
                           }
+                          
+                          // Check if it's an iframe HTML
+                          const iframeMatch = val.match(/<iframe[^>]+src="([^"]+)"[^>]*>/i);
+                          if (iframeMatch && iframeMatch[1] && youtubeUrlPattern.test(iframeMatch[1])) {
+                            // Extract YouTube URL from iframe src and save it
+                            updateSiteContent('promo_video_url', iframeMatch[1]);
+                            return;
+                          }
+                          
+                          // Neither valid URL nor valid iframe - do nothing (keep existing)
                         }}
-                        className="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-white outline-none focus:border-[#ffae1f]/50 placeholder-slate-400 text-sm transition-colors disabled:opacity-50"
-                        placeholder="Enter YouTube URL (e.g., https://youtu.be/VIDEO_ID or https://www.youtube.com/embed/VIDEO_ID)"
+                        className="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-white outline-none focus:border-[#ffae1f]/50 placeholder-slate-400 text-sm transition-colors disabled:opacity-50 resize-y"
+                        placeholder="Paste YouTube URL OR full iframe HTML code
+(e.g., https://youtu.be/VIDEO_ID or <iframe width='560' height='315' src='https://www.youtube.com/embed/VIDEO_ID' ...></iframe>)"
                       />
                       <button 
                         onClick={async () => {
                           const fileInput = document.getElementById('promo_video_file') as HTMLInputElement;
-                          const urlInput = document.getElementById('promo_video_url_input') as HTMLInputElement;
-                          const urlValue = urlInput?.value.trim();
+                          const urlInput = document.getElementById('promo_video_file') as HTMLTextAreaElement;
+                          const val = urlInput?.value.trim();
                           
                           // If YouTube URL entered, save directly
-                          if (urlValue && /(youtube\.com|youtu\.?be)/.test(urlValue)) {
-                            updateSiteContent('promo_video_url', urlValue);
+                          const youtubeUrlPattern = /(youtube\.com|youtu\.?be)\/.+/;
+                          if (val && youtubeUrlPattern.test(val)) {
+                            updateSiteContent('promo_video_url', val);
                             showToast("YouTube URL updated successfully", 'success');
+                            return;
+                          }
+                          
+                          // Check if it's an iframe HTML being submitted via button
+                          const iframeMatch = val.match(/<iframe[^>]+src="([^"]+)"[^>]*>/i);
+                          if (iframeMatch && iframeMatch[1] && youtubeUrlPattern.test(iframeMatch[1])) {
+                            updateSiteContent('promo_video_url', iframeMatch[1]);
+                            showToast("YouTube URL extracted from iframe successfully", 'success');
                             return;
                           }
                           
@@ -1003,7 +1041,7 @@ const AdminDashboard: React.FC = () => {
                             setUploading(null);
                             showToast("Video uploaded successfully", 'success');
                           } else {
-                            showToast("Please select a file or enter a YouTube URL first", 'error');
+                            showToast("Please enter a YouTube URL or iframe HTML, or select a file first", 'error');
                           }
                         }}
                         disabled={uploading !== null}
@@ -1016,7 +1054,10 @@ const AdminDashboard: React.FC = () => {
                         const ytUrl = siteContent.find((d: any) => d.id === 'promo_video_url');
                         return ytUrl?.content_value && /(youtube\.com|youtu\.?be)/.test(ytUrl.content_value) ? (
                           <div className="text-[10px] text-slate-500 mt-2">
-                            <span>Tip:</span> Accepted formats: <kbd className="bg-slate-800/50 px-2 rounded text-xs ms-1">youtu.be/VIDEO_ID</kbd> or <kbd className="bg-slate-800/50 px-2 rounded text-xs ms-1">youtube.com/embed/VIDEO_ID</kbd>
+                            <span>Tip:</span> Accepted formats: 
+                            <kbd className="bg-slate-800/50 px-2 rounded text-xs ms-1">youtu.be/VIDEO_ID</kbd>, 
+                            <kbd className="bg-slate-800/50 px-2 rounded text-xs ms-1">youtube.com/embed/VIDEO_ID</kbd>, 
+                            or full <kbd className="bg-slate-800/50 px-2 rounded text-xs ms-1">iframe HTML</kbd>
                           </div>
                         ) : null;
                       })()}
