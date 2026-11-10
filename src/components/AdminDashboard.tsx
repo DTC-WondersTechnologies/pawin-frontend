@@ -1144,6 +1144,36 @@ const AdminDashboard: React.FC = () => {
               )}
 
               {/* Users Tab */}
+              {/* Glass Icon Reveal Showcase */
+              {activeTab === "playground" && (
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                  <div className="bg-[#0d1117] border border-slate-800/50 rounded-2xl p-6">
+                    <GlassIconReveal
+                      logo={"/placeholder.svg?height=128&width=128"}
+                      look="light"
+                      logoColor="#0e1428"
+                      plateColor="#ffffff"
+                      iconPlate={false}
+                      tileSize={256}
+                      logoScale={0.7}
+                      finalScale={0.69}
+                    />
+                  </div>
+                  <div className="bg-[#0d1117] border border-slate-800/50 rounded-2xl p-6">
+                    <GlassIconReveal
+                      logo={"/placeholder.svg?height=128&width=128"}
+                      look="dark"
+                      logoColor="#ffffff"
+                      plateColor="#05070b"
+                      iconPlate={true}
+                      tileSize={256}
+                      logoScale={0.72}
+                      finalScale={1}
+                    />
+                  </div>
+                  <div className="bg-[#0d1117] border border-slate-800/50 rounded-2xl p-6">
+                    <GlassIconReveal
+                      logo="<svg xmlns=\http://www.w3.org/2000/svg viewBox=\0
               {activeTab === 'users' && (
                 <div>
                   <div className="flex items-center justify-between mb-4">
