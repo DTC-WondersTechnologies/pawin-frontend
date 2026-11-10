@@ -7,7 +7,6 @@ import Animated from './Animated';
 import { api } from '../services/api';
 import { CommunityEventTimeline, type CommunityEvent } from '@/components/ui/community-event-timeline';
 import { CardStack, type CardStackItem } from '@/components/ui/card-stack';
-import CardDeckCarousel from '@/components/ui/card-deck-carousel';
 
 interface CommunityProps {
   openJoinModal: (interest?: string) => void;
@@ -113,25 +112,32 @@ const Community: React.FC<CommunityProps> = ({ openJoinModal }) => {
                 exit={{ opacity: 0, x: -20 }}
                 transition={{ duration: 0.3 }}
               >
-                <CardDeckCarousel
-                  slides={moments.length > 0 ? moments.map((m: any) => ({
-                    image: m.image_url,
+                <CardStack
+                  items={moments.length > 0 ? moments.map((m: any) => ({
+                    id: m.id,
                     title: m.title,
-                    caption: m.description || '',
-                    alt: m.title
+                    description: m.description || '',
+                    imageSrc: m.image_url
                   })) : [
                     {
-                      image: "",
+                      id: 0,
                       title: "No moments yet",
-                      caption: "Check back soon!",
-                      alt: ""
+                      description: "Check back soon!",
+                      imageSrc: ""
                     }
                   ]}
-                  aspect="4 / 3"
-                  scatter={6}
-                  autoplay={4000}
-                  onChange={(index) => console.log("Slide changed to", index)}
-                  className="w-full"
+                  initialIndex={0}
+                  autoAdvance
+                  intervalMs={3000}
+                  pauseOnHover
+                  showDots
+                  cardWidth={isMobile ? Math.min(winWidth * 0.75, 280) : 520}
+                  cardHeight={isMobile ? 200 : 320}
+                  onCardClick={(item) => {
+                    if (item.imageSrc) {
+                      setSelectedImage(item.imageSrc);
+                    }
+                  }}
                 />
               </motion.div>
             )}
