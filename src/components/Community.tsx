@@ -7,6 +7,7 @@ import Animated from './Animated';
 import { api } from '../services/api';
 import { CommunityEventTimeline, type CommunityEvent } from '@/components/ui/community-event-timeline';
 import { CardStack, type CardStackItem } from '@/components/ui/card-stack';
+import CardDeckCarousel from '@/components/ui/card-deck-carousel';
 
 interface CommunityProps {
   openJoinModal: (interest?: string) => void;
@@ -82,7 +83,7 @@ const Community: React.FC<CommunityProps> = ({ openJoinModal }) => {
             </div>
           </Animated>
 
-          <div className="mx-auto w-full px-0 py-4 min-h-[400px] overflow-visible">
+          <div className="mx-auto w-full px-0 py-4 min-h-[350px] overflow-visible">
             <AnimatePresence mode="wait">
               {activeTab === 'events' ? (
                 <motion.div 
@@ -112,38 +113,26 @@ const Community: React.FC<CommunityProps> = ({ openJoinModal }) => {
                 exit={{ opacity: 0, x: -20 }}
                 transition={{ duration: 0.3 }}
               >
-                <div 
-                  className="flex justify-center items-center w-full min-h-[350px] md:min-h-[500px] mt-8 overflow-hidden"
-                  style={{ maskImage: 'linear-gradient(to right, transparent 0%, black 15%, black 85%, transparent 100%)', WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 15%, black 85%, transparent 100%)' }}
-                >
-                  <CardStack
-                    items={moments.length > 0 ? moments.map((m: any) => ({
-                      id: m.id,
-                      title: m.title,
-                      description: m.description || '',
-                      imageSrc: m.image_url
-                    })) : [
-                      {
-                        id: 0,
-                        title: "No moments yet",
-                        description: "Check back soon!",
-                        imageSrc: ""
-                      }
-                    ]}
-                    initialIndex={0}
-                    autoAdvance
-                    intervalMs={3000}
-                    pauseOnHover
-                    showDots
-                    cardWidth={isMobile ? Math.min(winWidth * 0.75, 280) : 520}
-                    cardHeight={isMobile ? 200 : 320}
-                    onCardClick={(item) => {
-                      if (item.imageSrc) {
-                        setSelectedImage(item.imageSrc);
-                      }
-                    }}
-                  />
-                </div>
+                <CardDeckCarousel
+                  slides={moments.length > 0 ? moments.map((m: any) => ({
+                    image: m.image_url,
+                    title: m.title,
+                    caption: m.description || '',
+                    alt: m.title
+                  })) : [
+                    {
+                      image: "",
+                      title: "No moments yet",
+                      caption: "Check back soon!",
+                      alt: ""
+                    }
+                  ]}
+                  aspect="4 / 3"
+                  scatter={6}
+                  autoplay={4000}
+                  onChange={(index) => console.log("Slide changed to", index)}
+                  className="w-full"
+                />
               </motion.div>
             )}
             </AnimatePresence>
@@ -158,7 +147,7 @@ const Community: React.FC<CommunityProps> = ({ openJoinModal }) => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/90 backdrop-blur-sm p-4 md:p-8"
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950 /90 backdrop-blur-sm p-4 md:p-8"
             onClick={() => setSelectedImage(null)}
           >
             <button 
