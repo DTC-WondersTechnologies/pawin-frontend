@@ -202,6 +202,29 @@ const AdminDashboard: React.FC = () => {
     }
   };
 
+  const removeReview = async (num: number) => {
+    if (!window.confirm(`Remove review #${num}?`)) return;
+    const keys = [`review_${num}_name`, `review_${num}_role`, `review_${num}_quote`, `review_${num}_avatar`];
+    const failures: string[] = [];
+    for (const key of keys) {
+      // Skip keys that are not in the current data (avoids 404 on missing avatar etc.)
+      if (!siteContent.some((d: any) => d.id === key)) continue;
+      try {
+        const { error } = await api.deleteMedia(key);
+        if (error) failures.push(key);
+      } catch {
+        failures.push(key);
+      }
+    }
+    if (failures.length > 0) {
+      showToast(`Could not remove: ${failures.join(', ')}`, 'error');
+    } else {
+      await api.submitLog(user?.email || 'unknown', `Deleted review #${num}`, 'success');
+      showToast('Review removed');
+    }
+    fetchData();
+  };
+
   const deleteItem = async (id: string | number, table: string) => {
     if (!window.confirm('Are you sure you want to delete this item?')) return;
     try {
@@ -1483,8 +1506,11 @@ const AdminDashboard: React.FC = () => {
                         <Star className="size-5 text-amber-400" /> Community Reviews
                       </h3>
                       <button onClick={() => {
-                        const existing = siteContent.filter((d: any) => d.id?.startsWith('review_') && d.id.endsWith('_name'));
-                        const nextNum = existing.length + 1;
+                        const existing = siteContent
+                          .map((d: any) => d.id?.match(/^review_(\d+)_/))
+                          .filter(Boolean)
+                          .map((m: RegExpMatchArray) => parseInt(m[1]));
+                        const nextNum = existing.length > 0 ? Math.max(...existing) + 1 : 1;
                         updateSiteContent(`review_${nextNum}_name`, 'New Reviewer');
                         updateSiteContent(`review_${nextNum}_role`, 'Role');
                         updateSiteContent(`review_${nextNum}_quote`, 'Review text');
@@ -1518,13 +1544,7 @@ const AdminDashboard: React.FC = () => {
                               <div key={num} className="bg-slate-900/50 p-5 rounded-xl border border-slate-800">
                                 <div className="flex items-center justify-between mb-3">
                                   <label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Review #{num}</label>
-                                  <button onClick={() => {
-                                    deleteSiteContent(`review_${num}_name`);
-                                    deleteSiteContent(`review_${num}_role`);
-                                    deleteSiteContent(`review_${num}_quote`);
-                                    deleteSiteContent(`review_${num}_avatar`);
-                                    fetchData();
-                                  }} className="text-[10px] text-red-400 hover:text-red-300 font-bold flex items-center gap-1">
+                                  <button onClick={() => removeReview(num)} className="text-[10px] text-red-400 hover:text-red-300 font-bold flex items-center gap-1">
                                     <Trash2 className="size-3" /> Remove
                                   </button>
                                 </div>
