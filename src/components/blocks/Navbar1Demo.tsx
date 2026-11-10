@@ -1,5 +1,5 @@
 import React from 'react';
-import { Users, Briefcase, Heart, Book, Info, Mail, Globe, Zap, Trees } from "lucide-react";
+import { Users, Briefcase, Heart, Book, Info, Mail, Globe, Zap, Trees, Microscope } from "lucide-react";
 import { Navbar1 } from "./shadcnblocks-com-navbar1";
 
 interface Navbar1DemoProps {
@@ -27,6 +27,12 @@ const Navbar1Demo: React.FC<Navbar1DemoProps> = ({ setCurrentPage, openJoinModal
         title: "Services",
         url: "#",
         items: [
+          {
+            title: "Research Consultancy",
+            description: "Turning evidence into actionable insight.",
+            icon: <Microscope className="size-5 shrink-0 text-[#fe4f51]" />,
+            url: "projects/research-consultancy",
+          },
           {
             title: "Business Strategy & Consultancy",
             description: "Delivering excellence with international standards.",

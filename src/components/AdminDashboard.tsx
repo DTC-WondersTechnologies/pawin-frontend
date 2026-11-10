@@ -1069,7 +1069,7 @@ const AdminDashboard: React.FC = () => {
                       <Image className="size-5 text-blue-400" /> What We Do
                     </h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                      {[1, 2, 3, 4, 5, 6].map((num) => {
+                      {[1, 2, 3, 4, 5, 6, 7].map((num) => {
                         const currentImage = siteContent.find((d: any) => d.id === `innovation_${num}_image`);
                         return (
                           <div key={num} className="space-y-3 bg-slate-900/50 p-6 rounded-2xl border border-slate-800">

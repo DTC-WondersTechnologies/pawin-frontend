@@ -62,6 +62,14 @@ const baseInnovations: InnovationData[] = [
     description: "Building bridges for growth and impact through strategic financial connections. We connect ambitious projects with the partners, grants, and investors needed to unlock their full potential.",
     categoryColor: "bg-red-500/30 text-red-300",
     slug: "partnerships-grants-investment"
+  },
+  {
+    image: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80",
+    category: "Research",
+    title: "Research Consultancy",
+    description: "Turning evidence into actionable insight through market studies, feasibility assessments, and data-driven analysis. We help organizations understand opportunities and make confident decisions across African markets.",
+    categoryColor: "bg-cyan-500/30 text-cyan-300",
+    slug: "research-consultancy"
   }
 ];
 
