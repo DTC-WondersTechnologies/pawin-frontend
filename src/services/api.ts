@@ -159,8 +159,16 @@ class ApiClient {
   async updateEvent(id: number, data: any) { return this.request(`/events/${id}`, { method: 'PUT', body: JSON.stringify(data) }); }
   async deleteEvent(id: number) { return this.request(`/events/${id}`, { method: 'DELETE' }); }
   async getUsers() { return this.request<any[]>('/users'); }
+  async createUser(data: any) { return this.request('/users', { method: 'POST', body: JSON.stringify(data) }); }
+  async updateUser(id: string, data: any) { return this.request(`/users/${id}`, { method: 'PATCH', body: JSON.stringify(data) }); }
+  async deleteUser(id: string) { return this.request(`/users/${id}`, { method: 'DELETE' }); }
   async getLogs() { return this.request<any[]>('/audit'); }
-  async submitLog(email: string, action: string, status: string) { return this.request('/audit', { method: 'POST', body: JSON.stringify({ user_email: email, action, status }) }); }
+  async submitLog(email: string, action: string, status: string, ip?: string, ua?: string) {
+    return this.request('/audit', {
+      method: 'POST',
+      body: JSON.stringify({ user_email: email, action, status, ip_address: ip, user_agent: ua }),
+    });
+  }
   async getMedia() { return this.request<any[]>('/content'); }
   async updateMedia(id: string, value: string) { return this.request('/content', { method: 'POST', body: JSON.stringify({id, content_value: value})}); }
   async deleteMedia(id: string) { return this.request(`/content/${id}`, { method: 'DELETE' }); }

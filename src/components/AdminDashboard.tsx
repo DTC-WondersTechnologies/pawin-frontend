@@ -7,10 +7,132 @@ import {
   LogOut, Bell, Search, Filter, Home,
   FileText, Activity, ShieldCheck, List, Image, Video,
   Calendar, MapPin, Plus, Loader2, Target,
-  TrendingUp, Star, BookOpen
+  TrendingUp, Star, BookOpen, Save, Pencil, UserPlus
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
+import FileDrop from './ui/file-drop';
+
+type AdminTab =
+  | 'applications' | 'messages' | 'users' | 'logs' | 'settings' | 'media'
+  | 'events' | 'current_trajectory' | 'community_reviews' | 'programs'
+  | 'notifications' | 'legal';
+
+type Dataset = 'applications' | 'messages' | 'users' | 'events' | 'logs' | 'moments' | 'siteContent';
+
+// Only the datasets each tab actually renders.
+const TAB_DATASETS: Record<AdminTab, Dataset[]> = {
+  applications: ['applications', 'messages', 'users', 'events'],
+  programs: ['applications'],
+  messages: ['messages'],
+  users: ['users'],
+  events: ['events'],
+  logs: ['logs'],
+  media: ['siteContent', 'moments'],
+  current_trajectory: ['siteContent'],
+  community_reviews: ['siteContent'],
+  legal: ['siteContent'],
+  settings: [],
+  notifications: [],
+};
+
+interface SiteFieldProps {
+  id?: string;
+  contentId: string;
+  serverValue?: string;
+  onSave: (id: string, value: string) => void;
+  multiline?: boolean;
+  inputType?: string;
+  rows?: number;
+  placeholder?: string;
+  className?: string;
+  saveOnChange?: boolean;
+  debounceMs?: number;
+  saveSignal?: number;
+}
+
+/**
+ * Controlled editor for a single `site_content` key.
+ * Keeps the value local while typing, saves on blur (or debounced on change),
+ * and re-syncs only when the server value changes externally (upload, delete).
+ */
+const SiteField: React.FC<SiteFieldProps> = ({
+  id,
+  contentId,
+  serverValue = '',
+  onSave,
+  multiline = false,
+  inputType = 'text',
+  rows = 3,
+  placeholder,
+  className,
+  saveOnChange = false,
+  debounceMs = 700,
+  saveSignal = 0,
+}) => {
+  const [value, setValue] = useState(serverValue);
+  const valueRef = useRef(serverValue);
+  const savedRef = useRef(serverValue);
+  const timerRef = useRef<number | null>(null);
+  const onSaveRef = useRef(onSave);
+  onSaveRef.current = onSave;
+
+  useEffect(() => {
+    const next = serverValue ?? '';
+    // Only pull in external changes; never clobber what the user is typing.
+    if (next !== savedRef.current) {
+      savedRef.current = next;
+      valueRef.current = next;
+      setValue(next);
+    }
+  }, [serverValue]);
+
+  const commit = (v: string) => {
+    if (v === savedRef.current) return;
+    savedRef.current = v;
+    onSaveRef.current(contentId, v);
+  };
+
+  const change = (v: string) => {
+    valueRef.current = v;
+    setValue(v);
+    if (!saveOnChange) return;
+    if (timerRef.current) window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => {
+      timerRef.current = null;
+      commit(valueRef.current);
+    }, debounceMs);
+  };
+
+  const flush = () => {
+    if (timerRef.current) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+    commit(valueRef.current);
+  };
+
+  useEffect(() => () => {
+    if (timerRef.current) window.clearTimeout(timerRef.current);
+  }, []);
+
+  // Flush pending edits when the global Save button is pressed.
+  useEffect(() => {
+    if (saveSignal > 0) flush();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [saveSignal]);
+
+  const shared = {
+    id,
+    value,
+    placeholder,
+    className,
+    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => change(e.target.value),
+    onBlur: flush,
+  };
+
+  return multiline ? <textarea rows={rows} {...shared} /> : <input type={inputType} {...shared} />;
+};
 
 const AdminDashboard: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'applications' | 'messages' | 'users' | 'logs' | 'settings' | 'media' | 'events' | 'current_trajectory' | 'community_reviews' | 'programs' | 'notifications' | 'legal'>('applications');
@@ -24,6 +146,21 @@ const AdminDashboard: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
   const [uploading, setUploading] = useState<string | null>(null);
+  const [saveSignal, setSaveSignal] = useState(0);
+  const [savingAll, setSavingAll] = useState(false);
+  const [userModal, setUserModal] = useState<{ mode: 'create' | 'edit'; id?: string } | null>(null);
+  const [savingUser, setSavingUser] = useState(false);
+  const [userForm, setUserForm] = useState({
+    full_name: '',
+    email: '',
+    username: '',
+    role: 'member',
+    password: '',
+    is_active: true,
+  });
+  const hasLoadedRef = useRef(false);
+  const fetchSeqRef = useRef(0);
+  const loadedTabsRef = useRef<Set<string>>(new Set());
   const [user, setUser] = useState<any>(null);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [editingEventId, setEditingEventId] = useState<number | null>(null);
@@ -55,9 +192,12 @@ const AdminDashboard: React.FC = () => {
   }, [navigate]);
 
   useEffect(() => {
-    if (authChecked) {
-      fetchData();
+    if (!authChecked) return;
+    const firstLoad = !hasLoadedRef.current;
+    if (firstLoad || !loadedTabsRef.current.has(activeTab)) {
+      fetchData(firstLoad);
     }
+    hasLoadedRef.current = true;
   }, [activeTab, authChecked]);
 
   useEffect(() => {
@@ -70,38 +210,63 @@ const AdminDashboard: React.FC = () => {
     return () => clearInterval(interval);
   }, [heroPreview, siteContent]);
 
-  const fetchData = async () => {
-    setLoading(true);
+  // Lazy per-tab data loading: each tab only fetches what it renders.
+  const fetchDataset = async (dataset: Dataset): Promise<any[]> => {
+    switch (dataset) {
+      case 'applications': return (await api.getApplications()).data || [];
+      case 'messages': return (await api.getContactMessages()).data || [];
+      case 'users': return (await api.getUsers()).data || [];
+      case 'events': return (await api.getEvents()).data || [];
+      case 'logs': return (await api.getLogs()).data || [];
+      case 'moments': return (await api.getAdminMoments()).data || [];
+      case 'siteContent': return (await api.getMedia()).data || [];
+    }
+  };
+
+  const applyDataset = (dataset: Dataset, data: any[]) => {
+    switch (dataset) {
+      case 'applications': setApplications(data); break;
+      case 'messages': setMessages(data); break;
+      case 'users': setUsers(data); break;
+      case 'events': setEvents(data); break;
+      case 'logs': setLogs(data); break;
+      case 'moments': setMoments(data); break;
+      case 'siteContent': setSiteContent(data); break;
+    }
+  };
+
+  const fetchData = async (showLoader = false) => {
+    const seq = ++fetchSeqRef.current;
+    const tab = activeTab as AdminTab;
+    if (showLoader) setLoading(true);
     setError(null);
     try {
-      const [appsRes, msgsRes, usersRes, eventsRes] = await Promise.all([
-        api.getApplications(),
-        api.getContactMessages(),
-        api.getUsers(),
-        api.getEvents()
-      ]);
-
-      setApplications(appsRes.data || []);
-      setMessages(msgsRes.data || []);
-      setUsers(usersRes.data || []);
-      setEvents(eventsRes.data || []);
-
-      const momentsRes = await api.getAdminMoments();
-      setMoments(momentsRes.data || []);
-
-      if (activeTab === 'logs') {
-        const logsRes = await api.getLogs();
-        setLogs(logsRes.data || []);
+      const datasets = TAB_DATASETS[tab] || [];
+      await Promise.all(
+        datasets.map(async (dataset) => {
+          const data = await fetchDataset(dataset);
+          if (seq !== fetchSeqRef.current) return;
+          applyDataset(dataset, data);
+        })
+      );
+      if (seq === fetchSeqRef.current) loadedTabsRef.current.add(tab);
+    } catch (err) {
+      if (seq === fetchSeqRef.current) {
+        loadedTabsRef.current.delete(tab);
+        setError(err instanceof Error ? err.message : 'Failed to connect to backend');
       }
+    } finally {
+      if (seq === fetchSeqRef.current) setLoading(false);
+    }
+  };
 
-      // Always fetch siteContent for media tab to show previews
+  // Lightweight refresh for site_content only — never unmounts the page.
+  const refreshSiteContent = async () => {
+    try {
       const mediaRes = await api.getMedia();
       setSiteContent(mediaRes.data || []);
-
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to connect to backend');
-    } finally {
-      setLoading(false);
+    } catch {
+      // Non-fatal: the optimistic local state remains visible.
     }
   };
 
@@ -177,34 +342,136 @@ const AdminDashboard: React.FC = () => {
     if (form) form.reset();
   };
 
-  const updateSiteContent = async (id: string, value: string) => {
+  const applySiteContentValue = (id: string, value: string) => {
+    setSiteContent((prev: any[]) => {
+      const exists = prev.some((d: any) => d.id === id);
+      return exists
+        ? prev.map((d: any) => (d.id === id ? { ...d, content_value: value } : d))
+        : [...prev, { id, content_value: value }];
+    });
+  };
+
+  const updateSiteContent = async (id: string, value: string, opts?: { silent?: boolean }) => {
+    // Optimistic update: the UI reflects the change immediately, no refetch/unmount.
+    applySiteContentValue(id, value);
     try {
       const { error } = await api.updateMedia(id, value);
       if (error) throw new Error(error);
-      
-      await api.submitLog(user?.email || 'unknown', `Updated site content: ${id}`, 'success');
-      showToast('Content updated successfully!');
-      fetchData();
+      // Re-apply in case an in-flight full fetch overwrote the optimistic value.
+      applySiteContentValue(id, value);
+      if (!opts?.silent) {
+        api.submitLog(user?.email || 'unknown', `Updated site content: ${id}`, 'success').catch(() => {});
+        showToast('Content updated successfully!');
+      }
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Update failed', 'error');
+      refreshSiteContent();
     }
   };
 
   const deleteSiteContent = async (id: string) => {
     if (!window.confirm(`Remove this media?`)) return;
+    setSiteContent((prev: any[]) => prev.filter((d: any) => d.id !== id));
     try {
       const { error } = await api.deleteMedia(id);
       if (error) throw new Error(error);
-      await api.submitLog(user?.email || 'unknown', `Deleted site content: ${id}`, 'success');
-      fetchData();
+      api.submitLog(user?.email || 'unknown', `Deleted site content: ${id}`, 'success').catch(() => {});
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Delete failed', 'error');
+      refreshSiteContent();
     }
+  };
+
+  // Remove several related keys with a single confirmation and a single refresh.
+  const deleteSiteContentKeys = async (ids: string[], confirmMessage?: string) => {
+    if (confirmMessage && !window.confirm(confirmMessage)) return;
+    const present = ids.filter((id) => siteContent.some((d: any) => d.id === id));
+    if (present.length === 0) return;
+    setSiteContent((prev: any[]) => prev.filter((d: any) => !present.includes(d.id)));
+    const failures: string[] = [];
+    for (const id of present) {
+      try {
+        const { error } = await api.deleteMedia(id);
+        if (error) failures.push(id);
+      } catch {
+        failures.push(id);
+      }
+    }
+    if (failures.length > 0) {
+      showToast(`Could not remove: ${failures.join(', ')}`, 'error');
+      refreshSiteContent();
+    } else {
+      api.submitLog(user?.email || 'unknown', `Deleted site content: ${present.join(', ')}`, 'success').catch(() => {});
+    }
+  };
+
+  // Add several related keys in one batch (single toast, single optimistic update).
+  const addSiteContentEntries = async (entries: Record<string, string>, label: string) => {
+    setSiteContent((prev: any[]) => [
+      ...prev,
+      ...Object.entries(entries).map(([id, content_value]) => ({ id, content_value })),
+    ]);
+    try {
+      await Promise.all(Object.entries(entries).map(([id, value]) => api.updateMedia(id, value)));
+      api.submitLog(user?.email || 'unknown', `Added ${label}`, 'success').catch(() => {});
+      showToast(`${label} added`);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : `Could not add ${label.toLowerCase()}`, 'error');
+      refreshSiteContent();
+    }
+  };
+
+  const addReview = async () => {
+    const existing = siteContent
+      .map((d: any) => d.id?.match(/^review_(\d+)_/))
+      .filter(Boolean)
+      .map((m: RegExpMatchArray) => parseInt(m[1]));
+    const nextNum = existing.length > 0 ? Math.max(...existing) + 1 : 1;
+    await addSiteContentEntries(
+      {
+        [`review_${nextNum}_name`]: 'New Reviewer',
+        [`review_${nextNum}_role`]: 'Role',
+        [`review_${nextNum}_quote`]: 'Review text',
+      },
+      `review #${nextNum}`
+    );
+  };
+
+  const addTeamMember = async () => {
+    const existing = siteContent
+      .map((d: any) => d.id?.match(/^team_member_(\d+)_name$/))
+      .filter(Boolean)
+      .map((m: RegExpMatchArray) => parseInt(m[1]));
+    const nextNum = existing.length > 0 ? Math.max(...existing) + 1 : 1;
+    await addSiteContentEntries(
+      {
+        [`team_member_${nextNum}_name`]: 'New Member',
+        [`team_member_${nextNum}_role`]: 'Role',
+        [`team_member_${nextNum}_bio`]: 'Bio',
+      },
+      `team member #${nextNum}`
+    );
+  };
+
+  const addTrajectoryStat = async () => {
+    const existing = siteContent
+      .map((d: any) => d.id?.match(/^trajectory_stat_(\d+)_label$/))
+      .filter(Boolean)
+      .map((m: RegExpMatchArray) => parseInt(m[1]));
+    const nextNum = existing.length > 0 ? Math.max(...existing) + 1 : 1;
+    await addSiteContentEntries(
+      {
+        [`trajectory_stat_${nextNum}_label`]: 'New Stat',
+        [`trajectory_stat_${nextNum}_value`]: '0',
+      },
+      `trajectory stat #${nextNum}`
+    );
   };
 
   const removeReview = async (num: number) => {
     if (!window.confirm(`Remove review #${num}?`)) return;
     const keys = [`review_${num}_name`, `review_${num}_role`, `review_${num}_quote`, `review_${num}_avatar`];
+    setSiteContent((prev: any[]) => prev.filter((d: any) => !keys.includes(d.id)));
     const failures: string[] = [];
     for (const key of keys) {
       // Skip keys that are not in the current data (avoids 404 on missing avatar etc.)
@@ -218,11 +485,115 @@ const AdminDashboard: React.FC = () => {
     }
     if (failures.length > 0) {
       showToast(`Could not remove: ${failures.join(', ')}`, 'error');
+      refreshSiteContent();
     } else {
-      await api.submitLog(user?.email || 'unknown', `Deleted review #${num}`, 'success');
+      api.submitLog(user?.email || 'unknown', `Deleted review #${num}`, 'success').catch(() => {});
       showToast('Review removed');
     }
-    fetchData();
+  };
+
+  const saveSiteField = (id: string, value: string) => {
+    updateSiteContent(id, value, { silent: true });
+  };
+
+  const saveAll = async () => {
+    setSavingAll(true);
+    // Commit any focused editor first (covers onBlur-based fields too).
+    (document.activeElement as HTMLElement | null)?.blur();
+    // Tell every SiteField to flush its pending value.
+    setSaveSignal((n) => n + 1);
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    setSavingAll(false);
+    showToast('All changes saved');
+  };
+
+  const savePromoVideo = (raw: string) => {
+    const val = raw.trim();
+    const youtubeUrlPattern = /(youtube\.com|youtu\.?be)\/.+/;
+    if (val && youtubeUrlPattern.test(val)) {
+      updateSiteContent('promo_video_url', val, { silent: true });
+      return;
+    }
+    const iframeMatch = val.match(/<iframe[^>]+src="([^"]+)"[^>]*>/i);
+    if (iframeMatch?.[1] && youtubeUrlPattern.test(iframeMatch[1])) {
+      updateSiteContent('promo_video_url', iframeMatch[1], { silent: true });
+    }
+  };
+
+  const openCreateUser = () => {
+    setUserForm({ full_name: '', email: '', username: '', role: 'member', password: '', is_active: true });
+    setUserModal({ mode: 'create' });
+  };
+
+  const openEditUser = (u: any) => {
+    setUserForm({
+      full_name: u.profile?.full_name || '',
+      email: u.email || '',
+      username: u.username || '',
+      role: u.role || 'member',
+      password: '',
+      is_active: u.is_active ?? true,
+    });
+    setUserModal({ mode: 'edit', id: u.id });
+  };
+
+  const submitUser = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!userModal) return;
+    setSavingUser(true);
+    try {
+      if (userModal.mode === 'create') {
+        if (!userForm.password) {
+          showToast('Password is required for a new user', 'error');
+          setSavingUser(false);
+          return;
+        }
+        const { error } = await api.createUser({
+          email: userForm.email,
+          password: userForm.password,
+          full_name: userForm.full_name,
+          username: userForm.username || null,
+          role: userForm.role,
+          is_active: userForm.is_active,
+        });
+        if (error) throw new Error(error);
+        api.submitLog(user?.email || 'unknown', `Created user ${userForm.email}`, 'success').catch(() => {});
+        showToast('User created');
+      } else if (userModal.id) {
+        const payload: Record<string, any> = {
+          email: userForm.email,
+          full_name: userForm.full_name,
+          username: userForm.username || null,
+          role: userForm.role,
+          is_active: userForm.is_active,
+        };
+        if (userForm.password) payload.password = userForm.password;
+        const { error } = await api.updateUser(userModal.id, payload);
+        if (error) throw new Error(error);
+        api.submitLog(user?.email || 'unknown', `Updated user ${userForm.email}`, 'success').catch(() => {});
+        showToast('User updated');
+      }
+      setUserModal(null);
+      fetchData();
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Could not save user', 'error');
+    } finally {
+      setSavingUser(false);
+    }
+  };
+
+  const deleteUser = async (u: any) => {
+    if (!window.confirm(`Delete ${u.profile?.full_name || u.email}? This cannot be undone.`)) return;
+    setUsers((prev) => prev.filter((x: any) => x.id !== u.id));
+    try {
+      const { error } = await api.deleteUser(u.id);
+      if (error) throw new Error(error);
+      api.submitLog(user?.email || 'unknown', `Deleted user ${u.email}`, 'success').catch(() => {});
+      showToast('User deleted');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Delete failed', 'error');
+      fetchData();
+    }
   };
 
   const deleteItem = async (id: string | number, table: string) => {
@@ -273,23 +644,139 @@ const AdminDashboard: React.FC = () => {
                 const { type, num } = confirmRemove;
                 setConfirmRemove(null);
                 if (type === 'team_member') {
-                  for (const key of ['name', 'role', 'bio', 'avatar', 'linkedin', 'x', 'instagram']) {
-                    await api.deleteMedia(`team_member_${num}_${key}`);
-                  }
+                  await deleteSiteContentKeys(
+                    ['name', 'role', 'bio', 'avatar', 'linkedin', 'x', 'instagram'].map(
+                      (key) => `team_member_${num}_${key}`
+                    )
+                  );
                 }
-                fetchData();
               }} className="px-5 py-2.5 rounded-xl text-sm font-bold bg-red-600 hover:bg-red-500 text-white transition-all">Remove</button>
             </div>
           </div>
         </div>
       )}
+      {/* User create / edit modal */}
+      {userModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={() => !savingUser && setUserModal(null)}>
+          <form
+            onSubmit={submitUser}
+            onClick={(e) => e.stopPropagation()}
+            className="bg-[#0d1117] border border-slate-800 rounded-2xl p-6 sm:p-8 w-full max-w-lg shadow-2xl max-h-[90vh] overflow-y-auto"
+          >
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-9 h-9 rounded-lg bg-blue-500/10 flex items-center justify-center">
+                {userModal.mode === 'create' ? <UserPlus className="size-5 text-blue-400" /> : <Pencil className="size-5 text-blue-400" />}
+              </div>
+              <div>
+                <h3 className="text-white font-bold text-lg">{userModal.mode === 'create' ? 'Add User' : 'Edit User'}</h3>
+                <p className="text-xs text-slate-500">{userModal.mode === 'create' ? 'Create a new PAWIN member account' : 'Update account details and permissions'}</p>
+              </div>
+            </div>
+
+            <div className="grid gap-4">
+              <div>
+                <label className="block text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-1.5">Full Name</label>
+                <input
+                  required
+                  value={userForm.full_name}
+                  onChange={(e) => setUserForm({ ...userForm, full_name: e.target.value })}
+                  className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2.5 text-sm text-white outline-none focus:border-blue-500/50"
+                  placeholder="e.g. Jonas Japhet Leonard"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-1.5">Email</label>
+                <input
+                  required
+                  type="email"
+                  value={userForm.email}
+                  onChange={(e) => setUserForm({ ...userForm, email: e.target.value })}
+                  className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2.5 text-sm text-white outline-none focus:border-blue-500/50"
+                  placeholder="user@example.com"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-1.5">Username</label>
+                <input
+                  value={userForm.username}
+                  onChange={(e) => setUserForm({ ...userForm, username: e.target.value })}
+                  className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2.5 text-sm text-white outline-none focus:border-blue-500/50"
+                  placeholder="Leave blank to generate from email"
+                />
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-1.5">Role</label>
+                  <select
+                    value={userForm.role}
+                    onChange={(e) => setUserForm({ ...userForm, role: e.target.value })}
+                    className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2.5 text-sm text-white outline-none focus:border-blue-500/50"
+                  >
+                    <option value="member">Member</option>
+                    <option value="innovator">Innovator</option>
+                    <option value="investor">Investor</option>
+                    <option value="admin">Admin</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-1.5">
+                    {userModal.mode === 'create' ? 'Password' : 'New Password'}
+                  </label>
+                  <input
+                    type="password"
+                    required={userModal.mode === 'create'}
+                    value={userForm.password}
+                    onChange={(e) => setUserForm({ ...userForm, password: e.target.value })}
+                    className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2.5 text-sm text-white outline-none focus:border-blue-500/50"
+                    placeholder={userModal.mode === 'create' ? 'Minimum 6 characters' : 'Leave blank to keep current'}
+                  />
+                </div>
+              </div>
+              <label className="flex items-center justify-between bg-slate-900/50 border border-slate-800 rounded-lg px-4 py-3 cursor-pointer">
+                <span>
+                  <span className="block text-sm font-bold text-white">Account Active</span>
+                  <span className="block text-[11px] text-slate-500">Inactive users cannot sign in</span>
+                </span>
+                <input
+                  type="checkbox"
+                  checked={userForm.is_active}
+                  onChange={(e) => setUserForm({ ...userForm, is_active: e.target.checked })}
+                  className="size-5 accent-blue-500"
+                />
+              </label>
+            </div>
+
+            <div className="flex gap-3 justify-end mt-6">
+              <button
+                type="button"
+                onClick={() => setUserModal(null)}
+                disabled={savingUser}
+                className="px-5 py-2.5 rounded-xl text-sm font-bold text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 transition-all disabled:opacity-60"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={savingUser}
+                className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold bg-blue-600 hover:bg-blue-500 text-white transition-all disabled:opacity-60"
+              >
+                {savingUser && <Loader2 className="size-4 animate-spin" />}
+                {userModal.mode === 'create' ? 'Create User' : 'Save Changes'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
       {/* Mobile overlay */}
       {sidebarOpen && (
         <div className="fixed inset-0 bg-black/60 z-30 md:hidden" onClick={() => setSidebarOpen(false)} />
       )}
 
       {/* Sidebar */}
-      <aside className={`fixed w-64 bg-[#0d1117] border-r border-slate-800 flex flex-col h-full z-40 transition-transform duration-300 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}>
+      <aside
+      className={`fixed top-0 left-0 h-full w-full md:w-64 bg-[#0d1117] border-r border-slate-800 flex flex-col h-full z-40 transition-transform duration-300 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}
+    >
         <div className="p-6 flex items-center gap-3">
           <div className="w-8 h-8 bg-gradient-to-br from-[#ffae1f] to-[#fe4f51] rounded-lg flex items-center justify-center">
             <ShieldCheck className="size-5 text-white" />
@@ -418,7 +905,7 @@ const AdminDashboard: React.FC = () => {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 ml-0 md:ml-64 min-h-screen">
+      <main className="flex-1 ml-0 min-h-screen">
         {/* Top Header */}
         <header className="h-16 border-b border-slate-800 bg-[#0d1117]/80 backdrop-blur-md sticky top-0 z-10 px-4 md:px-8 flex items-center justify-between">
           <div className="flex items-center gap-4">
@@ -574,10 +1061,22 @@ const AdminDashboard: React.FC = () => {
               </div>            </Animated>
             
             <div className="flex items-center gap-3">
+              {(['media', 'current_trajectory', 'community_reviews', 'legal'] as string[]).includes(activeTab) && (
+                <button
+                  onClick={saveAll}
+                  disabled={savingAll}
+                  className="flex items-center gap-2 px-4 py-2 bg-[#ffae1f] text-slate-950 rounded-lg text-xs font-bold hover:bg-[#ffbe4d] transition-all disabled:opacity-60"
+                >
+                  {savingAll ? <Loader2 className="size-3.5 animate-spin" /> : <Save className="size-3.5" />}
+                  Save
+                </button>
+              )}
               <button 
-                onClick={fetchData}
-                className="flex items-center gap-2 px-4 py-2 bg-slate-900 border border-slate-800 text-white rounded-lg text-xs font-bold hover:bg-slate-800 transition-all"
+                onClick={() => fetchData(true)}
+                disabled={loading}
+                className="flex items-center gap-2 px-4 py-2 bg-slate-900 border border-slate-800 text-white rounded-lg text-xs font-bold hover:bg-slate-800 transition-all disabled:opacity-60"
               >
+                {loading ? <Loader2 className="size-3.5 animate-spin" /> : null}
                 Refresh Data
               </button>
             </div>
@@ -589,13 +1088,12 @@ const AdminDashboard: React.FC = () => {
             </div>
           )}
 
-          {loading ? (
-            <div className="flex flex-col items-center justify-center py-32 text-slate-600">
-              <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#ffae1f] mb-4"></div>
-              <p className="text-sm font-medium tracking-widest uppercase">Syncing...</p>
-            </div>
-          ) : (
-            <div className="grid gap-4">
+          {/* Subtle loading indicator — content stays mounted */}
+          <div className={`h-0.5 w-full mb-6 overflow-hidden rounded-full bg-slate-800/60 transition-opacity ${loading ? 'opacity-100' : 'opacity-0'}`}>
+            <div className="h-full w-1/3 rounded-full bg-[#ffae1f] animate-pulse" />
+          </div>
+
+          <div className="grid gap-4">
               {/* Applications Tab */}
               {activeTab === 'applications' && (
                 applications.length > 0 ? (
@@ -618,7 +1116,19 @@ const AdminDashboard: React.FC = () => {
 
               {/* Users Tab */}
               {activeTab === 'users' && (
-                users.length > 0 ? (
+                <div>
+                  <div className="flex items-center justify-between mb-4">
+                    <p className="text-xs text-slate-500">
+                      {users.length} {users.length === 1 ? 'account' : 'accounts'}
+                    </p>
+                    <button
+                      onClick={openCreateUser}
+                      className="flex items-center gap-2 px-4 py-2 bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 rounded-lg text-xs font-bold transition-all"
+                    >
+                      <Plus className="size-3.5" /> Add User
+                    </button>
+                  </div>
+                  {users.length > 0 ? (
                   <div className="bg-[#0d1117] border border-slate-800 rounded-2xl overflow-x-auto">
                     <table className="w-full text-left border-collapse min-w-[600px]">
                       <thead>
@@ -656,16 +1166,30 @@ const AdminDashboard: React.FC = () => {
                               {new Date(u.created_at).toLocaleDateString()}
                             </td>
                             <td className="px-6 py-4">
-                              <button className="text-slate-500 hover:text-white transition-all">
-                                <Settings className="size-4" />
-                              </button>
+                              <div className="flex items-center gap-2">
+                                <button
+                                  onClick={() => openEditUser(u)}
+                                  title="Edit user"
+                                  className="p-2 text-slate-500 hover:text-blue-400 hover:bg-blue-500/10 rounded-lg transition-all"
+                                >
+                                  <Pencil className="size-4" />
+                                </button>
+                                <button
+                                  onClick={() => deleteUser(u)}
+                                  title="Delete user"
+                                  className="p-2 text-slate-500 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-all"
+                                >
+                                  <Trash2 className="size-4" />
+                                </button>
+                              </div>
                             </td>
                           </tr>
                         ))}
                       </tbody>
                     </table>
                   </div>
-                ) : <EmptyState icon={<Users className="size-16" />} text="No profiles found. Sign up some users!" />
+                  ) : <EmptyState icon={<Users className="size-16" />} text="No profiles found. Sign up some users!" />}
+                </div>
               )}
 
               {/* Messages Tab */}
@@ -770,7 +1294,7 @@ const AdminDashboard: React.FC = () => {
                       </div>
                       <div className="space-y-2">
                         <label className="text-xs font-bold text-slate-500 uppercase">Event Image</label>
-                        <input name="image_file" type="file" accept="image/*" className="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-white outline-none focus:border-purple-500/50" />
+                        <FileDrop name="image_file" accept="image/*" className="w-full" />
                       </div>
                       <div className="md:col-span-2 space-y-2">
                         <label className="text-xs font-bold text-slate-500 uppercase">Description</label>
@@ -846,9 +1370,14 @@ const AdminDashboard: React.FC = () => {
                             <div className="flex items-center justify-between">
                               <label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Slide #{num}</label>
                               {currentImage?.content_value && (
+                                <>
                                 <button onClick={() => deleteSiteContent(`hero_image_${num}`)} className="text-[10px] text-red-400 hover:text-red-300 font-bold flex items-center gap-1">
                                   <Trash2 className="size-3" /> Remove
                                 </button>
+                                <button onClick={() => updateSiteContent(`hero_image_${num}_visible`, (currentImage?.content_value === 'true' ? 'false' : 'true'))} className="text-[10px] text-emerald-400 hover:text-emerald-300 font-bold flex items-center gap-1">
+                                  {currentImage?.content_value === 'true' ? 'Hide' : 'Show'}
+                                </button>
+                                </>
                               )}
                             </div>
                             {currentImage?.content_value ? (
@@ -861,7 +1390,7 @@ const AdminDashboard: React.FC = () => {
                               </div>
                             )}
                             <div className="flex gap-2">
-                              <input id={`hero_image_${num}_file`} type="file" accept="image/*" className="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-amber-500/50" />
+                              <FileDrop id={`hero_image_${num}_file`} accept="image/*" className="flex-1" />
                               <button onClick={async () => {
                                 const fileInput = document.getElementById(`hero_image_${num}_file`) as HTMLInputElement;
                                 if (fileInput.files && fileInput.files.length > 0) {
@@ -919,7 +1448,7 @@ const AdminDashboard: React.FC = () => {
                               </div>
                             )}
                             <div className="flex gap-2">
-                              <input id={`success_step_${step.num}_file`} type="file" accept="image/*" className="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-emerald-500/50" />
+                              <FileDrop id={`success_step_${step.num}_file`} accept="image/*" className="flex-1" />
                               <button onClick={async () => {
                                 const fileInput = document.getElementById(`success_step_${step.num}_file`) as HTMLInputElement;
                                 if (fileInput.files && fileInput.files.length > 0) {
@@ -936,19 +1465,23 @@ const AdminDashboard: React.FC = () => {
                                 {uploading === `success_img_${step.num}` ? <><Loader2 className="size-3 animate-spin" /> Upload</> : 'Upload Image'}
                               </button>
                             </div>
-                            <input
-                              type="text"
+                            <SiteField
+                              contentId={`success_step_${step.num}_title`}
+                              serverValue={currentTitle?.content_value || ''}
+                              onSave={saveSiteField}
+                              saveSignal={saveSignal}
                               placeholder={step.title}
-                              defaultValue={currentTitle?.content_value || ''}
                               className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-emerald-500/50"
-                              onChange={(e) => updateSiteContent(`success_step_${step.num}_title`, e.target.value)}
                             />
-                            <textarea
+                            <SiteField
+                              contentId={`success_step_${step.num}_desc`}
+                              serverValue={currentDesc?.content_value || ''}
+                              onSave={saveSiteField}
+                              saveSignal={saveSignal}
+                              multiline
                               rows={4}
                               placeholder={step.desc}
-                              defaultValue={currentDesc?.content_value || ''}
                               className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-emerald-500/50"
-                              onChange={(e) => updateSiteContent(`success_step_${step.num}_desc`, e.target.value)}
                             />
                           </div>
                         );
@@ -1004,31 +1537,16 @@ const AdminDashboard: React.FC = () => {
                       })()}
                     <div className="w-full">
                       {/* YouTube URL or Iframe Textarea */}
-                      <textarea 
+                      <SiteField
                         id="promo_video_file"
+                        contentId="promo_video_url"
+                        serverValue={siteContent.find((d: any) => d.id === 'promo_video_url')?.content_value || ''}
+                        onSave={(_id, value) => savePromoVideo(value)}
+                        saveSignal={saveSignal}
+                        multiline
                         rows={2}
-                        value={siteContent.find((d: any) => d.id === 'promo_video_url')?.content_value || ''}
-                        onChange={(e) => {
-                          const val = e.target.value.trim();
-                          
-                          // Check if it's a YouTube URL
-                          const youtubeUrlPattern = /(youtube\.com|youtu\.?be)\/.+/;
-                          if (val && youtubeUrlPattern.test(val)) {
-                            // It's a direct URL - save as-is
-                            updateSiteContent('promo_video_url', val);
-                            return;
-                          }
-                          
-                          // Check if it's an iframe HTML
-                          const iframeMatch = val.match(/<iframe[^>]+src="([^"]+)"[^>]*>/i);
-                          if (iframeMatch && iframeMatch[1] && youtubeUrlPattern.test(iframeMatch[1])) {
-                            // Extract YouTube URL from iframe src and save it
-                            updateSiteContent('promo_video_url', iframeMatch[1]);
-                            return;
-                          }
-                          
-                          // Neither valid URL nor valid iframe - do nothing (keep existing)
-                        }}
+                        saveOnChange
+                        debounceMs={900}
                         className="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-white outline-none focus:border-[#ffae1f]/50 placeholder-slate-400 text-sm transition-colors disabled:opacity-50 resize-y"
                         placeholder="Paste YouTube URL OR full iframe HTML code
 (e.g., https://youtu.be/VIDEO_ID or <iframe width='560' height='315' src='https://www.youtube.com/embed/VIDEO_ID' ...></iframe>)"
@@ -1122,12 +1640,7 @@ const AdminDashboard: React.FC = () => {
                               </div>
                             )}
                             <div className="flex gap-3">
-                              <input 
-                                id={`innovation_${num}_file`}
-                                type="file" 
-                                accept="image/*"
-                                className="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-blue-500/50" 
-                              />
+                              <FileDrop id={`innovation_${num}_file`} accept="image/*" className="flex-1" />
                               <button 
                                 onClick={async () => {
                                   const fileInput = document.getElementById(`innovation_${num}_file`) as HTMLInputElement;
@@ -1253,7 +1766,7 @@ const AdminDashboard: React.FC = () => {
                       >
                         <input name="moment_title" required placeholder="Moment title" className="bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-white outline-none focus:border-emerald-500/50" />
                         <input name="moment_desc" placeholder="Short description" className="bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-white outline-none focus:border-emerald-500/50" />
-                        <input name="moment_file" type="file" accept="image/*" required className="bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-white" />
+                        <FileDrop name="moment_file" accept="image/*" required className="w-full" />
                         <button type="submit" disabled={uploading !== null} className="bg-emerald-500 text-white px-6 py-3 rounded-xl font-bold hover:bg-emerald-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 justify-center">
                           {uploading === 'moment' ? <><Loader2 className="size-4 animate-spin" /> Uploading...</> : 'Add Moment'}
                         </button>
@@ -1266,13 +1779,7 @@ const AdminDashboard: React.FC = () => {
                       <h3 className="text-lg font-bold text-white flex items-center gap-2">
                         <Users className="size-5 text-emerald-400" /> Our Dedicated Team
                       </h3>
-                      <button onClick={() => {
-                        const existing = siteContent.filter((d: any) => d.id?.startsWith('team_member_') && d.id.endsWith('_name'));
-                        const nextNum = existing.length + 1;
-                        updateSiteContent(`team_member_${nextNum}_name`, 'New Member');
-                        updateSiteContent(`team_member_${nextNum}_role`, 'Role');
-                        updateSiteContent(`team_member_${nextNum}_bio`, 'Bio');
-                      }} className="text-[11px] bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5">
+                      <button onClick={addTeamMember} className="text-[11px] bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5">
                         <Plus className="size-3.5" /> Add Member
                       </button>
                     </div>
@@ -1293,7 +1800,7 @@ const AdminDashboard: React.FC = () => {
                         })()}
                       </div>
                       <div className="flex gap-2 items-center">
-                        <input id="team_group_photo_file" type="file" accept="image/*" className="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-amber-500/50" />
+                        <FileDrop id="team_group_photo_file" accept="image/*" className="flex-1" />
                         <button onClick={async () => {
                           const fileInput = document.getElementById('team_group_photo_file') as HTMLInputElement;
                           if (fileInput.files && fileInput.files.length > 0) {
@@ -1345,53 +1852,64 @@ const AdminDashboard: React.FC = () => {
                                   </button>
                                 </div>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
-                                  <input
-                                    type="text"
+                                  <SiteField
+                                    contentId={`team_member_${num}_name`}
+                                    serverValue={name?.content_value || ''}
+                                    onSave={saveSiteField}
+                              saveSignal={saveSignal}
                                     placeholder="Full Name"
-                                    defaultValue={name?.content_value || ''}
                                     className="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-amber-500/50"
-                                    onBlur={(e) => { if (e.target.value) updateSiteContent(`team_member_${num}_name`, e.target.value); }}
                                   />
-                                  <input
-                                    type="text"
+                                  <SiteField
+                                    contentId={`team_member_${num}_role`}
+                                    serverValue={role?.content_value || ''}
+                                    onSave={saveSiteField}
+                              saveSignal={saveSignal}
                                     placeholder="Role (e.g. Founder & CEO)"
-                                    defaultValue={role?.content_value || ''}
                                     className="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-amber-500/50"
-                                    onBlur={(e) => { if (e.target.value) updateSiteContent(`team_member_${num}_role`, e.target.value); }}
                                   />
                                 </div>
-                                <textarea
+                                <SiteField
+                                  contentId={`team_member_${num}_bio`}
+                                  serverValue={bio?.content_value || ''}
+                                  onSave={saveSiteField}
+                              saveSignal={saveSignal}
+                                  multiline
                                   rows={3}
                                   placeholder="Short bio"
-                                  defaultValue={bio?.content_value || ''}
                                   className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-amber-500/50 mb-3"
-                                  onBlur={(e) => { if (e.target.value) updateSiteContent(`team_member_${num}_bio`, e.target.value); }}
                                 />
                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
-                                  <input
-                                    type="url"
+                                  <SiteField
+                                    contentId={`team_member_${num}_linkedin`}
+                                    serverValue={linkedin?.content_value || ''}
+                                    onSave={saveSiteField}
+                              saveSignal={saveSignal}
+                                    inputType="url"
                                     placeholder="LinkedIn URL"
-                                    defaultValue={linkedin?.content_value || ''}
                                     className="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-amber-500/50"
-                                    onBlur={(e) => { if (e.target.value) updateSiteContent(`team_member_${num}_linkedin`, e.target.value); }}
                                   />
-                                  <input
-                                    type="url"
+                                  <SiteField
+                                    contentId={`team_member_${num}_x`}
+                                    serverValue={x?.content_value || ''}
+                                    onSave={saveSiteField}
+                              saveSignal={saveSignal}
+                                    inputType="url"
                                     placeholder="X / Twitter URL"
-                                    defaultValue={x?.content_value || ''}
                                     className="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-amber-500/50"
-                                    onBlur={(e) => { if (e.target.value) updateSiteContent(`team_member_${num}_x`, e.target.value); }}
                                   />
-                                  <input
-                                    type="url"
+                                  <SiteField
+                                    contentId={`team_member_${num}_instagram`}
+                                    serverValue={instagram?.content_value || ''}
+                                    onSave={saveSiteField}
+                              saveSignal={saveSignal}
+                                    inputType="url"
                                     placeholder="Instagram URL"
-                                    defaultValue={instagram?.content_value || ''}
                                     className="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-amber-500/50"
-                                    onBlur={(e) => { if (e.target.value) updateSiteContent(`team_member_${num}_instagram`, e.target.value); }}
                                   />
                                 </div>
                                 <div className="flex gap-2 items-center">
-                                  <input id={`team_member_${num}_file`} type="file" accept="image/*" className="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-amber-500/50" />
+                                  <FileDrop id={`team_member_${num}_file`} accept="image/*" className="flex-1" />
                                   <button onClick={async () => {
                                     const fileInput = document.getElementById(`team_member_${num}_file`) as HTMLInputElement;
                                     if (fileInput.files && fileInput.files.length > 0) {
@@ -1433,12 +1951,7 @@ const AdminDashboard: React.FC = () => {
                       <h3 className="text-lg font-bold text-white flex items-center gap-2">
                         <TrendingUp className="size-5 text-emerald-400" /> Trajectory Stats
                       </h3>
-                      <button onClick={() => {
-                        const existing = siteContent.filter((d: any) => d.id?.startsWith('trajectory_stat_') && d.id.endsWith('_label'));
-                        const nextNum = existing.length + 1;
-                        updateSiteContent(`trajectory_stat_${nextNum}_label`, 'New Stat');
-                        updateSiteContent(`trajectory_stat_${nextNum}_value`, '0');
-                      }} className="text-[11px] bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5">
+                      <button onClick={addTrajectoryStat} className="text-[11px] bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5">
                         <Plus className="size-3.5" /> Add Stat
                       </button>
                     </div>
@@ -1466,26 +1979,30 @@ const AdminDashboard: React.FC = () => {
                               <div className="flex items-center justify-between mb-2">
                                 <label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Stat #{num}</label>
                                 <button onClick={() => {
-                                  deleteSiteContent(`trajectory_stat_${num}_label`);
-                                  deleteSiteContent(`trajectory_stat_${num}_value`);
-                                  fetchData();
+                                  deleteSiteContentKeys(
+                                    [`trajectory_stat_${num}_label`, `trajectory_stat_${num}_value`],
+                                    'Remove this stat?'
+                                  );
                                 }} className="text-[10px] text-red-400 hover:text-red-300 font-bold flex items-center gap-1">
                                   <Trash2 className="size-3" /> Remove
                                 </button>
                               </div>
-                              <input
-                                type="text"
+                              <SiteField
+                                contentId={`trajectory_stat_${num}_label`}
+                                serverValue={label?.content_value || ''}
+                                onSave={saveSiteField}
+                              saveSignal={saveSignal}
                                 placeholder="Label (e.g. Active Members)"
-                                defaultValue={label?.content_value || ''}
                                 className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-emerald-500/50 mb-2"
-                                onBlur={(e) => { if (e.target.value) updateSiteContent(`trajectory_stat_${num}_label`, e.target.value); }}
                               />
-                              <input
-                                type="number"
+                              <SiteField
+                                contentId={`trajectory_stat_${num}_value`}
+                                serverValue={value?.content_value || ''}
+                                onSave={saveSiteField}
+                              saveSignal={saveSignal}
+                                inputType="number"
                                 placeholder="Value"
-                                defaultValue={value?.content_value || ''}
                                 className="w-full bg-slate-950 border border-slate-800 rounded-lg px-4 py-3 text-2xl font-bold text-white outline-none focus:border-emerald-500/50"
-                                onBlur={(e) => { if (e.target.value) updateSiteContent(`trajectory_stat_${num}_value`, e.target.value); }}
                               />
                             </div>
                           );
@@ -1505,16 +2022,7 @@ const AdminDashboard: React.FC = () => {
                       <h3 className="text-lg font-bold text-white flex items-center gap-2">
                         <Star className="size-5 text-amber-400" /> Community Reviews
                       </h3>
-                      <button onClick={() => {
-                        const existing = siteContent
-                          .map((d: any) => d.id?.match(/^review_(\d+)_/))
-                          .filter(Boolean)
-                          .map((m: RegExpMatchArray) => parseInt(m[1]));
-                        const nextNum = existing.length > 0 ? Math.max(...existing) + 1 : 1;
-                        updateSiteContent(`review_${nextNum}_name`, 'New Reviewer');
-                        updateSiteContent(`review_${nextNum}_role`, 'Role');
-                        updateSiteContent(`review_${nextNum}_quote`, 'Review text');
-                      }} className="text-[11px] bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5">
+                      <button onClick={addReview} className="text-[11px] bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5">
                         <Plus className="size-3.5" /> Add Review
                       </button>
                     </div>
@@ -1549,30 +2057,35 @@ const AdminDashboard: React.FC = () => {
                                   </button>
                                 </div>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
-                                  <input
-                                    type="text"
+                                  <SiteField
+                                    contentId={`review_${num}_name`}
+                                    serverValue={name?.content_value || ''}
+                                    onSave={saveSiteField}
+                              saveSignal={saveSignal}
                                     placeholder="Full Name"
-                                    defaultValue={name?.content_value || ''}
                                     className="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-amber-500/50"
-                                    onBlur={(e) => { if (e.target.value) updateSiteContent(`review_${num}_name`, e.target.value); }}
                                   />
-                                  <input
-                                    type="text"
+                                  <SiteField
+                                    contentId={`review_${num}_role`}
+                                    serverValue={role?.content_value || ''}
+                                    onSave={saveSiteField}
+                              saveSignal={saveSignal}
                                     placeholder="Role (e.g. Innovator, GreenCharge)"
-                                    defaultValue={role?.content_value || ''}
                                     className="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-amber-500/50"
-                                    onBlur={(e) => { if (e.target.value) updateSiteContent(`review_${num}_role`, e.target.value); }}
                                   />
                                 </div>
-                                <textarea
+                                <SiteField
+                                  contentId={`review_${num}_quote`}
+                                  serverValue={quote?.content_value || ''}
+                                  onSave={saveSiteField}
+                              saveSignal={saveSignal}
+                                  multiline
                                   rows={3}
                                   placeholder="Review quote"
-                                  defaultValue={quote?.content_value || ''}
                                   className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-amber-500/50 mb-3"
-                                  onBlur={(e) => { if (e.target.value) updateSiteContent(`review_${num}_quote`, e.target.value); }}
                                 />
                                 <div className="flex gap-2 items-center">
-                                  <input id={`review_${num}_file`} type="file" accept="image/*" className="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-amber-500/50" />
+                                  <FileDrop id={`review_${num}_file`} accept="image/*" className="flex-1" />
                                   <button onClick={async () => {
                                     const fileInput = document.getElementById(`review_${num}_file`) as HTMLInputElement;
                                     if (fileInput.files && fileInput.files.length > 0) {
@@ -1735,7 +2248,6 @@ const AdminDashboard: React.FC = () => {
                 </div>
               )}
             </div>
-          )}
         </div>
       </main>
     </div>

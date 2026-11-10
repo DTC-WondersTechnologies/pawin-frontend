@@ -160,6 +160,14 @@ Browser → Cloudflare/CloudPanel → nginx (port 80/443)
 | Method | Endpoint | Auth | Description |
 |--------|----------|------|-------------|
 | GET | `/api/users` | Admin | List all users + profiles |
+| POST | `/api/users` | Admin | Create a user (bcrypt password, auto-username, profile row) |
+| PATCH | `/api/users/{id}` | Admin | Update name, email, username, role, password, active status |
+| DELETE | `/api/users/{id}` | Admin | Delete user + profile (self-delete blocked) |
+
+Notes:
+- Duplicate email → `400`, duplicate username → `409`.
+- `password` is optional on `PATCH`; omit/blank keeps the current hash.
+- Deactivated users (`is_active = false`) are rejected at login with `403`.
 
 ### Events
 | Method | Endpoint | Auth | Description |

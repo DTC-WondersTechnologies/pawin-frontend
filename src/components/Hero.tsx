@@ -12,6 +12,7 @@ const Hero: React.FC<HeroProps> = ({ openJoinModal, user }) => {
   const [heroImages, setHeroImages] = React.useState<string[]>([
     'https://res.cloudinary.com/dtrxfs1zd/image/upload/v1779142029/pawin_assets/student_jpg.jpg'
   ]);
+  const [heroVisibles, setHeroVisibles] = React.useState<boolean[]>([true, true, true, true]);
   const [currentIndex, setCurrentIndex] = React.useState(0);
 
   React.useEffect(() => {
@@ -25,11 +26,20 @@ const Hero: React.FC<HeroProps> = ({ openJoinModal, user }) => {
       const response = await api.getMedia();
       if (!response.data) return;
       const images: string[] = [];
+      const visibles: boolean[] = [];
       for (let i = 1; i <= 4; i++) {
         const match = response.data.find((d: any) => d.id === `hero_image_${i}`);
-        if (match?.content_value) images.push(match.content_value);
+        const visibleMatch = response.data.find((d: any) => d.id === `hero_image_${i}_visible`);
+        if (match?.content_value) {
+          images.push(match.content_value);
+          visibles.push(!visibleMatch?.content_value || visibleMatch.content_value === 'true');
+        } else {
+          images.push(''); // placeholder to keep index alignment
+          visibles.push(true); // default show if no explicit flag
+        }
       }
-      if (images.length > 0) setHeroImages(images);
+      setHeroImages(images);
+      setHeroVisibles(visibles);
     };
     fetchHero();
   }, []);
@@ -44,16 +54,19 @@ const Hero: React.FC<HeroProps> = ({ openJoinModal, user }) => {
 
   return (
     <section className="relative h-screen min-h-[600px] flex items-center justify-center text-center text-white">
-      {heroImages.map((img, i) => (
-        <div
-          key={i}
-          className="absolute inset-0 bg-cover bg-center z-0 transition-opacity duration-1000"
-          style={{
-            backgroundImage: `url(${img})`,
-            opacity: i === currentIndex ? 1 : 0
-          }}
-        />
-      ))}
+      {heroImages.map((img, i) => {
+        const visible = heroVisibles[i] ?? true;
+        return (
+          <div
+            key={i}
+            className="absolute inset-0 bg-cover bg-center z-0 transition-opacity duration-1000"
+            style={{
+              backgroundImage: visible && img ? `url(${img})` : `url(${img})`,
+              opacity: visible && i === currentIndex ? 1 : visible ? 0 : 0
+            }}
+          />
+        );
+      })}
       
       {/* Fixed dark overlay for text contrast (keeps original hero look) */}
       <div className="absolute inset-0 bg-black/50 z-10"></div>

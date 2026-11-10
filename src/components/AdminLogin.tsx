@@ -139,16 +139,6 @@ const AdminLogin: React.FC = () => {
             </button>
           </form>
 
-          <p className="mt-8 text-center text-sm text-slate-500">
-            Forgot your password?{" "}
-            <a
-              href="#"
-              className="font-medium text-[#ffae1f] hover:text-[#ffae1f]/80 transition-colors"
-            >
-              Reset password
-            </a>
-          </p>
-          
           <div className="mt-8 pt-6 border-t border-slate-800/50 flex justify-center">
             <button 
               onClick={() => navigate('/')}
