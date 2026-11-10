@@ -835,7 +835,15 @@ const AdminDashboard: React.FC = () => {
             <span className="font-semibold text-sm">Current Trajectory</span>
           </button>
 
-          <button 
+
+          <button
+            onClick={() => setActiveTab("playground")}
+            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all group ${activeTab === "playground" ? "bg-violet-500/10 text-violet-400" : "hover:bg-slate-800/50 text-slate-400 hover:text-white"}`}>
+            <Pallete className={`size-5 ${activeTab === "playground" ? "text-violet-400" : "text-slate-400 group-hover:text-white"}`} />
+            <span className="font-semibold text-sm">Playground</span>
+          </button>
+
+          <button
             onClick={() => setActiveTab('community_reviews')}
             className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all group ${activeTab === 'community_reviews' ? 'bg-amber-500/10 text-amber-400' : 'hover:bg-slate-800/50 text-slate-400 hover:text-white'}`}
           >
@@ -1039,6 +1047,7 @@ const AdminDashboard: React.FC = () => {
                    activeTab === 'events' ? 'Event Management' :
                    activeTab === 'logs' ? 'Security Audit' :
                    activeTab === 'current_trajectory' ? 'Current Trajectory' :
+                   activeTab === 'playground' ? 'Playground' :
                    activeTab === 'community_reviews' ? 'Community Reviews' :
                    activeTab === 'programs' ? 'Programs' :
                    activeTab === 'notifications' ? 'Notifications' :
@@ -1052,6 +1061,7 @@ const AdminDashboard: React.FC = () => {
                    activeTab === 'events' ? 'Create and manage community meetups and events' :
                    activeTab === 'logs' ? 'Monitor system actions and security events' :
                    activeTab === 'current_trajectory' ? 'Manage growth roadmap and milestones' :
+                   activeTab === 'playground' ? 'Create and test new UI/UX designs' :
                    activeTab === 'community_reviews' ? 'Moderate testimonials and community feedback' :
                    activeTab === 'programs' ? 'Manage PAWIN programs and initiatives' :
                    activeTab === 'notifications' ? 'Send broadcast notifications to all users' :
@@ -1111,7 +1121,26 @@ const AdminDashboard: React.FC = () => {
                       </div>
                     </Animated>
                   ))
-                ) : <EmptyState icon={<LayoutDashboard className="size-16" />} />
+              {/* Playground Tab */}
+              {activeTab === "playground" && (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                  <div className="bg-[#0d1117] border border-slate-800/50 rounded-2xl p-6">
+                    <DesignCard
+                      title="New Design 1"
+                      description="Interactive prototype for user onboarding flow"
+                      image="/placeholder.svg?height=200&width=300"
+                      onEdit={() => console.log("Edit design")}
+                      onDelete={() => console.log("Delete design")}
+                    />
+                    <DesignCard
+                      title="New Design 2"
+                      description="Dark mode dashboard with animated transitions"
+                      image="/placeholder.svg?height=200&width=300"
+                      onEdit={() => console.log("Edit design")}
+                      onDelete={() => console.log("Delete design")}
+                    />
+                  </div>
+                </div>
               )}
 
               {/* Users Tab */}
