@@ -16,7 +16,7 @@ import FileDrop from './ui/file-drop';
 type AdminTab =
   | 'applications' | 'messages' | 'users' | 'logs' | 'settings' | 'media'
   | 'events' | 'current_trajectory' | 'community_reviews' | 'programs'
-  | 'notifications' | 'legal';
+  | 'notifications' | 'legal' | 'playground';
 
 type Dataset = 'applications' | 'messages' | 'users' | 'events' | 'logs' | 'moments' | 'siteContent';
 
@@ -34,6 +34,7 @@ const TAB_DATASETS: Record<AdminTab, Dataset[]> = {
   legal: ['siteContent'],
   settings: [],
   notifications: [],
+  playground: [],
 };
 
 interface SiteFieldProps {
@@ -839,7 +840,7 @@ const AdminDashboard: React.FC = () => {
           <button
             onClick={() => setActiveTab("playground")}
             className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all group ${activeTab === "playground" ? "bg-violet-500/10 text-violet-400" : "hover:bg-slate-800/50 text-slate-400 hover:text-white"}`}>
-            <Pallete className={`size-5 ${activeTab === "playground" ? "text-violet-400" : "text-slate-400 group-hover:text-white"}`} />
+            <Target className={`size-5 ${activeTab === "playground" ? "text-violet-400" : "text-slate-400 group-hover:text-white"}`} />
             <span className="font-semibold text-sm">Playground</span>
           </button>
 
@@ -913,7 +914,7 @@ const AdminDashboard: React.FC = () => {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 ml-0 min-h-screen">
+      <main className="flex-1 min-h-screen md:ml-64">
         {/* Top Header */}
         <header className="h-16 border-b border-slate-800 bg-[#0d1117]/80 backdrop-blur-md sticky top-0 z-10 px-4 md:px-8 flex items-center justify-between">
           <div className="flex items-center gap-4">
@@ -1104,90 +1105,58 @@ const AdminDashboard: React.FC = () => {
           </div>
 
           <div className="grid gap-4">
-              {/* Applications Tab */}
-              {activeTab === 'applications' && (
-                applications.length > 0 ? (
-                  applications.map((app, idx) => (
-                    <Animated key={app.id} delay={idx * 50} className="bg-[#0d1117] border border-slate-800/50 rounded-2xl p-6 transition-all group">
-                      <div className="flex justify-between items-center">
-                        <div>
-                          <p className="text-[#ffae1f] text-[10px] font-bold uppercase mb-1">{app.interest_type}</p>
-                          <h3 className="text-lg font-bold text-white">{app.full_name}</h3>
-                          <p className="text-slate-500 text-sm">{app.email}</p>
-                        </div>
-                        <button onClick={() => deleteItem(app.id, 'applications')} className="p-2 text-slate-600 hover:text-red-400">
-                          <Trash2 className="size-5" />
-                        </button>
+            {activeTab === 'applications' && (
+              applications.length > 0 ? (
+                applications.map((app, idx) => (
+                  <Animated key={app.id} delay={idx * 50} className="bg-[#0d1117] border border-slate-800/50 rounded-2xl p-6 transition-all group">
+                    <div className="flex justify-between items-center">
+                      <div>
+                        <p className="text-[#ffae1f] text-[10px] font-bold uppercase mb-1">{app.interest_type}</p>
+                        <h3 className="text-lg font-bold text-white">{app.full_name}</h3>
+                        <p className="text-slate-500 text-sm">{app.email}</p>
                       </div>
-                    </Animated>
-                  ))
-              {/* Playground Tab */}
-              {activeTab === "playground" && (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-                  <div className="bg-[#0d1117] border border-slate-800/50 rounded-2xl p-6">
-                    <DesignCard
-                      title="New Design 1"
-                      description="Interactive prototype for user onboarding flow"
-                      image="/placeholder.svg?height=200&width=300"
-                      onEdit={() => console.log("Edit design")}
-                      onDelete={() => console.log("Delete design")}
-                    />
-                    <DesignCard
-                      title="New Design 2"
-                      description="Dark mode dashboard with animated transitions"
-                      image="/placeholder.svg?height=200&width=300"
-                      onEdit={() => console.log("Edit design")}
-                      onDelete={() => console.log("Delete design")}
-                    />
+                      <button onClick={() => deleteItem(app.id, 'applications')} className="p-2 text-slate-600 hover:text-red-400">
+                        <Trash2 className="size-5" />
+                      </button>
+                    </div>
+                  </Animated>
+                ))
+              ) : (
+                <EmptyState icon={<LayoutDashboard className="size-16" />} text="No applications received yet" />
+              )
+            )}
+
+            {activeTab === 'playground' && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="bg-[#0d1117] border border-slate-800/50 rounded-2xl p-6">
+                  <div className="rounded-2xl border border-dashed border-slate-700 bg-slate-900/50 p-6 text-center">
+                    <Target className="mx-auto mb-3 size-8 text-violet-400" />
+                    <p className="text-sm font-bold text-white">Prototype block</p>
+                    <p className="mt-2 text-xs text-slate-500">Use this tab for design experiments and quick UI prototypes.</p>
                   </div>
                 </div>
-              )}
+                <div className="bg-[#0d1117] border border-slate-800/50 rounded-2xl p-6">
+                  <div className="rounded-2xl border border-dashed border-slate-700 bg-slate-900/50 p-6 text-center">
+                    <Star className="mx-auto mb-3 size-8 text-amber-400" />
+                    <p className="text-sm font-bold text-white">Concept sandbox</p>
+                    <p className="mt-2 text-xs text-slate-500">This placeholder keeps the dashboard buildable while preserving the tab.</p>
+                  </div>
+                </div>
+              </div>
+            )}
 
-              {/* Users Tab */}
-              {/* Glass Icon Reveal Showcase */
-              {activeTab === "playground" && (
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-                  <div className="bg-[#0d1117] border border-slate-800/50 rounded-2xl p-6">
-                    <GlassIconReveal
-                      logo={"/placeholder.svg?height=128&width=128"}
-                      look="light"
-                      logoColor="#0e1428"
-                      plateColor="#ffffff"
-                      iconPlate={false}
-                      tileSize={256}
-                      logoScale={0.7}
-                      finalScale={0.69}
-                    />
-                  </div>
-                  <div className="bg-[#0d1117] border border-slate-800/50 rounded-2xl p-6">
-                    <GlassIconReveal
-                      logo={"/placeholder.svg?height=128&width=128"}
-                      look="dark"
-                      logoColor="#ffffff"
-                      plateColor="#05070b"
-                      iconPlate={true}
-                      tileSize={256}
-                      logoScale={0.72}
-                      finalScale={1}
-                    />
-                  </div>
-                  <div className="bg-[#0d1117] border border-slate-800/50 rounded-2xl p-6">
-                    <GlassIconReveal
-                      logo="<svg xmlns=\http://www.w3.org/2000/svg viewBox=\0
-              {activeTab === 'users' && (
-                <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <p className="text-xs text-slate-500">
-                      {users.length} {users.length === 1 ? 'account' : 'accounts'}
-                    </p>
-                    <button
-                      onClick={openCreateUser}
-                      className="flex items-center gap-2 px-4 py-2 bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 rounded-lg text-xs font-bold transition-all"
-                    >
-                      <Plus className="size-3.5" /> Add User
-                    </button>
-                  </div>
-                  {users.length > 0 ? (
+            {activeTab === 'users' && (
+              <div>
+                <div className="flex items-center justify-between mb-4">
+                  <p className="text-xs text-slate-500">{users.length} {users.length === 1 ? 'account' : 'accounts'}</p>
+                  <button
+                    onClick={openCreateUser}
+                    className="flex items-center gap-2 px-4 py-2 bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 rounded-lg text-xs font-bold transition-all"
+                  >
+                    <Plus className="size-3.5" /> Add User
+                  </button>
+                </div>
+                {users.length > 0 ? (
                   <div className="bg-[#0d1117] border border-slate-800 rounded-2xl overflow-x-auto">
                     <table className="w-full text-left border-collapse min-w-[600px]">
                       <thead>
@@ -1222,7 +1191,7 @@ const AdminDashboard: React.FC = () => {
                               </span>
                             </td>
                             <td className="px-6 py-4 text-xs text-slate-500">
-                              {new Date(u.created_at).toLocaleDateString()}
+                              {u.created_at ? new Date(u.created_at).toLocaleDateString() : '—'}
                             </td>
                             <td className="px-6 py-4">
                               <div className="flex items-center gap-2">
@@ -1247,52 +1216,55 @@ const AdminDashboard: React.FC = () => {
                       </tbody>
                     </table>
                   </div>
-                  ) : <EmptyState icon={<Users className="size-16" />} text="No profiles found. Sign up some users!" />}
-                </div>
-              )}
+                ) : (
+                  <EmptyState icon={<Users className="size-16" />} text="No profiles found. Sign up some users!" />
+                )}
+              </div>
+            )}
 
-              {/* Messages Tab */}
-              {activeTab === 'messages' && (
-                <div className="grid gap-4 max-w-4xl">
-                  {messages.length > 0 ? (
-                    messages.map((msg) => (
-                      <Animated key={msg.id} className="bg-[#0d1117] border border-slate-800 rounded-2xl p-6">
-                        <div className="flex justify-between items-start">
-                          <div className="flex-1">
-                            <div className="flex items-center gap-3 mb-1">
-                              <h3 className="text-white font-bold">{msg.subject}</h3>
-                              <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase ${msg.processed ? 'bg-emerald-500/10 text-emerald-400' : 'bg-amber-500/10 text-amber-400'}`}>
-                                {msg.processed ? 'Processed' : 'Pending'}
-                              </span>
-                            </div>
-                            <p className="text-slate-400 text-sm mb-2">{msg.message}</p>
-                            <div className="flex items-center gap-4">
-                              <p className="text-slate-600 text-xs">From: {msg.full_name} ({msg.email})</p>
-                              <p className="text-slate-700 text-[10px]">{new Date(msg.created_at).toLocaleString()}</p>
-                            </div>
+            {activeTab === 'messages' && (
+              <div className="grid gap-4 max-w-4xl">
+                {messages.length > 0 ? (
+                  messages.map((msg) => (
+                    <Animated key={msg.id} className="bg-[#0d1117] border border-slate-800 rounded-2xl p-6">
+                      <div className="flex justify-between items-start">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-3 mb-1">
+                            <h3 className="text-white font-bold">{msg.subject}</h3>
+                            <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase ${msg.processed ? 'bg-emerald-500/10 text-emerald-400' : 'bg-amber-500/10 text-amber-400'}`}>
+                              {msg.processed ? 'Processed' : 'Pending'}
+                            </span>
                           </div>
-                          <div className="flex items-center gap-2 ml-4">
-                            <button
-                              onClick={async () => {
-                                await api.processMessage(msg.id);
-                                fetchData();
-                              }}
-                              className={`text-[10px] px-3 py-1.5 rounded-lg font-bold transition-all ${msg.processed ? 'bg-slate-800 text-slate-400 hover:bg-amber-500/10 hover:text-amber-400' : 'bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20'}`}
-                            >
-                              {msg.processed ? 'Unmark' : 'Mark Processed'}
-                            </button>
-                            <button onClick={() => deleteItem(msg.id, 'contact_messages')} className="text-slate-700 hover:text-red-400 p-1">
-                              <Trash2 className="size-4" />
-                            </button>
+                          <p className="text-slate-400 text-sm mb-2">{msg.message}</p>
+                          <div className="flex items-center gap-4">
+                            <p className="text-slate-600 text-xs">From: {msg.full_name} ({msg.email})</p>
+                            <p className="text-slate-700 text-[10px]">{new Date(msg.created_at).toLocaleString()}</p>
                           </div>
                         </div>
-                      </Animated>
-                    ))
-                  ) : <EmptyState icon={<Mail className="size-16" />} />}
-                </div>
-              )}
+                        <div className="flex items-center gap-2 ml-4">
+                          <button
+                            onClick={async () => {
+                              await api.processMessage(msg.id);
+                              fetchData();
+                            }}
+                            className={`text-[10px] px-3 py-1.5 rounded-lg font-bold transition-all ${msg.processed ? 'bg-slate-800 text-slate-400 hover:bg-amber-500/10 hover:text-amber-400' : 'bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20'}`}
+                          >
+                            {msg.processed ? 'Unmark' : 'Mark Processed'}
+                          </button>
+                          <button onClick={() => deleteItem(msg.id, 'contact_messages')} className="text-slate-700 hover:text-red-400 p-1">
+                            <Trash2 className="size-4" />
+                          </button>
+                        </div>
+                      </div>
+                    </Animated>
+                  ))
+                ) : (
+                  <EmptyState icon={<Mail className="size-16" />} text="No inquiries yet" />
+                )}
+              </div>
+            )}
 
-              {/* Logs Tab */}
+            {/* Logs Tab */}
               {activeTab === 'logs' && (
                 logs.length > 0 ? (
                   <div className="space-y-3">

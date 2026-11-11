@@ -139,6 +139,26 @@ const Community: React.FC<CommunityProps> = ({ openJoinModal }) => {
                     }
                   }}
                 />
+                <div className="flex items-center justify-between mt-4 px-6">
+                  <button
+                    onClick={() => console.log("Prev")}
+                    className="px-4 py-2 bg-slate-800/50 text-slate-400 rounded-lg hover:bg-slate-700 transition-all"
+                    aria-label="Previous moment"
+                  >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M15 18l-6-6 6-6"/>
+                    </svg>
+                  </button>
+                  <button
+                    onClick={() => console.log("Next")}
+                    className="px-4 py-2 bg-slate-800/50 text-slate-400 rounded-lg hover:bg-slate-700 transition-all"
+                    aria-label="Next moment"
+                  >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M9 18l6-6-6-6"/>
+                    </svg>
+                  </button>
+                </div>
               </motion.div>
             )}
             </AnimatePresence>
