@@ -1,0 +1,16 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+pydantic
+pydantic-settings
+python-dotenv
+alembic
+bcrypt
+python-jose[cryptography]
+python-multipart
+pymysql
+cryptography
+email-validator
+cloudinary
+authlib
+requests
