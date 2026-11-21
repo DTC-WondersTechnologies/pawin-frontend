@@ -105,3 +105,42 @@ ENVIRONMENT=production   # docs off, Secure cookies (default if unset)
 ENVIRONMENT=development  # docs on at /docs, non-Secure cookies for local HTTP
 ```
 Restart the backend after deploying: `systemctl restart pawin-backend`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Uploaded/runtime files
+uploads/
+media/
+*.log
+
+# Third-party credentials
+3rdparty/*.json

@@ -20,12 +20,33 @@ from .database import engine, get_db
 # Create database tables
 models.Base.metadata.create_all(bind=engine)
 
-app = FastAPI(title="PAWIN API", description="FastAPI Backend for PAWIN")
+ENVIRONMENT = os.getenv("ENVIRONMENT", os.getenv("ENV", "production")).strip().lower()
+IS_DEV = ENVIRONMENT in ("dev", "development", "local", "test")
 
-# Configure CORS
+app = FastAPI(
+    title="PAWIN API",
+    description="FastAPI Backend for PAWIN",
+    # API docs (schema disclosure) are only exposed in development.
+    docs_url="/docs" if IS_DEV else None,
+    redoc_url="/redoc" if IS_DEV else None,
+    openapi_url="/openapi.json" if IS_DEV else None,
+)
+
+# Configure CORS — explicit allowlist. Override with CORS_ORIGINS (comma-separated).
+_DEFAULT_CORS_ORIGINS = [
+    "https://www.pawinplc.com",
+    "https://pawinplc.com",
+    "https://chamber.pawinplc.com",
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:3000",
+]
+_cors_env = os.getenv("CORS_ORIGINS", "").strip()
+CORS_ORIGINS = [o.strip() for o in _cors_env.split(",") if o.strip()] or _DEFAULT_CORS_ORIGINS
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=CORS_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -47,6 +68,7 @@ app.add_middleware(
     secret_key=auth.SECRET_KEY,
     max_age=3600,
     same_site="lax",
+    https_only=not IS_DEV,
 )
 
 def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)):
@@ -81,7 +103,11 @@ def register(user: schemas.UserCreate, db: Session = Depends(get_db)):
         db_user = db.query(models.User).filter(models.User.email == user.email).first()
         if db_user:
             raise HTTPException(status_code=400, detail="Email already registered")
-        
+
+        password_error = auth.validate_password_strength(user.password)
+        if password_error:
+            raise HTTPException(status_code=400, detail=password_error)
+
         hashed_password = auth.get_password_hash(user.password)
         username = (user.username or "").strip() or derive_username(db, user.email)
         new_user = models.User(
@@ -104,37 +130,29 @@ def register(user: schemas.UserCreate, db: Session = Depends(get_db)):
         return new_user
     except HTTPException:
         raise
-    except Exception as e:
+    except Exception:
         traceback.print_exc()
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Something went wrong. Please try again.")
 
 @app.post("/api/auth/login", response_model=schemas.Token)
 def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
     user = db.query(models.User).filter(models.User.email == form_data.username).first()
+    # Use a single generic error for every failure mode to avoid account
+    # enumeration (unknown email, Google-only account, deactivated, bad password).
+    credentials_error = HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Incorrect email or password",
+        headers={"WWW-Authenticate": "Bearer"},
+    )
     if not user:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Incorrect email or password",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
+        raise credentials_error
     if not user.hashed_password:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="This email uses Google sign in. Please sign in with Google first.",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
+        raise credentials_error
     if user.is_active is False:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="This account has been deactivated. Contact an administrator.",
-        )
+        raise credentials_error
     if not auth.verify_password(form_data.password, user.hashed_password):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Incorrect email or password",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
-    
+        raise credentials_error
+
     access_token_expires = timedelta(minutes=auth.ACCESS_TOKEN_EXPIRE_MINUTES)
     access_token = auth.create_access_token(
         data={"sub": user.email, "role": user.role}, expires_delta=access_token_expires
@@ -245,11 +263,33 @@ def set_password(
     current_user: models.User = Depends(get_current_user),
 ):
     password = (body or {}).get("password") or ""
-    if len(password) < 8:
-        raise HTTPException(status_code=400, detail="Password must be at least 8 characters")
+    password_error = auth.validate_password_strength(password)
+    if password_error:
+        raise HTTPException(status_code=400, detail=password_error)
     current_user.hashed_password = auth.get_password_hash(password)
     db.commit()
     return {"message": "Password set successfully"}
+
+@app.post("/api/auth/change-password")
+def change_password(
+    body: dict,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    current_password = (body or {}).get("current_password") or ""
+    new_password = (body or {}).get("new_password") or ""
+    if not current_user.hashed_password:
+        raise HTTPException(status_code=400, detail="This account has no password set")
+    if not auth.verify_password(current_password, current_user.hashed_password):
+        raise HTTPException(status_code=400, detail="Current password is incorrect")
+    if current_password == new_password:
+        raise HTTPException(status_code=400, detail="New password must be different from the current one")
+    password_error = auth.validate_password_strength(new_password)
+    if password_error:
+        raise HTTPException(status_code=400, detail=password_error)
+    current_user.hashed_password = auth.get_password_hash(new_password)
+    db.commit()
+    return {"message": "Password changed successfully"}
 
 # --- Application Endpoints ---
 @app.post("/api/applications", response_model=schemas.ApplicationResponse)
@@ -375,6 +415,10 @@ def create_user(user: schemas.AdminUserCreate, db: Session = Depends(get_db), cu
     if db.query(models.User).filter(models.User.email == user.email).first():
         raise HTTPException(status_code=400, detail="Email already registered")
 
+    password_error = auth.validate_password_strength(user.password)
+    if password_error:
+        raise HTTPException(status_code=400, detail=password_error)
+
     username = (user.username or "").strip() or derive_username(db, user.email)
     taken = db.query(models.User).filter(models.User.username == username).first()
     if taken:
@@ -420,6 +464,9 @@ def update_user(user_id: str, update: schemas.AdminUserUpdate, db: Session = Dep
         db_user.username = username
 
     if update.password:
+        password_error = auth.validate_password_strength(update.password)
+        if password_error:
+            raise HTTPException(status_code=400, detail=password_error)
         db_user.hashed_password = auth.get_password_hash(update.password)
 
     if update.role is not None:
@@ -647,8 +694,9 @@ async def upload_media(file: UploadFile = File(...), current_user: models.User =
             folder="pawin_uploads"
         )
         return {"url": result.get("secure_url")}
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    except Exception:
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail="Upload failed. Please try again.")
 
 # --- SSE Notification Manager ---
 class NotificationManager:

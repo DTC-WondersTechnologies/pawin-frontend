@@ -1,4 +1,5 @@
 import os
+import re
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 from jose import jwt, JWTError
@@ -52,3 +53,35 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None):
     to_encode.update({"exp": int(expire.timestamp())})
     encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
     return encoded_jwt
+
+
+# Common/breached passwords that must never be accepted.
+COMMON_PASSWORDS = {
+    "admin123", "password", "password123", "12345678", "123456789",
+    "qwerty123", "letmein1", "welcome1", "admin1234", "pawin123",
+    "changeme", "iloveyou1", "abc12345", "passw0rd",
+}
+
+
+def validate_password_strength(password: Optional[str]) -> Optional[str]:
+    """
+    Enforce the platform password policy.
+
+    Returns an error message string when the password is unacceptable, or
+    None when it passes. Policy: at least 8 characters, containing at least
+    one letter, one number, and one symbol, and not a common password.
+    """
+    password = password or ""
+    if len(password) < 8:
+        return "Password must be at least 8 characters"
+    if len(password) > 128:
+        return "Password must be at most 128 characters"
+    if not re.search(r"[A-Za-z]", password):
+        return "Password must contain at least one letter"
+    if not re.search(r"[0-9]", password):
+        return "Password must contain at least one number"
+    if not re.search(r"[^A-Za-z0-9]", password):
+        return "Password must contain at least one symbol"
+    if password.lower() in COMMON_PASSWORDS:
+        return "Password is too common or easily guessed"
+    return None
