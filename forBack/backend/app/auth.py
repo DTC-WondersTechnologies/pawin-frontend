@@ -58,8 +58,8 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None):
     else:
         expire = datetime.now(timezone.utc) + timedelta(minutes=15)
     
-    # Include password_changed_at claim if present (for token revocation on password change)
-    if "password_changed_at" in data:
+    # Include password_changed_at claim if present and not None (for token revocation on password change)
+    if "password_changed_at" in data and data["password_changed_at"] is not None:
         to_encode.update({"password_changed_at": int(data["password_changed_at"].timestamp())})
     
     # Ensure exp is an integer timestamp for python-jose compatibility

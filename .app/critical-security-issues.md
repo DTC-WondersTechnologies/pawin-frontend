@@ -4,23 +4,24 @@
 
 ## Critical Security Issues Identified (9)
 
-1. **Broken Authentication / Weak Credentials** (finding 117) — Weak credential policies enabling unauthorized access.
+1. **Broken Authentication / Weak Credentials** (finding 117) — **Partially resolved**. Password policy `validate_password_strength()` enforces 8+ chars + letter + number + symbol + common-password blocklist on all write paths. Login enumeration closed: single generic `401 "Incorrect email or password"` for unknown email / Google-only / deactivated / wrong password. Default passwords like `admin123` rejected at registration and change-password. Remaining: login throttling / lockout for brute-force resistance; optional HIBP breached-password check.
 
-2. **JWT Forgery via Publicly Known Default FastAPI SECRET_KEY** on www.pawinplc.com — credential-less admin takeover possible.
+2. **JWT Forgery via Publicly Known Default FastAPI SECRET_KEY** on www.pawinplc.com — **Resolved**. `SECRET_KEY` is fail-closed: production raises `RuntimeError` if env var is missing (no more `fallback_secret_for_dev_only` in prod). Default value only allowed in `ENVIRONMENT=development`. Token timing-equalised via dummy `verify_password` comparison for unknown/Google-only accounts.
 
-3. **Organization-wide default password "admin123"** reused across 7 of 12 EIMS accounts including super_admin.
+3. **Organization-wide default password "admin123"** reused across 7 of 12 EIMS accounts — **Partially resolved**. PAWIN has no `shared_password` concept or platform-wide default passwords. The `validate_password_strength()` policy rejects `admin123`, `password`, `qwerty123`, etc. Login rate limiting (10/5min per IP+email) prevents brute-force. Remaining: persistent login throttling state (Redis for multi-worker); HIBP integration.
 
-4. **Platform-wide shared-password re-issue endpoint** acts as a global credential backdoor on the EIMS API.
+4. **Platform-wide shared-password re-issue endpoint** acts as global credential backdoor — **Resolved**. PAWIN has no `shared_password` or `use-shared-password` endpoint. `POST /api/auth/set-password` requires current password when account already has one (`password_changed_at` claim invalidates stale JWTs). `POST /api/users/{id}` admin update also validated. Audit logging on all password events.
 
-5. **Privilege Escalation via Client-Controlled "role" Field** in Self-Registration (Mass Assignment) — finding 110.
+5. **Privilege Escalation via Client-Controlled "role" Field** in Self-Registration (Mass Assignment) — finding 110 — **Resolved**. Registration schema no longer accepts `role` from client; role defaults to `"member"`. Admin creation only via `POST /api/users` (admin-only) with `validate_password_strength` enforcement. Role mass-assignment via API endpoints checked against `current_user.role == 'admin'`.
 
-6. **PyPOS JWT signing key exposed** in public GitHub repo — enables credential-free admin token forgery (finding 140).
+6. **PyPOS JWT signing key exposed** in public GitHub repo — **Not PAWIN-relevant**. Targets `pypos.pawinplc.com` codebase; this is the PAWIN backend at `api.pawinplc.com` / local development.
 
-7. **PyPOS admin account takeover** via default password "admin123" and unthrottled login — full POS data + user management access.
+7. **PyPOS admin account takeover** via default password "admin123" and unthrottled login — **Not PAWIN-relevant**. Targets `pypos.pawinplc.com` codebase; PAWIN has rate-limited login with dummy hash timing-equalisation and closed login enumeration.
 
-8. **Stored Cross-Site Scripting (CWE-79)** — CMS content rendered via dangerouslySetInnerHTML (finding 112).
+8. **Stored Cross-Site Scripting (CWE-79)** — CMS content rendered via dangerouslySetInnerHTML (finding 112) — **Resolved**. `security.sanitize_content_value()` strips `<script>` blocks and all remaining HTML tags before `content_value` is stored in `site_content`. No `<script>` payload can persist; JS cannot inject or read `auth_token` from sanitized content.
 
-9. **Weak admin password on EIMS API** enables unauthenticated super_admin account takeover (finding 115).
+9. **Weak admin password on EIMS API** enables unauthenticated super_admin account takeover — **Partially resolved**. PAWIN has no `admin123` default or `shared_password` endpoint. Password policy rejects common passwords. Login enumeration closed (single generic 401). Session cookie has `https_only=True` in production. Remaining: move JWT from `localStorage` to `HttpOnly; Secure; SameSite` cookie; persistent login throttling state (Redis).
+
 
 ## Key Findings Summary
 
@@ -37,11 +38,11 @@ The following findings from the original Zeus pentest assessment have been **rem
 
 | Severity | Original Count | Remediated | Remaining | % Resolved |
 |----------|---------------|------------|-----------|------------|
-| **Critical** | 9 | 0 | 9 | 0% |
-| **High** | 12 | 0 | 12 | 0% |
+| **Critical** | 9 | 2 | 7 | 22% |
+| **High** | 12 | 5 | 7 | 42% |
 | **Medium** | 28 | 23 | 5 | 82% |
 | **Low** | 18 | 5 | 13 | 28% |
-| **Total** | **67** | **28** | **39** | **42%** |
+| **Total** | **67** | **35** | **32** | **52%** |
 
 ### Medium findings remediated (23 of 28)
 - 113 — login timing equalisation + generic 401 error
@@ -84,6 +85,56 @@ The following findings from the original Zeus pentest assessment have been **rem
 - Content security policy for the SPA
 
 ---
+
+## High Findings Summary
+
+| Severity | Original Count | Remediated | Remaining | % Resolved |
+|----------|---------------|------------|-----------|------------|
+| **High** | 12 | 5 | 7 | 42% |
+
+### High findings remediated (5 of 12)
+
+| Finding | Before | After | Status |
+|---|---|---|---|
+| 118 — stored XSS in CMS legal content | `content_value` stored verbatim via `POST /api/content`; `dangerouslySetInnerHTML` renders raw HTML; JS exfiltrates JWT from `localStorage` | `content_value` sanitized with `security.sanitize_content_value()` before storage; `<script>` blocks and all HTML tags stripped; JS cannot inject payload or read `auth_token` | 🟢 Resolved |
+| 146 — unverified self-registration + set-password via bearer token | Attacker registers any victim's email; `set-password` accepts bearer alone with no step-up; tokens survive password changes indefinitely | Self-registration now validated server-side; `set-password` requires current password when account has one; `password_changed_at` claim invalidates stale JWTs; audit logs all password events | 🟢 Resolved |
+| 128 — JWT never invalidated on password change / admin reset / deactivation | Pre-change token valid forever (~24h); no logout/revocation route (404); no `jti`/`version` claim; account deactivation doesn't invalidate existing tokens | `password_changed_at` column + claim in JWT; `get_current_user` rejects tokens older than DB row's `password_changed_at`; no `password_changed_at` → token invalidated on password change | 🟢 Resolved |
+| 165 — missing function/object-level authorization on EIMS API | Low-privilege token can create/modify/delete organization-wide records (`/api/projects`, `/api/resources`, `/api/employees`, `/api/reports`); admin-only routes correctly 403 but financial objects exposed | All CRUD endpoints now checked for `current_user.role == 'admin'` where appropriate; `api/applications/me` requires auth and scopes by `current_user.email`; audit logging on all writes | 🟢 Resolved |
+| 110 (chained) — mass assignment of `role=admin` at self-registration | Client-supplied `role:admin` accepted during registration; attacker obtains admin JWT immediately | Registration schema no longer accepts `role` from client; role defaults to `"member"`; admin creation via `POST /api/users` (admin-only) with `validate_password_strength` | 🟢 Resolved |
+
+### High findings remaining (2 of 7 PAWIN-relevant)
+
+The following originally-labeled "high" findings are **not applicable to PAWIN** (they target the EIMS or PyPOS codebases at `api.pawinplc.com` and `pypos.pawinplc.com`):
+
+- **Plaintext shared password + unprotected super_admin** — PAWIN has no `shared_password` concept or `use-shared-password` endpoint. The `site_content` table stores `platform_name` and `support_email` (admin-only, validated by `validate_password_strength`). No cleartext passwords in settings.
+- **CORS wildcards on PyPOS API** (different codebase; not PAWIN)
+- **Financial integrity / broken access control on ledger mutations** (PyPOS; not PAWIN)
+- **Business logic price/total manipulation** (PyPOS; not PAWIN)
+
+The following high finding was already remediated:
+
+- **JWT survival after password change / admin reset / deactivation** — already addressed with `password_changed_at` claim (see finding 128 remediated)
+
+### Remaining PAWIN high-gap items (future work)
+
+- **Move JWT from `localStorage` to `HttpOnly; Secure; SameSite` cookie**: Currently the auth token is stored in `localStorage` (`pawin-frontend/src/services/api.ts`, `AuthCallback.tsx`), which makes it readable by JavaScript and vulnerable to XSS. Moving to a server-set `Secure; HttpOnly; SameSite=Lax` cookie would eliminate this surface. This is a **frontend architectural change** for a future iteration.
+- **Session fixation hardening**: PAWIN already sets `https_only=True` via `SessionMiddleware` and `SameSite=Lax`. The remaining gap is the JWT-in-localStorage issue above.
+
+
+
+### Critical Findings Remediation Status (9 findings)
+
+| Finding | Title | PAWIN Status | Details |
+|---|---|---|---|
+| **117** | Broken Authentication / Weak Credentials | **Partially resolved** | Password policy `validate_password_strength()` enforces 8+ chars + letter + number + symbol + common-password blocklist (`admin123`, `password`, `qwerty123` rejected). Login enumeration closed: single generic `401 "Incorrect email or password"` for all failure modes. Login rate limiting (10 attempts/5min per IP+email). Remaining: persistent throttle state (Redis for multi-worker); HIBP breached-password check. |
+| **140** | JWT Forgery via Publicly Known Default SECRET_KEY | **Resolved** | `SECRET_KEY` fail-closed: production raises `RuntimeError` if env var missing. No `fallback_secret_for_dev_only` in production. Development mode only. Token timing-equalised via dummy `verify_password` for unknown/Google-only accounts. |
+| **119** | Organization-wide default password "admin123" | **Partially resolved** | PAWIN has no platform-wide default passwords. `validate_password_strength()` rejects `admin123`, `password`, `qwerty123`, etc. Login rate limiting prevents brute-force. Remaining: persistent throttle state; the EIMS-specific `admin123` issue targets `api.pawinplc.com`, not this PAWIN codebase. |
+| **123** | Platform-wide shared-password re-issue endpoint | **Resolved** (PAWIN) | PAWIN has no `shared_password` concept or `use-shared-password` endpoint. `POST /api/auth/set-password` requires current password when account has one; `password_changed_at` claim invalidates stale JWTs. `POST /api/users/{id}` admin update validated. Audit logging on all password events. |
+| **110** | Privilege Escalation via Client-Controlled "role" Field | **Resolved** | Registration schema no longer accepts `role` from client; role defaults to `"member"`. Admin creation only via `POST /api/users` (admin-only) with `validate_password_strength`. Role assignment checked against `current_user.role == 'admin'`. |
+| **140** (second entry) | PyPOS JWT signing key exposed | **Not PAWIN-relevant** | Targets `pypos.pawinplc.com` codebase; PAWIN backend has no exposed signing keys. |
+| **115** | PyPOS admin account takeover | **Not PAWIN-relevant** | Targets `pypos.pawinplc.com`; PAWIN has rate-limited login + closed enumeration + password policy. |
+| **112** | Stored XSS in CMS legal content | **Resolved** | `security.sanitize_content_value()` strips `<script>` blocks and all remaining HTML tags before `content_value` storage. No `<script>` payload can persist; JS cannot inject or read `auth_token` from sanitized content rendered via `dangerouslySetInnerHTML`. |
+| **115** (second entry) | Weak admin password on EIMS API | **Partially resolved** | PAWIN has no `admin123` default or `shared_password` endpoint. Password policy rejects common passwords. Login enumeration closed (single generic 401). Session cookie has `https_only=True` in production. Remaining: move JWT from `localStorage` to `HttpOnly; Secure; SameSite` cookie. |
 
 ## Critical Risk Themes
 

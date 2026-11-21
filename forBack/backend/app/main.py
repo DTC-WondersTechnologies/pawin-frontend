@@ -746,9 +746,9 @@ def update_site_content(content: schemas.SiteContentCreate, db: Session = Depend
         raise HTTPException(status_code=403, detail="Not enough permissions")
     db_content = db.query(models.SiteContent).filter(models.SiteContent.id == content.id).first()
     if db_content:
-        db_content.content_value = content.content_value
+        db_content.content_value = security.sanitize_content_value(content.content_value)
     else:
-        db_content = models.SiteContent(**content.model_dump())
+        db_content = models.SiteContent(id=content.id, content_value=security.sanitize_content_value(content.content_value))
         db.add(db_content)
     db.commit()
     db.refresh(db_content)
