@@ -244,6 +244,12 @@ function SignUpForm({ setCurrentPage }: { setCurrentPage: (page: string) => void
   };
 
   const strength = getPasswordStrength(formData.password);
+  // Mirror the server-side password policy so users aren't rejected after submitting.
+  const meetsPasswordPolicy =
+    formData.password.length >= 8 &&
+    /[A-Za-z]/.test(formData.password) &&
+    /[0-9]/.test(formData.password) &&
+    /[^A-Za-z0-9]/.test(formData.password);
   const strengthConfig = [
     { label: "Too Weak", color: "bg-red-500/50", text: "text-red-400" },
     { label: "Weak", color: "bg-orange-500/50", text: "text-orange-400" },
@@ -405,7 +411,7 @@ function SignUpForm({ setCurrentPage }: { setCurrentPage: (page: string) => void
                 </div>
               )}
 
-              <Button disabled={strength < 2 || !formData.name || !formData.email.includes('@')} onClick={goToTellUsMore} variant="brand" size="xl" className="h-12 shadow-lg shadow-[#ffae1f]/10">
+              <Button disabled={!meetsPasswordPolicy || !formData.name || !formData.email.includes('@')} onClick={goToTellUsMore} variant="brand" size="xl" className="h-12 shadow-lg shadow-[#ffae1f]/10">
                   Next Step
               </Button>
               <button onClick={handleBack} className="text-xs text-slate-500 hover:text-slate-300">Go Back</button>

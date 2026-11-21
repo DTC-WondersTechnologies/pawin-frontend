@@ -597,9 +597,15 @@ const AdminDashboard: React.FC = () => {
       setPwdError('Please fill in all password fields');
       return;
     }
-    if (pwdNew.length < 8) {
-      showToast('New password must be at least 8 characters', 'error');
-      setPwdError('New password must be at least 8 characters');
+    const policyError =
+      pwdNew.length < 8 ? 'New password must be at least 8 characters'
+      : !/[A-Za-z]/.test(pwdNew) ? 'New password must contain at least one letter'
+      : !/[0-9]/.test(pwdNew) ? 'New password must contain at least one number'
+      : !/[^A-Za-z0-9]/.test(pwdNew) ? 'New password must contain at least one symbol'
+      : '';
+    if (policyError) {
+      showToast(policyError, 'error');
+      setPwdError(policyError);
       return;
     }
     if (pwdNew !== pwdConfirm) {
