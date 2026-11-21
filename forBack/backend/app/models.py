@@ -19,6 +19,7 @@ class User(Base):
     profile_picture = Column(String(500), nullable=True)  # URL to user avatar/photo
     role = Column(String(50), default="member") # 'member', 'admin', 'innovator', 'investor'
     is_active = Column(Boolean, default=True)
+    password_changed_at = Column(DateTime(timezone=True), nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     profile = relationship("Profile", back_populates="user", uselist=False)

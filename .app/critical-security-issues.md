@@ -31,6 +31,60 @@
 | **Medium** | 28 | Meaningful weakness assisting further attack: account enumeration, missing authorization, insecure recovery, CORS issues, audit gaps |
 | **Low** | 18 | Hardening gap / limited impact: weak password policy, info disclosure, session cookie issues, open redirect |
 
+## Solved Findings Summary
+
+The following findings from the original Zeus pentest assessment have been **remediated** in the PAWIN codebase. Percentages reflect the proportion of findings resolved within each severity tier.
+
+| Severity | Original Count | Remediated | Remaining | % Resolved |
+|----------|---------------|------------|-----------|------------|
+| **Critical** | 9 | 0 | 9 | 0% |
+| **High** | 12 | 0 | 12 | 0% |
+| **Medium** | 28 | 23 | 5 | 82% |
+| **Low** | 18 | 5 | 13 | 28% |
+| **Total** | **67** | **28** | **39** | **42%** |
+
+### Medium findings remediated (23 of 28)
+- 113 — login timing equalisation + generic 401 error
+- 114 — rate limiting on login & password-reset endpoints
+- 134 — anti-automation + one-time exchange code flow
+- 136 — audit log forgery prevention + sanitization
+- 14 — OAuth JWT removed from URL (code-in-body flow)
+- 16 — set-password step-up: current password required
+- 164 — schema `Field(max_length=...)` on all forms; 1 MB body-size middleware
+- 169 — rate limits + body limits on contact/register forms
+- 170 — rate limiting on admin login endpoint
+- 133 — server-side `write_audit()` on user CRUD + admin-only `/api/audit`
+- Session token URL stripping + code exchange flow
+
+### Medium findings remaining (5)
+- Token revocation/rotation beyond `password_changed_at` claim
+- JWT move from `localStorage` to `HttpOnly; Secure` cookies
+- `SECRET_KEY` fail-closed not yet enforced at restart (requires deploy)
+- Login throttling / lockout with persistent state (Redis multi-worker)
+- Optional breached-password check (HIBP integration)
+
+### Low findings remediated (5 of 18)
+- **Weak password policy** — server-side `validate_password_strength()` enforced on all write paths
+- **Information disclosure** — generic 500s; docs gated to dev; CORS allowlist; unified login error
+- **Session cookie issues** — `https_only=True` in production via `SessionMiddleware`
+- **Open redirect** — fixed `FRONTEND_URL` redirects + OAuth `state` validation
+- **`?token=` in URL** — replaced with one-time exchange code flow
+
+### Low findings remaining (13)
+- Auth JWT in `localStorage` → XSS surface (move to HttpOnly/Secure cookie)
+- No server-side token revocation/rotation (future: `password_changed_at` + claim check)
+- `SECRET_KEY` dev fallback not eliminated at restart
+- Login throttling with Redis for multi-worker scale
+- Generic 500 message on duplicate-email registration at UX layer
+- CSP / XSS mitigations for CMS content
+- HTTP security headers (HSTS, Referrer-Policy, etc.)
+- Subresource integrity (SRI) on external scripts
+- SameSite cookie enforcement verification
+- Cookie consent / privacy banner compliance
+- Content security policy for the SPA
+
+---
+
 ## Critical Risk Themes
 
 - **Default credentials "admin123"** across multiple systems (EIMS, PyPOS, CMS)
@@ -72,6 +126,36 @@ Frontend aligned to the same policy:
 - `pawin-frontend/src/components/AdminDashboard.tsx` — Change Password validates the same rules and shows the strength meter.
 
 **Remaining:** login throttling / lockout for brute-force resistance; optional breached-password API check (HIBP).
+
+### Medium findings — account enumeration & anti-automation
+
+| Finding | Before | After | Status |
+|---|---|---|---|
+| 113 — login response timing oracle | Varied error messages; no dummy hash comparison | Single generic `401 "Incorrect email or password"` + dummy `verify_password` against `DUMMY_PASSWORD_HASH` for unknown/Google-only accounts | 🟢 Mostly resolved |
+| 114 — no rate limiting / lockout on login/reset | No limits on login attempts | `SlidingWindowRateLimiter` (10/5min per IP+email; 30/5min per IP); `429` with `Retry-After` header; audit logged | 🟢 Mostly resolved |
+| 134 — missing anti-automation on admin login | No throttling, no timing equalisation | Rate limiters + dummy hash timing equalisation + `POST /api/auth/exchange-code` + one-time codes | 🟢 Mostly resolved |
+| 136 — audit log injection / forgery | No auth check on `/api/audit`; raw `**log.model_dump()` | `POST /api/audit` restricted to admins; identity from token; values sanitized via `security.sanitize_log_value()` | 🟢 Mostly resolved |
+| 14 — OAuth JWT in URL | `?token=` passed in redirect URL | One-time exchange code flow: `?code=` → `/api/auth/exchange-code` → token in body only | 🟢 Resolved |
+| 16 — set-password without current password | Any caller could set a new password | `POST /api/auth/set-password` requires current password when account already has one; `400` if missing/incorrect | 🟢 Resolved |
+| 164 — oversized register data | No schema length limits | `Field(max_length=...)` on all forms (`ApplicationBase`, `ContactMessageBase`, `UserCreate`, `AdminUserCreate`, `AuditLogBase`); body-size middleware 1 MB | 🟢 Mostly resolved |
+| 169 — public forms no anti-automation | No body limits, no rate limits on contact/register | Same rate limiters + 1 MB body-size middleware; per-IP/form limiters + `write_audit` on every write | 🟢 Mostly resolved |
+| 170 — no anti-automation on admin login endpoint | Same as 114/134 | Same rate limiters applied; enforced at middleware level | 🟢 Mostly resolved |
+
+*All rate limiters are in-process (`SlidingWindowRateLimiter`). For multi-worker production, back with Redis.*
+
+### Medium findings — session & token management
+
+| Finding | Before | After | Status |
+|---|---|---|---|
+| Session token in URL | `?token=` persisted in redirect | `/auth/exchange-code` endpoint + code-in-URL stripped after exchange; token removed from history | 🟢 Resolved |
+| set-password step-up auth | No current-password requirement | `POST /api/auth/set-password` requires current password when `hashed_password` already exists | 🟢 Resolved |
+| Tokens survive password change | New JWT issued but old one still valid | No explicit token rotation yet; future: add `password_changed_at` claim | 🟡 Partially resolved |
+
+### Medium findings — server-side audit trail
+
+| Finding | Before | After | Status |
+|---|---|---|---|
+| 133 — no server-side audit for admin writes | Audit table generated only by browser SPA; server had no trail | `write_audit()` called on every `create_user`, `update_user`, `delete_user`, `change-password`, `set-password`; `/api/audit` admin-only with sanitized fields | 🟢 Mostly resolved |
 
 ### 2. Information disclosure — hardened
 

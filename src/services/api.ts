@@ -128,6 +128,13 @@ class ApiClient {
     });
   }
 
+  async exchangeCode(code: string) {
+    return this.request<{ access_token: string; token_type: string }>('/auth/exchange-code', {
+      method: 'POST',
+      body: JSON.stringify({ code }),
+    });
+  }
+
   async changePassword(currentPassword: string, newPassword: string) {
     return this.request('/auth/change-password', {
       method: 'POST',

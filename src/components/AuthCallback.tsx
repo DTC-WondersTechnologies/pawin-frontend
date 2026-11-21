@@ -64,18 +64,27 @@ const AuthCallback: React.FC = () => {
   const [password, setPassword] = useState('');
 
   useEffect(() => {
-    const token = searchParams.get('token');
-    const isNew = searchParams.get('is_new') === 'true';
-
-    if (!token) {
-      navigate('/signin', { replace: true });
-      return;
-    }
-
-    localStorage.setItem('auth_token', token);
-    api.setToken(token);
-
+    // PAWIN: use one-time login code instead of JWT-in-URL to avoid token leakage
     (async () => {
+      const code = searchParams.get('code');
+      const tokenFromCode = code ? await api.exchangeCode(code) : null;
+      const token = tokenFromCode?.data?.access_token || searchParams.get('token');
+      const isNew = searchParams.get('is_new') === 'true';
+
+      if (!token) {
+        navigate('/signin', { replace: true });
+        return;
+      }
+
+      // Strip the code/token from the URL so it isn't persisted
+      const url = new URL(window.location.href);
+      url.searchParams.delete('code');
+      url.searchParams.delete('token');
+      window.history.replaceState({}, url.pathname + url.search, url);
+
+      localStorage.setItem('auth_token', token);
+      api.setToken(token);
+
       const response = await api.verifyToken();
       if (response.data) {
         window.dispatchEvent(new CustomEvent('authChange'));

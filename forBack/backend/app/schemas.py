@@ -1,16 +1,16 @@
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, Field
 from datetime import datetime
 from typing import Optional
 
 # --- Authentication & Users ---
 class UserCreate(BaseModel):
     email: EmailStr
-    password: str
-    full_name: str
-    username: Optional[str] = None
-    heard_about_us: Optional[str] = None
-    role: Optional[str] = "member"
-    profile_picture: Optional[str] = None
+    password: str = Field(min_length=8, max_length=128)
+    full_name: str = Field(max_length=255)
+    username: Optional[str] = Field(default=None, max_length=50)
+    heard_about_us: Optional[str] = Field(default=None, max_length=255)
+    role: Optional[str] = Field(default="member", max_length=50)
+    profile_picture: Optional[str] = Field(default=None, max_length=500)
 
 class UserResponse(BaseModel):
     id: str
@@ -31,10 +31,10 @@ class Token(BaseModel):
 
 # --- Applications ---
 class ApplicationBase(BaseModel):
-    full_name: str
+    full_name: str = Field(max_length=255)
     email: EmailStr
-    interest_type: str
-    message: Optional[str] = None
+    interest_type: str = Field(max_length=100)
+    message: Optional[str] = Field(default=None, max_length=5000)
 
 class ApplicationCreate(ApplicationBase):
     pass
@@ -52,10 +52,10 @@ class ApplicationUpdate(BaseModel):
 
 # --- Contact Messages ---
 class ContactMessageBase(BaseModel):
-    full_name: str
+    full_name: str = Field(max_length=255)
     email: EmailStr
-    subject: Optional[str] = None
-    message: str
+    subject: Optional[str] = Field(default=None, max_length=255)
+    message: str = Field(max_length=5000)
 
 class ContactMessageCreate(ContactMessageBase):
     pass
@@ -79,44 +79,44 @@ class ProfileResponse(BaseModel):
         from_attributes = True
 
 class ProfileUpdate(BaseModel):
-    full_name: Optional[str] = None
-    username: Optional[str] = None
-    heard_about_us: Optional[str] = None
-    profile_picture: Optional[str] = None
-    bio: Optional[str] = None
-    avatar_url: Optional[str] = None
-    phone_number: Optional[str] = None
-    interest_area: Optional[str] = None
+    full_name: Optional[str] = Field(default=None, max_length=255)
+    username: Optional[str] = Field(default=None, max_length=50)
+    heard_about_us: Optional[str] = Field(default=None, max_length=255)
+    profile_picture: Optional[str] = Field(default=None, max_length=500)
+    bio: Optional[str] = Field(default=None, max_length=5000)
+    avatar_url: Optional[str] = Field(default=None, max_length=500)
+    phone_number: Optional[str] = Field(default=None, max_length=50)
+    interest_area: Optional[str] = Field(default=None, max_length=255)
 
 class UserWithProfileResponse(UserResponse):
     profile: Optional[ProfileResponse] = None
 
 class AdminUserCreate(BaseModel):
     email: EmailStr
-    password: str
-    full_name: str
-    username: Optional[str] = None
-    role: Optional[str] = "member"
+    password: str = Field(min_length=8, max_length=128)
+    full_name: str = Field(max_length=255)
+    username: Optional[str] = Field(default=None, max_length=50)
+    role: Optional[str] = Field(default="member", max_length=50)
     is_active: Optional[bool] = True
 
 class AdminUserUpdate(BaseModel):
     email: Optional[EmailStr] = None
-    password: Optional[str] = None
-    full_name: Optional[str] = None
-    username: Optional[str] = None
-    role: Optional[str] = None
+    password: Optional[str] = Field(default=None, min_length=8, max_length=128)
+    full_name: Optional[str] = Field(default=None, max_length=255)
+    username: Optional[str] = Field(default=None, max_length=50)
+    role: Optional[str] = Field(default=None, max_length=50)
     is_active: Optional[bool] = None
 
 # --- Events ---
 class EventBase(BaseModel):
-    title: str
-    event_date: str
-    event_time: str
-    location_name: str
-    venue: Optional[str] = None
-    maps_url: Optional[str] = None
-    description: Optional[str] = None
-    image_url: Optional[str] = None
+    title: str = Field(max_length=255)
+    event_date: str = Field(max_length=50)
+    event_time: str = Field(max_length=50)
+    location_name: str = Field(max_length=255)
+    venue: Optional[str] = Field(default=None, max_length=255)
+    maps_url: Optional[str] = Field(default=None, max_length=500)
+    description: Optional[str] = Field(default=None, max_length=5000)
+    image_url: Optional[str] = Field(default=None, max_length=500)
 
 class EventCreate(EventBase):
     pass
@@ -130,8 +130,8 @@ class EventResponse(EventBase):
 
 # --- Site Content ---
 class SiteContentBase(BaseModel):
-    id: str
-    content_value: str
+    id: str = Field(max_length=100)
+    content_value: str = Field(max_length=100000)
 
 class SiteContentCreate(SiteContentBase):
     pass
@@ -144,9 +144,9 @@ class SiteContentResponse(SiteContentBase):
 
 # --- Moments ---
 class MomentBase(BaseModel):
-    title: str
-    description: Optional[str] = None
-    image_url: str
+    title: str = Field(max_length=255)
+    description: Optional[str] = Field(default=None, max_length=5000)
+    image_url: str = Field(max_length=500)
     sort_order: Optional[int] = 0
 
 class MomentCreate(MomentBase):
@@ -162,12 +162,12 @@ class MomentResponse(MomentBase):
 
 # --- Audit Logs ---
 class AuditLogBase(BaseModel):
-    user_email: str
-    action: str
-    status: str
-    ip_address: Optional[str] = None
-    user_agent: Optional[str] = None
-    session_id: Optional[str] = None
+    user_email: str = Field(max_length=255)
+    action: str = Field(max_length=255)
+    status: str = Field(max_length=50)
+    ip_address: Optional[str] = Field(default=None, max_length=45)
+    user_agent: Optional[str] = Field(default=None, max_length=500)
+    session_id: Optional[str] = Field(default=None, max_length=255)
 
 class AuditLogCreate(AuditLogBase):
     pass
@@ -181,8 +181,8 @@ class AuditLogResponse(AuditLogBase):
 
 # --- Notifications ---
 class NotificationCreate(BaseModel):
-    title: str
-    message: str
+    title: str = Field(max_length=255)
+    message: str = Field(max_length=5000)
 
 class NotificationResponse(BaseModel):
     id: int

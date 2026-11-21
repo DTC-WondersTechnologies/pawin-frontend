@@ -9,7 +9,16 @@ import os
 
 load_dotenv()
 
-SECRET_KEY = os.getenv("SECRET_KEY", "fallback_secret_for_dev_only")
+_ENV_NAME = os.getenv("ENVIRONMENT", os.getenv("ENV", "production")).strip().lower()
+_IS_DEV = _ENV_NAME in ("dev", "development", "local", "test")
+_SECRET_KEY_ENV = os.getenv("SECRET_KEY")
+if _SECRET_KEY_ENV:
+    SECRET_KEY = _SECRET_KEY_ENV
+elif _IS_DEV:
+    SECRET_KEY = "fallback_secret_for_dev_only"
+else:
+    # Fail closed: never run production with a publicly known signing key.
+    raise RuntimeError("SECRET_KEY environment variable must be set in production")
 ALGORITHM = os.getenv("ALGORITHM", "HS256")
 ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "30"))
 
@@ -49,6 +58,10 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None):
     else:
         expire = datetime.now(timezone.utc) + timedelta(minutes=15)
     
+    # Include password_changed_at claim if present (for token revocation on password change)
+    if "password_changed_at" in data:
+        to_encode.update({"password_changed_at": int(data["password_changed_at"].timestamp())})
+    
     # Ensure exp is an integer timestamp for python-jose compatibility
     to_encode.update({"exp": int(expire.timestamp())})
     encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
@@ -85,3 +98,7 @@ def validate_password_strength(password: Optional[str]) -> Optional[str]:
     if password.lower() in COMMON_PASSWORDS:
         return "Password is too common or easily guessed"
     return None
+
+
+# Precomputed hash used to equalise login timing for unknown/Google-only accounts.
+DUMMY_PASSWORD_HASH = get_password_hash("timing-equaliser-not-a-real-password")
