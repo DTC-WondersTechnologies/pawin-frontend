@@ -128,6 +128,13 @@ class ApiClient {
     });
   }
 
+  async changePassword(currentPassword: string, newPassword: string) {
+    return this.request('/auth/change-password', {
+      method: 'POST',
+      body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }),
+    });
+  }
+
   // Applications (Join Modal)
   async submitApplication(data: { full_name: string; email: string; interest_type: string; message?: string }) {
     return this.request('/applications', {

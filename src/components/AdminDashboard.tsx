@@ -6,7 +6,7 @@ import {
   ChevronRight, LayoutDashboard, Settings, 
   LogOut, Bell, Search, Filter, Home,
   FileText, Activity, ShieldCheck, List, Image, Video,
-  Calendar, MapPin, Plus, Loader2, Target,
+  Calendar, MapPin, Plus, Loader2, Target, Eye, EyeOff,
   TrendingUp, Star, BookOpen, Save, Pencil, UserPlus
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -32,7 +32,7 @@ const TAB_DATASETS: Record<AdminTab, Dataset[]> = {
   current_trajectory: ['siteContent'],
   community_reviews: ['siteContent'],
   legal: ['siteContent'],
-  settings: [],
+  settings: ['siteContent'],
   notifications: [],
   playground: [],
 };
@@ -135,6 +135,60 @@ const SiteField: React.FC<SiteFieldProps> = ({
   return multiline ? <textarea rows={rows} {...shared} /> : <input type={inputType} {...shared} />;
 };
 
+/**
+ * Password strength meter driven by the platform password policy:
+ * minimum 8 characters, and a mix of letters, numbers, and symbols.
+ */
+const PasswordStrength: React.FC<{ password: string }> = ({ password }) => {
+  if (!password) return null;
+
+  const checks = [
+    { label: 'At least 8 characters', met: password.length >= 8 },
+    { label: 'Contains a letter', met: /[a-zA-Z]/.test(password) },
+    { label: 'Contains a number', met: /[0-9]/.test(password) },
+    { label: 'Contains a symbol', met: /[^a-zA-Z0-9]/.test(password) },
+  ];
+  const metCount = checks.filter((c) => c.met).length;
+
+  // index 0..4 mapped to strength level
+  const levels = [
+    { label: 'Very weak', bar: 'bg-red-500', text: 'text-red-400' },
+    { label: 'Weak', bar: 'bg-red-500', text: 'text-red-400' },
+    { label: 'Fair', bar: 'bg-orange-500', text: 'text-orange-400' },
+    { label: 'Good', bar: 'bg-yellow-500', text: 'text-yellow-400' },
+    { label: 'Strong', bar: 'bg-emerald-500', text: 'text-emerald-400' },
+  ];
+  const level = levels[metCount];
+
+  return (
+    <div className="mt-3">
+      <div className="flex gap-1.5">
+        {[0, 1, 2, 3].map((i) => (
+          <div
+            key={i}
+            className={`h-1.5 flex-1 rounded-full transition-colors ${i < metCount ? level.bar : 'bg-slate-700'}`}
+          />
+        ))}
+      </div>
+      <div className="mt-1.5 flex items-center justify-between">
+        <span className={`text-xs font-semibold ${level.text}`}>{level.label}</span>
+        <span className="text-[11px] text-slate-500">{metCount}/4 requirements</span>
+      </div>
+      <ul className="mt-2 grid gap-1 sm:grid-cols-2">
+        {checks.map((c) => (
+          <li
+            key={c.label}
+            className={`flex items-center gap-1.5 text-[11px] ${c.met ? 'text-emerald-400' : 'text-slate-500'}`}
+          >
+            <span className="font-bold">{c.met ? '✓' : '○'}</span>
+            {c.label}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+};
+
 const AdminDashboard: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'applications' | 'messages' | 'users' | 'logs' | 'settings' | 'media' | 'events' | 'current_trajectory' | 'community_reviews' | 'programs' | 'notifications' | 'legal'>('applications');
   const [applications, setApplications] = useState<any[]>([]);
@@ -149,6 +203,12 @@ const AdminDashboard: React.FC = () => {
   const [uploading, setUploading] = useState<string | null>(null);
   const [saveSignal, setSaveSignal] = useState(0);
   const [savingAll, setSavingAll] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [pwdCurrent, setPwdCurrent] = useState('');
+  const [pwdNew, setPwdNew] = useState('');
+  const [pwdConfirm, setPwdConfirm] = useState('');
+  const [changingPassword, setChangingPassword] = useState(false);
+  const [pwdError, setPwdError] = useState('');
   const [userModal, setUserModal] = useState<{ mode: 'create' | 'edit'; id?: string } | null>(null);
   const [savingUser, setSavingUser] = useState(false);
   const [userForm, setUserForm] = useState({
@@ -518,6 +578,52 @@ const AdminDashboard: React.FC = () => {
     const iframeMatch = val.match(/<iframe[^>]+src="([^"]+)"[^>]*>/i);
     if (iframeMatch?.[1] && youtubeUrlPattern.test(iframeMatch[1])) {
       updateSiteContent('promo_video_url', iframeMatch[1], { silent: true });
+    }
+  };
+
+  // Read a site_content value with a fallback.
+  const getContent = (id: string, fallback = ''): string =>
+    siteContent.find((d: any) => d.id === id)?.content_value ?? fallback;
+
+  // Toggle a boolean setting stored in site_content.
+  const toggleSetting = (id: string, current: boolean) => {
+    updateSiteContent(id, current ? 'false' : 'true');
+  };
+
+  const handleChangePassword = async () => {
+    setPwdError('');
+    if (!pwdCurrent || !pwdNew || !pwdConfirm) {
+      showToast('Please fill in all password fields', 'error');
+      setPwdError('Please fill in all password fields');
+      return;
+    }
+    if (pwdNew.length < 8) {
+      showToast('New password must be at least 8 characters', 'error');
+      setPwdError('New password must be at least 8 characters');
+      return;
+    }
+    if (pwdNew !== pwdConfirm) {
+      showToast('New passwords do not match', 'error');
+      setPwdError('New passwords do not match');
+      return;
+    }
+    setChangingPassword(true);
+    try {
+      const { error } = await api.changePassword(pwdCurrent, pwdNew);
+      if (error) throw new Error(error);
+      api.submitLog(user?.email || 'unknown', 'Changed administrator password', 'success').catch(() => {});
+      showToast('Password changed successfully!');
+      setPwdError('');
+      setPwdCurrent('');
+      setPwdNew('');
+      setPwdConfirm('');
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Password change failed';
+      // Do NOT reset fields or complete the change when the current password is wrong.
+      setPwdError(message);
+      showToast(message, 'error');
+    } finally {
+      setChangingPassword(false);
     }
   };
 
@@ -1072,7 +1178,7 @@ const AdminDashboard: React.FC = () => {
               </div>            </Animated>
             
             <div className="flex items-center gap-3">
-              {(['media', 'current_trajectory', 'community_reviews', 'legal'] as string[]).includes(activeTab) && (
+              {(['media', 'current_trajectory', 'community_reviews', 'legal', 'settings'] as string[]).includes(activeTab) && (
                 <button
                   onClick={saveAll}
                   disabled={savingAll}
@@ -2235,6 +2341,7 @@ const AdminDashboard: React.FC = () => {
               {/* Settings Tab */}
               {activeTab === 'settings' && (
                 <div className="grid gap-6 max-w-4xl">
+                  {/* General Configuration */}
                   <div className="bg-[#0d1117] border border-slate-800 rounded-2xl p-8">
                     <h3 className="text-lg font-bold text-white mb-6 flex items-center gap-2">
                       <Settings className="size-5 text-[#ffae1f]" /> General Configuration
@@ -2242,39 +2349,150 @@ const AdminDashboard: React.FC = () => {
                     <div className="space-y-6">
                       <div className="grid gap-2">
                         <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">Platform Name</label>
-                        <input type="text" defaultValue="PAWIN Platform" className="bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-white outline-none focus:border-[#ffae1f]/50" />
+                        <SiteField
+                          contentId="platform_name"
+                          serverValue={getContent('platform_name', 'PAWIN Platform')}
+                          onSave={saveSiteField}
+                          saveSignal={saveSignal}
+                          placeholder="PAWIN Platform"
+                          className="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-white outline-none focus:border-[#ffae1f]/50 transition-colors"
+                        />
                       </div>
                       <div className="grid gap-2">
                         <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">Support Email</label>
-                        <input type="email" defaultValue="support@pawinplc.com" className="bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-white outline-none focus:border-[#ffae1f]/50" />
+                        <SiteField
+                          contentId="support_email"
+                          serverValue={getContent('support_email', 'support@pawinplc.com')}
+                          onSave={saveSiteField}
+                          saveSignal={saveSignal}
+                          inputType="email"
+                          placeholder="support@pawinplc.com"
+                          className="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-white outline-none focus:border-[#ffae1f]/50 transition-colors"
+                        />
                       </div>
                     </div>
                   </div>
 
+                  {/* Security & Authentication */}
                   <div className="bg-[#0d1117] border border-slate-800 rounded-2xl p-8">
                     <h3 className="text-lg font-bold text-white mb-6 flex items-center gap-2">
                       <ShieldCheck className="size-5 text-blue-400" /> Security & Authentication
                     </h3>
                     <div className="space-y-4">
-                      <div className="flex items-center justify-between p-4 bg-slate-900/50 rounded-xl border border-slate-800">
+                      {/* Two-Factor Authentication */}
+                      <div className="flex items-center justify-between gap-4 p-4 bg-slate-900/50 rounded-xl border border-slate-800">
                         <div>
                           <p className="text-sm font-bold text-white">Two-Factor Authentication</p>
                           <p className="text-xs text-slate-500">Require 2FA for all administrator accounts</p>
                         </div>
-                        <div className="w-12 h-6 bg-slate-800 rounded-full relative">
-                          <div className="absolute left-1 top-1 w-4 h-4 bg-slate-600 rounded-full"></div>
-                        </div>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={getContent('two_factor', 'false') === 'true'}
+                          onClick={() => toggleSetting('two_factor', getContent('two_factor', 'false') === 'true')}
+                          className={`relative shrink-0 w-12 h-6 rounded-full border transition-colors ${getContent('two_factor', 'false') === 'true' ? 'bg-[#ffae1f]/20 border-[#ffae1f]/30' : 'bg-slate-800 border-slate-700'}`}
+                        >
+                          <span className={`absolute top-1 w-4 h-4 rounded-full transition-all ${getContent('two_factor', 'false') === 'true' ? 'right-1 bg-[#ffae1f]' : 'left-1 bg-slate-500'}`} />
+                        </button>
                       </div>
-                      <div className="flex items-center justify-between p-4 bg-slate-900/50 rounded-xl border border-slate-800">
+
+                      {/* Public Registration */}
+                      <div className="flex items-center justify-between gap-4 p-4 bg-slate-900/50 rounded-xl border border-slate-800">
                         <div>
                           <p className="text-sm font-bold text-white">Public Registration</p>
                           <p className="text-xs text-slate-500">Allow new users to sign up without invitation</p>
                         </div>
-                        <div className="w-12 h-6 bg-[#ffae1f]/20 rounded-full relative border border-[#ffae1f]/30">
-                          <div className="absolute right-1 top-1 w-4 h-4 bg-[#ffae1f] rounded-full"></div>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={getContent('public_registration', 'true') === 'true'}
+                          onClick={() => toggleSetting('public_registration', getContent('public_registration', 'true') === 'true')}
+                          className={`relative shrink-0 w-12 h-6 rounded-full border transition-colors ${getContent('public_registration', 'true') === 'true' ? 'bg-[#ffae1f]/20 border-[#ffae1f]/30' : 'bg-slate-800 border-slate-700'}`}
+                        >
+                          <span className={`absolute top-1 w-4 h-4 rounded-full transition-all ${getContent('public_registration', 'true') === 'true' ? 'right-1 bg-[#ffae1f]' : 'left-1 bg-slate-500'}`} />
+                        </button>
+                      </div>
+
+                      {/* Change Password */}
+                      <div className="p-4 bg-slate-900/50 rounded-xl border border-slate-800">
+                        <div className="mb-4">
+                          <p className="text-sm font-bold text-white">Change Password</p>
+                          <p className="text-xs text-slate-500">Update the password used to log in to this admin account</p>
+                        </div>
+                        <div className="grid gap-4 md:grid-cols-2">
+                          <div className="grid gap-2 md:col-span-2">
+                            <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">Current Password</label>
+                            <div className="relative">
+                              <input
+                                type={showPassword ? 'text' : 'password'}
+                                value={pwdCurrent}
+                                onChange={(e) => { setPwdCurrent(e.target.value); if (pwdError) setPwdError(''); }}
+                                placeholder="Enter current password"
+                                autoComplete="current-password"
+                                className="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 pr-11 text-white outline-none focus:border-[#ffae1f]/50 transition-colors"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => setShowPassword((v) => !v)}
+                                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                                className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-white transition-colors"
+                              >
+                                {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
+                              </button>
+                            </div>
+                          </div>
+                          <div className="grid gap-2">
+                            <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">New Password</label>
+                            <div className="relative">
+                              <input
+                                type={showPassword ? 'text' : 'password'}
+                                value={pwdNew}
+                                onChange={(e) => { setPwdNew(e.target.value); if (pwdError) setPwdError(''); }}
+                                placeholder="Enter new password"
+                                autoComplete="new-password"
+                                className="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 pr-11 text-white outline-none focus:border-[#ffae1f]/50 transition-colors"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => setShowPassword((v) => !v)}
+                                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                                className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-white transition-colors"
+                              >
+                                {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
+                              </button>
+                            </div>
+                          </div>
+                          <div className="grid gap-2">
+                            <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">Confirm New Password</label>
+                            <input
+                              type={showPassword ? 'text' : 'password'}
+                              value={pwdConfirm}
+                              onChange={(e) => { setPwdConfirm(e.target.value); if (pwdError) setPwdError(''); }}
+                              onKeyDown={(e) => { if (e.key === 'Enter') handleChangePassword(); }}
+                              placeholder="Re-enter new password"
+                              autoComplete="new-password"
+                              className="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-white outline-none focus:border-[#ffae1f]/50 transition-colors"
+                            />
+                          </div>
+                        </div>
+                        <PasswordStrength password={pwdNew} />
+                        {pwdError && (
+                          <p className="text-xs font-semibold text-red-400 mt-4">{pwdError}</p>
+                        )}
+                        <p className="text-xs text-slate-500 mt-4">Minimum 8 characters, mix of letters, numbers, and symbols</p>
+                        <div className="mt-4 flex justify-end">
+                          <button
+                            type="button"
+                            onClick={handleChangePassword}
+                            disabled={changingPassword}
+                            className="flex items-center gap-2 px-5 py-2.5 bg-[#ffae1f] text-slate-950 rounded-xl text-xs font-bold hover:bg-[#ffbe4d] transition-all disabled:opacity-60"
+                          >
+                            {changingPassword ? <Loader2 className="size-3.5 animate-spin" /> : null}
+                            Change Password
+                          </button>
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                </div>
                   </div>
                 </div>
               )}
